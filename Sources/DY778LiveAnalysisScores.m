@@ -37,9 +37,9 @@ static NSDictionary *LAPublicLabel(NSString *raw) {
     NSString *digits=[NSString stringWithFormat:@"%@%@%@",[part(2) stringByReplacingOccurrencesOfString:@"," withString:@""],fraction,zeros];
     if (!DY778LAInteger(digits).length) return nil;
     NSString *v=[@(LAUnsigned(digits)) stringValue];
-    if (part(1).length || part(5).length) return LAReading(@"floor",v,@"人气 · 下限",@"≥");
-    if (!places) return LAReading(@"exact",v,@"人气",@"");
-    NSMutableDictionary *r=[LAReading(@"rounded",v,@"人气 · 约数",@"≈") mutableCopy];
+    if (part(1).length || part(5).length) return LAReading(@"floor",v,@"人氣 · 下限",@"≥");
+    if (!places) return LAReading(@"exact",v,@"人氣",@"");
+    NSMutableDictionary *r=[LAReading(@"rounded",v,@"人氣 · 約數",@"≈") mutableCopy];
     r[@"step"]=@([[@"1" stringByAppendingString:zeros] integerValue]); return r;
 }
 NSDictionary *DY778LAPopularityReading(NSDictionary *rank) {
@@ -62,7 +62,7 @@ NSDictionary *DY778LAPopularityReading(NSDictionary *rank) {
             if ([public[@"kind"] isEqual:@"floor"] && num<ref) continue;
             if ([public[@"kind"] isEqual:@"rounded"] && (num>ref ? num-ref : ref-num)>[public[@"step"] unsignedIntegerValue]/2) continue;
         }
-        return LAReading(@"exact",[@(num) stringValue],@"人气",@"");
+        return LAReading(@"exact",[@(num) stringValue],@"人氣",@"");
     }
     return public;
 }
@@ -73,7 +73,7 @@ static NSString *LAInWan(NSString *digits, BOOL lowerPrecision, BOOL roundUp) {
     if (roundUp ? n%100!=0 : (lowerPrecision && n%100>=50)) hundredths++;
     NSString *decimal=[NSString stringWithFormat:@"%02u",(unsigned)(hundredths%100)];
     while ([decimal hasSuffix:@"0"]) decimal=[decimal substringToIndex:decimal.length-1];
-    return [NSString stringWithFormat:@"%llu%@%@万",(unsigned long long)(hundredths/100),decimal.length ? @"." : @"",decimal];
+    return [NSString stringWithFormat:@"%llu%@%@萬",(unsigned long long)(hundredths/100),decimal.length ? @"." : @"",decimal];
 }
 NSString *DY778LAPopularityDisplay(NSDictionary *reading) {
     NSString *kind=reading[@"kind"], *value=reading[@"value"];
@@ -86,7 +86,7 @@ NSString *DY778LAPopularityDisplay(NSDictionary *reading) {
         uint64_t n=LAUnsigned(value);
         if (n<10000) return DY778LAGroupedNumber([@(n) stringValue]);
         uint64_t hundredths=n/100+(n%100>=50);
-        return [NSString stringWithFormat:@"%llu.%02u万",(unsigned long long)(hundredths/100),(unsigned)(hundredths%100)];
+        return [NSString stringWithFormat:@"%llu.%02u萬",(unsigned long long)(hundredths/100),(unsigned)(hundredths%100)];
     }
     BOOL rounded=[kind isEqual:@"rounded"];
     return [(rounded ? @"≈" : @"") stringByAppendingString:LAInWan(value,YES,NO)];
@@ -160,22 +160,22 @@ static NSString *LAGapDisplay(uint64_t value) {
     }
     uint64_t divisor=value>=100000000 ? 1000000 : 100;
     uint64_t hundredths=value/divisor+(value%divisor>=divisor/2);
-    return [NSString stringWithFormat:@"%llu.%02u%@",(unsigned long long)(hundredths/100),(unsigned)(hundredths%100),value>=100000000 ? @"亿" : @"万"];
+    return [NSString stringWithFormat:@"%llu.%02u%@",(unsigned long long)(hundredths/100),(unsigned)(hundredths%100),value>=100000000 ? @"億" : @"萬"];
 }
 NSDictionary *DY778LAPKGap(NSArray *seats, NSArray *teamScores) {
-    NSArray *pair=nil; NSString *label=@"相差", *scope=@"两位主播";
+    NSArray *pair=nil; NSString *label=@"相差", *scope=@"兩位主播";
     if (DY778LAArray(teamScores).count) {
 
         if (teamScores.count!=2) return nil;
         NSString *a=DY778LAIdentifier(teamScores[0][@"side"]), *b=DY778LAIdentifier(teamScores[1][@"side"]);
         if (!a || !b || [a isEqual:b]) return nil;
-        pair=teamScores; scope=@"两队总分";
+        pair=teamScores; scope=@"兩隊總分";
     } else {
         NSArray *ranked=DY778LAPKRankedSeats(seats,nil);
         if (ranked.count<2) return nil;
         for (NSDictionary *seat in ranked) if (!DY778LASignedInteger(seat[@"score"]).length) return nil;
         pair=[ranked subarrayWithRange:NSMakeRange(0,2)];
-        if (ranked.count>2) { label=@"前二相差"; scope=@"前两名主播"; }
+        if (ranked.count>2) { label=@"前二相差"; scope=@"前兩名主播"; }
     }
     NSString *left=DY778LASignedInteger(pair[0][@"score"]), *right=DY778LASignedInteger(pair[1][@"score"]);
     if (!left.length || !right.length) return nil;

@@ -62,14 +62,14 @@ static NSError *DY778ListNativeError(NSString *text) {
 + (instancetype)account:(NSString *)account target:(NSString *)target model:(Class)model invoke:(dispatch_block_t)invoke completion:(void (^)(id,NSError *))completion {
     DY778ListNativeRequest *request=[self new]; request.account=account; request.target=target; request.responseClass=model; request.completion=completion;
     if (!model || !account.length || ![account isEqual:DY778CurrentAccountID()] || UIApplication.sharedApplication.applicationState!=UIApplicationStateActive) {
-        request.finished=YES; request.completion=nil; dispatch_async(dispatch_get_main_queue(),^{ if (!request.cancelled) completion(nil,DY778ListNativeError(@"账号、接口或前台状态已变化")); }); return request;
+        request.finished=YES; request.completion=nil; dispatch_async(dispatch_get_main_queue(),^{ if (!request.cancelled) completion(nil,DY778ListNativeError(@"帳號、介面或前景狀態已變化")); }); return request;
     }
     NSMutableDictionary *state=NSThread.currentThread.threadDictionary; id previous=state[DY778ListNativeScope]; state[DY778ListNativeScope]=request;
     @try { invoke(); } @catch (__unused NSException *exception) { }
     @finally { if (previous) state[DY778ListNativeScope]=previous; else [state removeObjectForKey:DY778ListNativeScope]; }
     if (!request.captured) dispatch_async(dispatch_get_main_queue(),^{
         if (request.finished) return; request.finished=YES; request.completion=nil;
-        completion(nil,DY778ListNativeError(@"当前版本未返回可核对的请求，请刷新后重试"));
+        completion(nil,DY778ListNativeError(@"目前版本未返回可核對的請求，請重新整理後重試"));
     });
     return request;
 }
@@ -106,22 +106,22 @@ static id DY778ListNativeNetwork(DY778ListNativeIMP original,id object,SEL selec
             BOOL sameAccount=[request.account isEqual:DY778CurrentAccountID()];
             @try {
                 if (host && sameAccount) host(first,second);
-                else if (host) host(nil,DY778ListNativeError(@"账号已切换"));
+                else if (host) host(nil,DY778ListNativeError(@"帳號已切換"));
             } @catch (__unused NSException *exception) { }
             if (request.finished) return;
             request.finished=YES;
-            if (!sameAccount) failure=DY778ListNativeError(@"账号已切换");
+            if (!sameAccount) failure=DY778ListNativeError(@"帳號已切換");
             id code=DY778Read(response,@"statusCode"), favoriteCode=DY778Read(response,@"favoriteStatusCode");
             if (!failure && (!allowed || !response || ![code isKindOfClass:NSNumber.class] || [code longLongValue]!=0 ||
                 (favoriteCode && (![favoriteCode isKindOfClass:NSNumber.class] || [favoriteCode longLongValue]!=0))))
-                failure=DY778ListNativeError(@"官方请求未成功，进度已保留，请稍后继续");
+                failure=DY778ListNativeError(@"官方請求未成功，進度已保留，請稍後繼續");
             void (^done)(id,NSError *)=request.completion; request.completion=nil;
             dispatch_async(dispatch_get_main_queue(),^{
-                if (done && !request.cancelled) done(response,[request.account isEqual:DY778CurrentAccountID()] ? failure : DY778ListNativeError(@"账号已切换"));
+                if (done && !request.cancelled) done(response,[request.account isEqual:DY778CurrentAccountID()] ? failure : DY778ListNativeError(@"帳號已切換"));
             });
         });
     };
-    if (!allowed) { reply(nil,DY778ListNativeError(@"请求范围无法核对，未执行操作")); return nil; }
+    if (!allowed) { reply(nil,DY778ListNativeError(@"請求範圍無法核對，未執行操作")); return nil; }
     request.submitted=YES; request.task=original(object,selector,url,params,model,reply); return request.task;
 }
 static id DY778ListNativeGet(id o,SEL s,id u,id p,Class m,id c) { return DY778ListNativeNetwork(DY778ListNativeGetOriginal,o,s,u,p,m,c); }

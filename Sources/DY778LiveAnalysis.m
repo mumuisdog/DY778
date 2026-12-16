@@ -93,16 +93,16 @@ static DY778LARoomTransfer *LATransfer;
         ![self.account isEqual:DY778CurrentAccountID() ?: @""] || self.revision!=DY778LACredentialRevision() || !DY778Bool(@"liveAnalysis.enabled")) { [self cancel]; return; }
     BOOL arrived=self.route.arrived;
     if (self.route.finished || arrived) {
-        if (arrived) [self finishToast:@"跳转成功，已进入所选直播间" success:YES];
+        if (arrived) [self finishToast:@"跳轉成功，已進入所選直播間" success:YES];
         [self cancel]; return;
     }
     if (!self.route.sourceAvailable) { [self cancel]; return; }
     if (self.route.error) {
-        [self finishToast:@"直播间切换失败，可重试或返回上一房间" success:NO];
+        [self finishToast:@"直播間切換失敗，可重試或返回上一房間" success:NO];
         [self cancel]; return;
     }
     if (NSProcessInfo.processInfo.systemUptime>=self.deadline) {
-        [self finishToast:@"切换超时，可重试或返回上一房间" success:NO];
+        [self finishToast:@"切換超時，可重試或返回上一房間" success:NO];
         [self cancel]; return;
     }
     __weak typeof(self) weak=self;
@@ -121,16 +121,16 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
     if (LATransfer && [LATransfer.toastToken isEqual:toastToken]) return;
     if (LATransfer || !DY778LiveToolsOwnerIsCurrent(host,room) || !DY778LiveToolsCanJumpToRoom(host) ||
         !DY778LAIdentifier(target[@"room"]) || !DY778LAIdentifier(target[@"ownerID"])) {
-        DY778FinishProgressToast(@"liveJump",toastToken,@"当前无法切换直播间，请稍后再试",NO); return;
+        DY778FinishProgressToast(@"liveJump",toastToken,@"目前無法切換直播間，請稍後再試",NO); return;
     }
     DY778LARoomTransfer *transfer=[DY778LARoomTransfer new];
     transfer.source=host; transfer.window=host.viewIfLoaded.window; transfer.room=room; transfer.target=target;
     transfer.account=DY778CurrentAccountID() ?: @""; transfer.revision=DY778LACredentialRevision();
     transfer.deadline=NSProcessInfo.processInfo.systemUptime+12; transfer.toastToken=toastToken; LATransfer=transfer;
     [NSNotificationCenter.defaultCenter addObserver:transfer selector:@selector(cancel) name:UIApplicationWillResignActiveNotification object:nil];
-    DY778ShowProgressToast(@"liveJump",transfer.toastToken,@"正在切换直播间…",nil);
+    DY778ShowProgressToast(@"liveJump",transfer.toastToken,@"正在切換直播間…",nil);
     transfer.route=DY778LiveToolsJumpToRoom(host,target);
-    if (!transfer.route) { [transfer finishToast:@"暂时无法启动直播间切换，请稍后重试" success:NO]; [transfer cancel]; return; }
+    if (!transfer.route) { [transfer finishToast:@"暫時無法啟動直播間切換，請稍後重試" success:NO]; [transfer cancel]; return; }
     [transfer check];
 }
 @class DY778LAPanel;
@@ -177,9 +177,9 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
 @implementation DY778LAPanel
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.heading.text=@"直播数据分析";
+    self.heading.text=@"直播資料分析";
     self.client=[DY778LAClient new]; self.hotClient=[DY778LAClient new];
-    self.refresh=DY778LAPill(@"全部刷新",@"arrow.clockwise",nil,self,@selector(refreshTapped));
+    self.refresh=DY778LAPill(@"全部重新整理",@"arrow.clockwise",nil,self,@selector(refreshTapped));
     [self.actions addArrangedSubview:self.refresh];
     [self addCloseAction];
     [self.table registerClass:DY778LAAnchorCell.class forCellReuseIdentifier:@"anchor"];
@@ -370,11 +370,11 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
 }
 - (void)jumpFrom:(DY778LAJumpPrompt *)prompt anchor:(NSDictionary *)selected {
     if (self.prompt!=prompt || self.stopped || self.jumpToastToken.length || ![self.entry contextValid]) return;
-    if (LATransfer) { [prompt setMessage:@"上一次直播间切换尚未结束，请稍后重试" canJump:YES]; return; }
+    if (LATransfer) { [prompt setMessage:@"上一次直播間切換尚未結束，請稍後重試" canJump:YES]; return; }
     NSUInteger jumpRevision=++self.jumpRevision;
     self.jumpToastToken=NSUUID.UUID.UUIDString;
-    DY778BeginProgressToast(@"liveJump",self.jumpToastToken,@"跳转中，正在确认直播间…",nil);
-    [prompt setMessage:@"正在确认直播间…" canJump:NO];
+    DY778BeginProgressToast(@"liveJump",self.jumpToastToken,@"跳轉中，正在確認直播間…",nil);
+    [prompt setMessage:@"正在確認直播間…" canJump:NO];
     __weak typeof(self) weak=self; __weak DY778LAJumpPrompt *weakPrompt=prompt;
     void (^verified)(NSDictionary *)=^(NSDictionary *room) {
         DY778LAPanel *panel=weak; DY778LAJumpPrompt *view=weakPrompt;
@@ -386,28 +386,28 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
         DY778LAEntry *entry=panel.entry;
         NSString *sec=DY778LAText(room[@"sec"]); if (!sec.length) sec=DY778LAText(latest[@"sec"]);
         NSDictionary *target=@{@"room":room[@"room"],@"ownerID":DY778LAIdentifier(room[@"uid"]) ?: DY778LAText(latest[@"uid"]),@"secOwnerID":sec};
-        NSString *jumpIssue=LATransfer ? @"上一次直播间切换尚未结束，请稍后重试" : [DY778LiveRoomRoute startIssueFrom:entry.host];
+        NSString *jumpIssue=LATransfer ? @"上一次直播間切換尚未結束，請稍後重試" : [DY778LiveRoomRoute startIssueFrom:entry.host];
         if (jumpIssue) { [panel jumpFailed:jumpIssue prompt:view retry:YES]; return; }
         UIViewController *presenter=entry.overlay.presentingViewController ?: entry.host;
         NSString *toastToken=panel.jumpToastToken; panel.jumpToastToken=nil;
         [entry.overlay closeAnimated:NO completion:^{
             if (![entry contextValid] || !presenter.viewIfLoaded.window || presenter.presentedViewController) {
-                DY778FinishProgressToast(@"liveJump",toastToken,@"当前界面已变化，请重新选择直播间",NO); return;
+                DY778FinishProgressToast(@"liveJump",toastToken,@"目前介面已變化，請重新選擇直播間",NO); return;
             }
             LATransferRoom(entry.host,entry.room,target,toastToken);
         }];
     };
     NSDictionary *latest=[self rowForAnchor:selected];
-    if (!latest) { [self jumpFailed:@"榜单已更新，请重新选择主播" prompt:prompt retry:NO]; return; }
+    if (!latest) { [self jumpFailed:@"榜單已更新，請重新選擇主播" prompt:prompt retry:NO]; return; }
     NSTimeInterval age=NSDate.date.timeIntervalSince1970-[latest[@"checked"] doubleValue];
     if (latest[@"checked"] && !latest[@"error"] && age>=0 && age<30) { verified(latest); return; }
     NSString *sec=DY778LAText(latest[@"sec"]);
-    if (!sec.length) { [self jumpFailed:@"房间归属尚未确认，请刷新榜单" prompt:prompt retry:NO]; return; }
+    if (!sec.length) { [self jumpFailed:@"房間歸屬尚未確認，請重新整理榜單" prompt:prompt retry:NO]; return; }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,12*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         DY778LAPanel *panel=weak; DY778LAJumpPrompt *view=weakPrompt;
         if (!view || panel.prompt!=view || panel.jumpRevision!=jumpRevision || panel.stopped) return;
         panel.jumpRevision++; [panel.jumpClient cancel]; panel.jumpClient=nil;
-        [panel jumpFailed:@"确认直播间超时，请重试" prompt:view retry:YES];
+        [panel jumpFailed:@"確認直播間超時，請重試" prompt:view retry:YES];
     });
     if ([self.entry.board joinRoom:sec reply:verified]) return;
     self.jumpClient=[DY778LAClient new];
@@ -418,8 +418,8 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
 - (void)showRoom:(NSDictionary *)anchor current:(BOOL)current {
     if (self.prompt || self.stopped || ![self.entry contextValid] || self.navigationController.topViewController!=self || self.navigationController.transitionCoordinator) return;
     DY778LAJumpPrompt *prompt=[[DY778LAJumpPrompt alloc] initWithAnchor:anchor]; self.prompt=prompt;
-    if (current || [self.entry.room isEqual:anchor[@"room"]]) [prompt setMessage:@"你已在这个直播间" canJump:NO];
-    else if (anchor[@"live"] && ![anchor[@"live"] boolValue]) [prompt setMessage:@"这位主播已下播" canJump:NO];
+    if (current || [self.entry.room isEqual:anchor[@"room"]]) [prompt setMessage:@"你已在這個直播間" canJump:NO];
+    else if (anchor[@"live"] && ![anchor[@"live"] boolValue]) [prompt setMessage:@"這位主播已下播" canJump:NO];
     __weak typeof(self) weak=self; __weak DY778LAJumpPrompt *weakPrompt=prompt;
     prompt.cancel=^{ [weak cancelPrompt]; UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification,weak.table); };
     prompt.confirm=^{ [weak jumpFrom:weakPrompt anchor:anchor]; };
@@ -446,15 +446,15 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
 }
 - (UIView *)tableView:(UITableView *)t viewForHeaderInSection:(NSInteger)s {
     if (!DY778LADisplayEnabled(s==0 ? @"currentAnchor" : @"top100")) return nil;
-    if (s==0) return DY778LASection(@"当前主播",@"dot.radiowaves.left.and.right",nil);
+    if (s==0) return DY778LASection(@"目前主播",@"dot.radiowaves.left.and.right",nil);
     NSUInteger count=[self displayRows].count;
-    return DY778LASection(@"人气榜百强",@"chart.bar.fill",count ? [NSString stringWithFormat:@"%lu 位",(unsigned long)count] : nil);
+    return DY778LASection(@"人氣榜百強",@"chart.bar.fill",count ? [NSString stringWithFormat:@"%lu 位",(unsigned long)count] : nil);
 }
 - (CGFloat)tableView:(UITableView *)t heightForHeaderInSection:(NSInteger)s { return DY778LADisplayEnabled(s==0 ? @"currentAnchor" : @"top100") ? UITableViewAutomaticDimension : .01; }
 - (CGFloat)tableView:(UITableView *)t estimatedHeightForHeaderInSection:(NSInteger)s { return DY778LADisplayEnabled(s==0 ? @"currentAnchor" : @"top100") ? 36 : .01; }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
     if (s || !DY778LADisplayEnabled(@"currentAnchor")) return nil;
-    return @"点主播卡片可进入直播间。精确人气达到一万显示两位小数；“下限”表示接口只公开档位。";
+    return @"點主播卡片可進入直播間。精確人氣達到一萬顯示兩位小數；「下限」表示介面只公開檔位。";
 }
 - (CGFloat)tableView:(UITableView *)t heightForFooterInSection:(NSInteger)s { return s || !DY778LADisplayEnabled(@"currentAnchor") ? .01 : UITableViewAutomaticDimension; }
 - (void)bind:(DY778LAAnchorCell *)cell path:(NSIndexPath *)p {
@@ -472,8 +472,8 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
 }
 - (void)bindEmpty:(UITableViewCell *)cell {
     DY778LABoard *board=self.entry.board; BOOL loading=board.rankLoading;
-    NSString *title=loading ? @"正在加载主播" : board.rankTime ? @"本次未返回上榜主播" : @"尚未取得人气榜";
-    NSString *detail=loading ? @"榜单与房间数据将陆续显示" : board.status.length ? board.status : @"可点击右上角全部刷新再试";
+    NSString *title=loading ? @"正在載入主播" : board.rankTime ? @"本次未返回上榜主播" : @"尚未取得人氣榜";
+    NSString *detail=loading ? @"榜單與房間資料將陸續顯示" : board.status.length ? board.status : @"可點擊右上角全部重新整理再試";
     [(DY778LAStateCell *)cell setTitle:title detail:detail loading:loading];
 }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
@@ -483,11 +483,11 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
 - (void)render:(BOOL)reordered {
     if (self.stopped) return;
     self.displayDirty=NO;
-    DY778LABoard *board=self.entry.board; self.refresh.accessibilityValue=board.busy ? @"正在刷新" : nil;
+    DY778LABoard *board=self.entry.board; self.refresh.accessibilityValue=board.busy ? @"正在重新整理" : nil;
     NSString *time=DY778LADisplayEnabled(@"updatedAt") ? DY778LATimeLabel(board.rankTime) : @"";
     NSString *status=board.status;
-    self.subtitle.text=(!board.busy && time.length) ? [NSString stringWithFormat:@"北京时间 %@ · %@",time,status] : status;
-    BOOL warning=[board.status containsString:@"暂停"] || [board.status containsString:@"失败"] || [board.status containsString:@"未更新"] || [board.status containsString:@"未返回"];
+    self.subtitle.text=(!board.busy && time.length) ? [NSString stringWithFormat:@"北京時間 %@ · %@",time,status] : status;
+    BOOL warning=[board.status containsString:@"暫停"] || [board.status containsString:@"失敗"] || [board.status containsString:@"未更新"] || [board.status containsString:@"未返回"];
     DY778LAStyleStatus(self.subtitle,board.busy ? 0 : (warning ? 2 : 1));
     NSArray *visibleRows=[self displayRows];
     BOOL reveal=visibleRows.count && !self.hasRankRows; self.hasRankRows=visibleRows.count>0;
@@ -566,7 +566,7 @@ static void LATransferRoom(UIViewController *host, NSString *room, NSDictionary 
     DY778LiveAssistantPanelRegister(overlay,self.host); self.button.hidden=YES;
 
     if ([overlay showFromController:top]) [page beginVisibleWork];
-    else { [overlay closeAnimated:NO]; self.overlay=nil; self.panel=nil; self.button.hidden=NO; DY778Toast(@"直播面板未能显示，请重新打开"); }
+    else { [overlay closeAnimated:NO]; self.overlay=nil; self.panel=nil; self.button.hidden=NO; DY778Toast(@"直播面板未能顯示，請重新開啟"); }
 }
 @end
 static char LAEntryKey;
@@ -663,7 +663,7 @@ void DY778LiveAnalysisRefresh(UIViewController *host,NSString *room) {
             entry.button=[[DY778LiveFloatingButton alloc] initWithFrame:CGRectZero]; entry.button.overlayRole=DY778LiveOverlayRoleAnalysis;
             entry.button.positionKey=@"liveAnalysis.entryPosition";
             entry.button.defaultPosition=CGPointMake(1,.35);
-            entry.button.symbol.image=DY778MenuIcon(@"chart.bar.fill"); entry.button.accessibilityLabel=@"直播数据";
+            entry.button.symbol.image=DY778MenuIcon(@"chart.bar.fill"); entry.button.accessibilityLabel=@"直播資料";
             [entry.button addTarget:entry action:@selector(show) forControlEvents:UIControlEventTouchUpInside];
         }
         entry.kind=kind;
@@ -674,7 +674,7 @@ void DY778LiveAnalysisRefresh(UIViewController *host,NSString *room) {
     for (DY778LAEntry *entry in next.allValues) {
         if (entry.button.superview!=host.view) [host.view addSubview:entry.button];
         entry.button.symbol.tintColor=[DY778Accent() resolvedColorWithTraitCollection:[UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]];
-        NSString *detail=@"数据";
+        NSString *detail=@"資料";
         entry.button.detail.text=DY778Bool(@"liveAnalysis.compact") ? @"" : detail;
         BOOL modal=entry.overlay!=nil;
         for (UIViewController *v=host;v && !modal;v=v.parentViewController) modal=v.presentedViewController && !v.presentedViewController.isBeingDismissed;

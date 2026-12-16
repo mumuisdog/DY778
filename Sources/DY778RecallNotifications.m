@@ -25,15 +25,15 @@ static NSString *DY778NoticeString(NSDictionary *record, NSString *key) {
 static NSString *DY778MessageNoticeTitle(NSDictionary *record) {
     NSString *name = DY778NoticeString(record, @"senderName");
     if (!name.length) name = DY778NoticeString(record, @"conversationName");
-    if (!name.length) name = @"对方";
+    if (!name.length) name = @"對方";
     if (name.length > 40) name = [[name substringToIndex:40] stringByAppendingString:@"…"];
-    return [name stringByAppendingString:DY778NoticeIsEdit(record) ? @" 编辑了一条消息" : @" 撤回了一条消息"];
+    return [name stringByAppendingString:DY778NoticeIsEdit(record) ? @" 編輯了一條訊息" : @" 撤回了一條訊息"];
 }
 static NSString *DY778MessageNoticeBody(NSDictionary *record) {
     BOOL edit = DY778NoticeIsEdit(record);
-    if (!edit && ![record[@"available"] boolValue]) return @"已记录撤回事件，未取得原始内容。";
+    if (!edit && ![record[@"available"] boolValue]) return @"已記錄撤回事件，未取得原始內容。";
     NSString *summary = DY778NoticeString(record, @"summary");
-    if (!DY778Bool(edit ? @"edit.notificationPreview" : @"recall.notificationPreview") || !summary.length) return edit ? @"新的编辑版本已留存，点按查看该条消息的历史。" : @"消息内容已留存，点按查看。";
+    if (!DY778Bool(edit ? @"edit.notificationPreview" : @"recall.notificationPreview") || !summary.length) return edit ? @"新的編輯版本已留存，點按查看該條訊息的歷史。" : @"訊息內容已留存，點按查看。";
     return summary.length > 180 ? [[summary substringToIndex:180] stringByAppendingString:@"…"] : summary;
 }
 static BOOL DY778MessageNoticeAllowed(NSDictionary *record) {
@@ -49,7 +49,7 @@ static void DY778OpenMessageNoticeWhenReady(NSDictionary *record, NSUInteger att
     }
     if (DY778NoticeAccountTransition || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
     if (![DY778NoticeString(record, @"account") isEqual:DY778CurrentAccountID()]) {
-        DY778Toast(@"这条提醒属于另一个账号，请切换后查看"); return;
+        DY778Toast(@"這條提醒屬於另一個帳號，請切換後查看"); return;
     }
     NSString *conversation = DY778NoticeString(record, @"conversation");
     if (!conversation.length) return;
@@ -108,7 +108,7 @@ static void DY778OpenMessageNotice(NSDictionary *record) { DY778OpenMessageNotic
         _portrait.tintColor = DY778Accent(); _portrait.contentMode = UIViewContentModeScaleAspectFill;
         _portrait.backgroundColor = [DY778Accent() colorWithAlphaComponent:.1]; _portrait.layer.cornerRadius = 23; _portrait.clipsToBounds = YES;
         [_portrait.widthAnchor constraintEqualToConstant:46].active = YES; [_portrait.heightAnchor constraintEqualToConstant:46].active = YES;
-        UILabel *eyebrow = [UILabel new]; eyebrow.text = DY778NoticeIsEdit(record) ? @"DY778 · 编辑提醒" : @"DY778 · 撤回提醒"; eyebrow.textColor = DY778Accent();
+        UILabel *eyebrow = [UILabel new]; eyebrow.text = DY778NoticeIsEdit(record) ? @"DY778 · 編輯提醒" : @"DY778 · 撤回提醒"; eyebrow.textColor = DY778Accent();
         eyebrow.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2]; eyebrow.adjustsFontForContentSizeCategory = YES;
         UILabel *title = [UILabel new]; title.text = DY778MessageNoticeTitle(record); title.numberOfLines = 2;
         title.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]; title.adjustsFontForContentSizeCategory = YES; title.textColor = UIColor.labelColor;
@@ -116,7 +116,7 @@ static void DY778OpenMessageNotice(NSDictionary *record) { DY778OpenMessageNotic
         body.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]; body.adjustsFontForContentSizeCategory = YES; body.textColor = UIColor.secondaryLabelColor;
         UIStackView *text = [[UIStackView alloc] initWithArrangedSubviews:@[eyebrow, title, body]]; text.axis = UILayoutConstraintAxisVertical; text.spacing = 4; text.userInteractionEnabled = NO;
         UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem]; [close setImage:[UIImage systemImageNamed:@"xmark"] forState:UIControlStateNormal];
-        close.tintColor = UIColor.tertiaryLabelColor; close.accessibilityLabel = @"关闭消息提醒";
+        close.tintColor = UIColor.tertiaryLabelColor; close.accessibilityLabel = @"關閉訊息提醒";
         [close.widthAnchor constraintEqualToConstant:36].active = YES; [close.heightAnchor constraintEqualToConstant:44].active = YES;
         [close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
         UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[_portrait, text, close]];
@@ -128,7 +128,7 @@ static void DY778OpenMessageNotice(NSDictionary *record) { DY778OpenMessageNotic
             [row.topAnchor constraintEqualToAnchor:self.topAnchor constant:14],
             [row.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-14]
         ]];
-        self.accessibilityLabel = [NSString stringWithFormat:@"%@，%@", title.text, body.text]; self.accessibilityHint = DY778NoticeIsEdit(record) ? @"查看该条消息的编辑历史" : @"查看此会话的撤回记录";
+        self.accessibilityLabel = [NSString stringWithFormat:@"%@，%@", title.text, body.text]; self.accessibilityHint = DY778NoticeIsEdit(record) ? @"查看該條訊息的編輯歷史" : @"查看此會話的撤回記錄";
         self.accessibilityTraits = UIAccessibilityTraitButton;
         NSString *avatar = DY778NoticeString(record, @"senderAvatar"); if (!avatar.length) avatar = DY778NoticeString(record, @"conversationAvatar");
         NSURL *url = [NSURL URLWithString:avatar];
@@ -256,7 +256,7 @@ static void DY778HandleMessageEvent(NSDictionary *record) {
             if (UIApplication.sharedApplication.applicationState == UIApplicationStateActive) { DY778ShowMessageBanner(record); [lease finish]; return; }
             UNMutableNotificationContent *content = [UNMutableNotificationContent new];
             content.title = DY778MessageNoticeTitle(record); content.body = DY778MessageNoticeBody(record);
-            NSString *name = DY778NoticeString(record, @"conversationName"); content.subtitle = name.length ? [@"DY778 · " stringByAppendingString:name] : (DY778NoticeIsEdit(record) ? @"DY778 · 编辑提醒" : @"DY778 · 撤回提醒");
+            NSString *name = DY778NoticeString(record, @"conversationName"); content.subtitle = name.length ? [@"DY778 · " stringByAppendingString:name] : (DY778NoticeIsEdit(record) ? @"DY778 · 編輯提醒" : @"DY778 · 撤回提醒");
             content.sound = UNNotificationSound.defaultSound;
             content.threadIdentifier = [DY778NoticePrefix(record) stringByAppendingString:DY778NoticeDigest([NSString stringWithFormat:@"%@|%@", record[@"account"], record[@"conversation"]])];
             content.userInfo = @{@"DY778Account": record[@"account"], @"DY778Conversation": record[@"conversation"], @"DY778Key": messageKey};
@@ -346,11 +346,11 @@ static void DY778RequestMessageNotificationPermission(UIViewController *source, 
     [center getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings *settings) {
         if (settings.authorizationStatus == UNAuthorizationStatusNotDetermined) {
             [center requestAuthorizationWithOptions:UNAuthorizationOptionAlert | UNAuthorizationOptionSound completionHandler:^(BOOL granted, NSError *error) {
-                DY778Toast(granted && !error ? (edit ? @"编辑提醒已开启，后台通知已允许" : @"撤回提醒已开启，后台通知已允许") : @"前台提醒已开启，后台通知需允许系统通知");
+                DY778Toast(granted && !error ? (edit ? @"編輯提醒已開啟，背景通知已允許" : @"撤回提醒已開啟，背景通知已允許") : @"前景提醒已開啟，背景通知需允許系統通知");
             }];
         } else if (settings.authorizationStatus == UNAuthorizationStatusDenied) {
-            DY778ShowNotice(weakSource, @"前台提醒已开启", @"后台系统通知尚未获准。你可以到 iOS 设置 → 通知 → 抖音，允许通知。\n\n抖音被挂起或关闭后，插件无法独立收取消息。已接收的消息快照会继续保存在本机。");
-        } else DY778Toast(edit ? @"编辑提醒已开启，仅对启用编辑历史的会话生效" : @"撤回提醒已开启，仅对启用防撤回的会话生效");
+            DY778ShowNotice(weakSource, @"前景提醒已開啟", @"背景系統通知尚未獲準。你可以到 iOS 設定 → 通知 → 抖音，允許通知。\n\n抖音被掛起或關閉後，插件無法獨立收取訊息。已接收的訊息快照會繼續儲存在本機。");
+        } else DY778Toast(edit ? @"編輯提醒已開啟，僅對啟用編輯歷史的會話生效" : @"撤回提醒已開啟，僅對啟用防撤回的會話生效");
     }];
 }
 void DY778RequestRecallNotificationPermission(UIViewController *source) { DY778RequestMessageNotificationPermission(source, NO); }
@@ -358,11 +358,11 @@ void DY778RequestEditNotificationPermission(UIViewController *source) { DY778Req
 void DY778ShowRecallNotificationStatus(UIViewController *source) {
     __weak UIViewController *weakSource = source;
     [UNUserNotificationCenter.currentNotificationCenter getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings *settings) {
-        NSString *status = @"尚未申请";
-        if (settings.authorizationStatus == UNAuthorizationStatusDenied) status = @"未允许";
-        else if (settings.authorizationStatus == UNAuthorizationStatusProvisional) status = @"静默通知";
-        else if (settings.authorizationStatus == UNAuthorizationStatusAuthorized || settings.authorizationStatus == UNAuthorizationStatusEphemeral) status = @"已允许";
-        NSString *text = [NSString stringWithFormat:@"系统通知：%@\n\n前台：收到撤回或新的编辑版本后显示提醒卡片。撤回卡片打开会话记录，编辑卡片打开对应消息的历史。\n\n后台：只有抖音仍在运行并实际收到撤回或编辑事件时，才能保存内容并发出本地通知。声音、锁屏预览和专注模式遵循 iOS 设置。\n\n被挂起或关闭：插件不能独立接收远程推送，也不能无限延长后台运行。再次进入时，会在消息重新加载后核对之前保存的内容。", status];
-        DY778ShowNotice(weakSource, @"消息提醒与后台运行", text);
+        NSString *status = @"尚未申請";
+        if (settings.authorizationStatus == UNAuthorizationStatusDenied) status = @"未允許";
+        else if (settings.authorizationStatus == UNAuthorizationStatusProvisional) status = @"靜默通知";
+        else if (settings.authorizationStatus == UNAuthorizationStatusAuthorized || settings.authorizationStatus == UNAuthorizationStatusEphemeral) status = @"已允許";
+        NSString *text = [NSString stringWithFormat:@"系統通知：%@\n\n前景：收到撤回或新的編輯版本後顯示提醒卡片。撤回卡片開啟會話記錄，編輯卡片開啟對應訊息的歷史。\n\n背景：只有抖音仍在執行並實際收到撤回或編輯事件時，才能儲存內容並發出本地通知。聲音、鎖定畫面預覽和專注模式遵循 iOS 設定。\n\n被掛起或關閉：插件不能獨立接收遠端推送，也不能無限延長背景執行。再次進入時，會在訊息重新載入後核對之前儲存的內容。", status];
+        DY778ShowNotice(weakSource, @"訊息提醒與背景執行", text);
     }];
 }

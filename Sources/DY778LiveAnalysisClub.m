@@ -53,7 +53,7 @@
 - (void)pauseRequests {
     NSMutableArray *pending=[self.queue mutableCopy]; [pending addObjectsFromArray:self.active.allKeys];
     self.retryAfter=NSProcessInfo.processInfo.systemUptime+60; [self cancelRequests];
-    for (NSString *key in pending) if (self.targets[key]) [self publish:[self state:key loading:NO error:@"粉丝团人数读取暂缓，稍后重试"] key:key];
+    for (NSString *key in pending) if (self.targets[key]) [self publish:[self state:key loading:NO error:@"粉絲團人數讀取暫緩，稍後重試"] key:key];
 }
 - (void)pump {
     if (self.pumping || self.guest || ![self current] || DY778LiveIdentityGuestForRoom(self.room)) return;
@@ -71,7 +71,7 @@
             if (DY778LiveIdentityGuestForRoom(s.room)) { [s cancelRequests]; return; }
             [s.active removeObjectForKey:key]; if (!s.targets[key]) return;
             NSDictionary *info=!error ? DY778LAClubInfo(value,room,uid) : nil;
-            NSMutableDictionary *state=[s state:key loading:NO error:info ? @"" : (error.localizedDescription ?: @"暂未取得粉丝团人数")];
+            NSMutableDictionary *state=[s state:key loading:NO error:info ? @"" : (error.localizedDescription ?: @"暫未取得粉絲團人數")];
             if (info) [state addEntriesFromDictionary:info];
             state[@"clubChecked"]=@(NSDate.date.timeIntervalSince1970); s.cache[key]=state.copy;
             s.failures=info ? 0 : s.failures+1; [s publish:state key:key];
@@ -101,7 +101,7 @@
     [self.queue removeAllObjects];
     for (NSString *key in order) {
         if (![self current]) { [self stop]; return; }
-        if (guest) { [self publish:[self state:key loading:NO error:@"游客身份暂未读取粉丝团人数"] key:key]; continue; }
+        if (guest) { [self publish:[self state:key loading:NO error:@"遊客身份暫未讀取粉絲團人數"] key:key]; continue; }
         if (self.active[key]) continue;
         NSDictionary *cached=self.cache[key], *row=targets[key];
         if (!force && !cached && [self fresh:row key:key]) {
@@ -111,7 +111,7 @@
         }
         if (!force && [self fresh:cached key:key]) { [self publish:cached key:key]; continue; }
         BOOL paused=NSProcessInfo.processInfo.systemUptime<self.retryAfter;
-        [self publish:[self state:key loading:!paused error:paused ? @"粉丝团人数读取暂缓，稍后重试" : @""] key:key];
+        [self publish:[self state:key loading:!paused error:paused ? @"粉絲團人數讀取暫緩，稍後重試" : @""] key:key];
         if (!paused) [self.queue addObject:key];
     }
     [self pump];

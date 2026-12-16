@@ -228,7 +228,7 @@ static NSString *SeatDraw(DY778SeatAudienceState *state, DY778SeatAudienceBindin
     UIFont *font = [UIFont monospacedDigitSystemFontOfSize:DY778Number(@"seatAudience.fontSize") weight:UIFontWeightSemibold];
     CGFloat height = ceil(font.lineHeight + 4 * scale);
     value = DY778SeatFormatCount(value, [DY778String(@"seatAudience.countFormat") isEqual:@"compact"]);
-    NSString *full = [@"在线 " stringByAppendingString:value];
+    NSString *full = [@"線上 " stringByAppendingString:value];
     NSString *line = DY778Bool(@"seatAudience.digitsOnly") ? value : full;
     CGFloat width = ceil([line sizeWithAttributes:@{NSFontAttributeName:font}].width + 8 * scale);
     CGRect frame = DY778SeatClearFrame(available, CGSizeMake(width, height), preferred, occupied, count);
@@ -536,7 +536,7 @@ static void SeatHookComponent(NSString *name, NSUInteger count, BOOL remove) {
     });
     BOOL installed = DY778Hook(cls, selector, hook, &original);
     if (!installed) imp_removeBlock(hook);
-    DY778RecordHook([@"连线主播人数 / " stringByAppendingString:name], installed);
+    DY778RecordHook([@"連線主播人數 / " stringByAppendingString:name], installed);
 }
 
 void DY778InstallSeatAudience(void) {

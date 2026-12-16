@@ -27,7 +27,7 @@ NSError *DY778LAResponseError(id response) {
     }
     if (!kind) return nil;
     return [NSError errorWithDomain:@"DY778.LiveAnalysis" code:kind userInfo:@{NSLocalizedDescriptionKey:
-        kind==401 ? @"当前账号未登录或会话失效" : kind==403 ? @"当前账号无权读取主播数据" : @"请求受限，请稍后刷新"}];
+        kind==401 ? @"目前帳號未登入或會話失效" : kind==403 ? @"目前帳號無權讀取主播資料" : @"請求受限，請稍後重新整理"}];
 }
 NSDictionary *DY778LANormalizeResponse(id response, NSString *route, NSString *expectedRoom, BOOL authenticated) {
     if ([route isEqual:@"audience"] && [response isKindOfClass:NSData.class]) {

@@ -15,10 +15,10 @@ BOOL DY778LiveRoomRouteAvailable(NSDictionary *target) {
     return route.length && sig.numberOfArguments==3 && strchr("Bc",*sig.methodReturnType) && *[sig getArgumentTypeAtIndex:2]=='@';
 }
 NSString *DY778NavigateToLiveRoom(NSDictionary *target) {
-    if (!DY778LiveRoomRouteAvailable(target)) return @"当前版本暂不支持快捷进入直播间";
+    if (!DY778LiveRoomRouteAvailable(target)) return @"目前版本暫不支援快捷進入直播間";
     NSString *route=DY778DrawReminderRoute(target);
     Class router=NSClassFromString(@"AWERouter"); SEL sel=NSSelectorFromString(@"transferToURLString:");
-    return ((BOOL (*)(id,SEL,id))objc_msgSend)(router,sel,route) ? nil : @"未能打开直播入口，请稍后从主播主页进入";
+    return ((BOOL (*)(id,SEL,id))objc_msgSend)(router,sel,route) ? nil : @"未能開啟直播入口，請稍後從主播主頁進入";
 }
 static double DRClock(void) { static mach_timebase_info_data_t scale; static dispatch_once_t once; dispatch_once(&once,^{ mach_timebase_info(&scale); }); return (double)mach_continuous_time()*scale.numer/scale.denom/1e9; }
 @interface DY778DrawCard : UIViewController
@@ -33,26 +33,26 @@ static double DRClock(void) { static mach_timebase_info_data_t scale; static dis
     UIView *card=[UIView new]; card.backgroundColor=DY778CardBackground(); card.layer.cornerRadius=22; card.clipsToBounds=YES; card.translatesAutoresizingMaskIntoConstraints=NO; [self.view addSubview:card];
     UIScrollView *scroll=[UIScrollView new]; scroll.translatesAutoresizingMaskIntoConstraints=NO; [card addSubview:scroll];
     UIStackView *stack=[UIStackView new]; stack.axis=UILayoutConstraintAxisVertical; stack.spacing=11; stack.translatesAutoresizingMaskIntoConstraints=NO; [scroll addSubview:stack];
-    UILabel *heading=[self label:[self.record[@"kind"] isEqual:@"lucky"] ? @"福袋即将开奖" : @"超级福袋即将开奖" style:UIFontTextStyleHeadline]; [stack addArrangedSubview:heading];
+    UILabel *heading=[self label:[self.record[@"kind"] isEqual:@"lucky"] ? @"福袋即將開獎" : @"超級福袋即將開獎" style:UIFontTextStyleHeadline]; [stack addArrangedSubview:heading];
     UIImageView *avatar=[UIImageView new]; avatar.clipsToBounds=YES; avatar.layer.cornerRadius=25; avatar.contentMode=UIViewContentModeScaleAspectFill;
     [NSLayoutConstraint activateConstraints:@[[avatar.widthAnchor constraintEqualToConstant:50],[avatar.heightAnchor constraintEqualToConstant:50]]];
     DY778LoadAvatar(avatar,self.record[@"avatar"],self.record[@"room"]);
-    UILabel *name=[self label:[self.record[@"name"] length] ? self.record[@"name"] : @"已参与的直播间" style:UIFontTextStyleBody];
-    NSString *handle=[self.record[@"handle"] length] ? [@"抖音号：" stringByAppendingString:self.record[@"handle"]] : @"抖音号暂未返回";
+    UILabel *name=[self label:[self.record[@"name"] length] ? self.record[@"name"] : @"已參與的直播間" style:UIFontTextStyleBody];
+    NSString *handle=[self.record[@"handle"] length] ? [@"抖音號：" stringByAppendingString:self.record[@"handle"]] : @"抖音號暫未返回";
     UILabel *account=[self label:handle style:UIFontTextStyleCaption1]; account.textColor=UIColor.secondaryLabelColor;
     UIStackView *person=[[UIStackView alloc] initWithArrangedSubviews:@[name,account]]; person.axis=UILayoutConstraintAxisVertical; person.spacing=4;
     UIStackView *host=[[UIStackView alloc] initWithArrangedSubviews:@[avatar,person]]; host.spacing=12; host.alignment=UIStackViewAlignmentCenter; [stack addArrangedSubview:host];
     UIView *prizeCard=[UIView new]; prizeCard.backgroundColor=[UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
         return traits.userInterfaceStyle==UIUserInterfaceStyleDark ? [UIColor colorWithRed:.24 green:.18 blue:.09 alpha:1] : [UIColor colorWithRed:1 green:.94 blue:.81 alpha:1];
     }]; prizeCard.layer.cornerRadius=14; [stack addArrangedSubview:prizeCard];
-    UILabel *prizeTitle=[self label:@"本轮奖品" style:UIFontTextStyleCaption1]; prizeTitle.textAlignment=NSTextAlignmentCenter; prizeTitle.textColor=UIColor.secondaryLabelColor;
-    UILabel *prize=[self label:[self.record[@"prize"] length] ? self.record[@"prize"] : @"本场福袋" style:UIFontTextStyleHeadline]; prize.textAlignment=NSTextAlignmentCenter;
+    UILabel *prizeTitle=[self label:@"本輪獎品" style:UIFontTextStyleCaption1]; prizeTitle.textAlignment=NSTextAlignmentCenter; prizeTitle.textColor=UIColor.secondaryLabelColor;
+    UILabel *prize=[self label:[self.record[@"prize"] length] ? self.record[@"prize"] : @"本場福袋" style:UIFontTextStyleHeadline]; prize.textAlignment=NSTextAlignmentCenter;
     UIStackView *prizes=[[UIStackView alloc] initWithArrangedSubviews:@[prizeTitle,prize]]; prizes.axis=UILayoutConstraintAxisVertical; prizes.spacing=6; prizes.translatesAutoresizingMaskIntoConstraints=NO; [prizeCard addSubview:prizes];
     [NSLayoutConstraint activateConstraints:@[[prizes.leadingAnchor constraintEqualToAnchor:prizeCard.leadingAnchor constant:12],
         [prizes.trailingAnchor constraintEqualToAnchor:prizeCard.trailingAnchor constant:-12],
         [prizes.topAnchor constraintEqualToAnchor:prizeCard.topAnchor constant:12],[prizes.bottomAnchor constraintEqualToAnchor:prizeCard.bottomAnchor constant:-12]]];
-    self.countdown=[self label:@"即将开奖" style:UIFontTextStyleSubheadline]; self.countdown.textColor=DY778Accent(); [stack addArrangedSubview:self.countdown];
-    UIButton *jump=[UIButton buttonWithType:UIButtonTypeSystem]; [jump setTitle:@"一键跳转直播间" forState:UIControlStateNormal];
+    self.countdown=[self label:@"即將開獎" style:UIFontTextStyleSubheadline]; self.countdown.textColor=DY778Accent(); [stack addArrangedSubview:self.countdown];
+    UIButton *jump=[UIButton buttonWithType:UIButtonTypeSystem]; [jump setTitle:@"一鍵跳轉直播間" forState:UIControlStateNormal];
     jump.backgroundColor=DY778Accent(); [jump setTitleColor:DY778AccentForeground() forState:UIControlStateNormal]; jump.layer.cornerRadius=13;
     jump.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]; jump.titleLabel.adjustsFontForContentSizeCategory=YES;
     jump.contentEdgeInsets=UIEdgeInsetsMake(12,10,12,10); [jump.heightAnchor constraintGreaterThanOrEqualToConstant:46].active=YES;
@@ -72,7 +72,7 @@ static double DRClock(void) { static mach_timebase_info_data_t scale; static dis
         [stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-40]]];
 }
 - (UILabel *)label:(NSString *)text style:(UIFontTextStyle)style { UILabel *v=[UILabel new]; v.text=text; v.numberOfLines=0; v.font=[UIFont preferredFontForTextStyle:style]; v.adjustsFontForContentSizeCategory=YES; v.textColor=UIColor.labelColor; return v; }
-- (void)updateRemaining:(double)remaining { self.countdown.text=[NSString stringWithFormat:@"还剩 %ld 秒开奖",(long)ceil(MAX(0,remaining))]; }
+- (void)updateRemaining:(double)remaining { self.countdown.text=[NSString stringWithFormat:@"還剩 %ld 秒開獎",(long)ceil(MAX(0,remaining))]; }
 - (void)jump { if (self.choice) self.choice(YES); }
 - (void)ignore { if (self.choice) self.choice(NO); }
 @end

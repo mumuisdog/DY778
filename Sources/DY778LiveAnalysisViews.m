@@ -345,7 +345,7 @@ UIButton *DY778LAPill(NSString *title,NSString *symbol,NSString *accessibility,i
     if (spinning) [self.subtitleSpinner startAnimating]; else [self.subtitleSpinner stopAnimating];
 }
 - (UITableViewStyle)analysisTableStyle { return UITableViewStyleGrouped; }
-- (void)addCloseAction { [self.topBar addArrangedSubview:DY778LAPill(nil,@"xmark",@"关闭直播数据分析",self,@selector(exitCard))]; }
+- (void)addCloseAction { [self.topBar addArrangedSubview:DY778LAPill(nil,@"xmark",@"關閉直播資料分析",self,@selector(exitCard))]; }
 - (void)exitCard {
 
     UIViewController *controller=self;
@@ -400,8 +400,8 @@ UIView *DY778LACollapsibleTeamHeader(NSString *title,NSString *badge,NSArray *ur
     DY778LABand *band=(id)DY778LATeamHeader(title,badge,urls,uid);
     band.toggle=toggle; band.userInteractionEnabled=YES;
     band.accessibilityTraits=UIAccessibilityTraitHeader|UIAccessibilityTraitButton;
-    band.accessibilityValue=expanded ? @"已展开" : @"已收起";
-    band.accessibilityHint=expanded ? @"点按收起此主播的贡献名单" : @"点按展开此主播的贡献名单";
+    band.accessibilityValue=expanded ? @"已展開" : @"已收起";
+    band.accessibilityHint=expanded ? @"點按收起此主播的貢獻名單" : @"點按展開此主播的貢獻名單";
     [band addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:band action:@selector(togglePressed)]];
     return band;
 }
@@ -410,10 +410,10 @@ static NSString *LACompactCount(NSString *s) {
     if (!DY778LAInteger(s).length || s.length<5) return s;
     NSUInteger digits=s.length>=9 ? 8 : 4, n=s.length-digits;
     NSString *part=[s substringToIndex:n], *decimal=[s substringWithRange:NSMakeRange(n,1)];
-    return [NSString stringWithFormat:@"%@%@%@",part,[decimal isEqual:@"0"] ? @"" : [@"." stringByAppendingString:decimal],digits==8 ? @"亿" : @"万"];
+    return [NSString stringWithFormat:@"%@%@%@",part,[decimal isEqual:@"0"] ? @"" : [@"." stringByAppendingString:decimal],digits==8 ? @"億" : @"萬"];
 }
 
-static NSArray<NSString *> *LAMetricTitles(void) { return @[@"人气",@"在线",@"新增粉丝",@"助力",@"累计观看",@"点赞",@"粉丝团人数"]; }
+static NSArray<NSString *> *LAMetricTitles(void) { return @[@"人氣",@"線上",@"新增粉絲",@"助力",@"累計觀看",@"點讚",@"粉絲團人數"]; }
 static UIImageView *LAAvatar(CGFloat size) {
     size*=.95;
     UIImageView *view=[UIImageView new]; view.contentMode=UIViewContentModeScaleAspectFill;
@@ -440,7 +440,7 @@ static DY778LATag *LATag(CGFloat size) {
 }
 static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
     NSInteger n=rank.integerValue; UIColor *tint=n==1 ? UIColor.systemOrangeColor : n==2 ? UIColor.systemIndigoColor : n==3 ? UIColor.systemTealColor : UIColor.secondaryLabelColor;
-    label.text=n>0 ? [@"#" stringByAppendingString:rank] : current ? @"本场" : @"—";
+    label.text=n>0 ? [@"#" stringByAppendingString:rank] : current ? @"本場" : @"—";
     label.textColor=n>3 || n<=0 ? UIColor.labelColor : tint; label.backgroundColor=[tint colorWithAlphaComponent:.15];
 }
 @interface DY778LAMetric : UIStackView
@@ -471,14 +471,14 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
 }
 - (void)layoutSubviews { [super layoutSubviews]; self.layer.cornerRadius=MIN(24,CGRectGetHeight(self.bounds)/2); }
 - (void)setDisplay:(NSString *)text loading:(BOOL)loading {
-    self.loading=loading; LASetAnimatedText(self.value,text.length ? text : loading ? @"获取中" : @"—");
+    self.loading=loading; LASetAnimatedText(self.value,text.length ? text : loading ? @"取得中" : @"—");
     self.value.textColor=text.length ? UIColor.labelColor : UIColor.tertiaryLabelColor;
     if (loading && self.window) [self.spinner startAnimating]; else [self.spinner stopAnimating];
     LAPulse(self.value,loading && !text.length);
 }
 - (void)didMoveToWindow { [super didMoveToWindow];
     if (self.window && self.loading) [self.spinner startAnimating]; else [self.spinner stopAnimating];
-    LAPulse(self.value,self.loading && [self.value.text isEqual:@"获取中"]);
+    LAPulse(self.value,self.loading && [self.value.text isEqual:@"取得中"]);
 }
 @end
 @interface DY778LAIdentity : UIStackView
@@ -545,7 +545,7 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
     if (![nextKey isEqual:self.rowKey]) for (DY778LAMetric *metric in self.metrics) { metric.value.text=nil; LAPulse(metric.value,NO); }
     self.rowKey=nextKey; LASetRank(self.rank,row[@"rank"],current);
     self.rank.hidden=!DY778LADisplayEnabled(@"anchorRank"); self.avatar.hidden=!DY778LADisplayEnabled(@"anchorAvatar");
-    self.name.text=LAStringOrNil(row[@"name"]) ?: (current ? @"当前主播" : @"昵称未公开");
+    self.name.text=LAStringOrNil(row[@"name"]) ?: (current ? @"目前主播" : @"暱稱未公開");
     NSString *state=row[@"live"] && DY778LADisplayEnabled(@"anchorStatus") ? ([row[@"live"] boolValue] ? @"直播中" : @"已下播") : nil;
     NSMutableArray *parts=[NSMutableArray new];
     if (row[@"error"]) { if (row[@"checked"] && DY778LADisplayEnabled(@"updatedAt")) [parts addObject:[@"上次 " stringByAppendingString:DY778LATimeLabel(row[@"checked"])]]; [parts addObject:row[@"error"]]; }
@@ -557,7 +557,7 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
     DY778LoadAvatarURLs(self.avatar,DY778LAArray(row[@"avatarURLs"]),self.rowKey);
     NSArray *keys=@[@"popularity",@"online",@"newFollowers",@"help",@"total",@"likes"];
     NSDictionary *reading=row[@"popularityReading"];
-    self.metrics[0].caption.text=reading[@"label"] ?: @"人气";
+    self.metrics[0].caption.text=reading[@"label"] ?: @"人氣";
     self.metrics[0].value.numberOfLines=0; self.metrics[0].value.lineBreakMode=NSLineBreakByCharWrapping;
     NSArray *displayKeys=[keys arrayByAddingObject:@"fanClubTotal"];
     for (NSUInteger i=0;i<displayKeys.count;i++) self.metrics[i].hidden=!DY778LADisplayEnabled(displayKeys[i]);
@@ -571,26 +571,26 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
         BOOL rankMetric=i==0 || i==3;
         BOOL needsLogin=rankMetric ? [row[@"rankNeedsLogin"] boolValue] :
             ([row[@"roomNeedsLogin"] boolValue] && (row[@"checked"] || !value.length));
-        if (needsLogin) { value=@"登录状态未就绪"; loading=NO; }
-        else if (!i && !value.length && !loading && !row[@"error"]) value=@"未公开";
-        else if (i==2 && !value.length && !loading) value=row[@"error"] ? @"暂不可用" : @"未公开";
+        if (needsLogin) { value=@"登入狀態未就緒"; loading=NO; }
+        else if (!i && !value.length && !loading && !row[@"error"]) value=@"未公開";
+        else if (i==2 && !value.length && !loading) value=row[@"error"] ? @"暫不可用" : @"未公開";
         [self.metrics[i] setDisplay:value loading:loading];
-        NSString *spokenValue=needsLogin || (!i && [value isEqual:@"未公开"]) ? value : LAStringOrNil(!i ? reading[@"text"] : raw);
-        if (!self.metrics[i].hidden) [spoken addObject:[NSString stringWithFormat:@"%@ %@",self.metrics[i].caption.text,spokenValue ?: (loading ? @"加载中" : @"未取得")]];
+        NSString *spokenValue=needsLogin || (!i && [value isEqual:@"未公開"]) ? value : LAStringOrNil(!i ? reading[@"text"] : raw);
+        if (!self.metrics[i].hidden) [spoken addObject:[NSString stringWithFormat:@"%@ %@",self.metrics[i].caption.text,spokenValue ?: (loading ? @"載入中" : @"未取得")]];
     }
-    if (!self.metrics[0].hidden && ![row[@"rankNeedsLogin"] boolValue] && [reading[@"lowerBound"] length]) [spoken addObject:[@"人气至少 " stringByAppendingString:reading[@"lowerBound"]]];
+    if (!self.metrics[0].hidden && ![row[@"rankNeedsLogin"] boolValue] && [reading[@"lowerBound"] length]) [spoken addObject:[@"人氣至少 " stringByAppendingString:reading[@"lowerBound"]]];
     BOOL clubLoading=[row[@"fanClubLoading"] boolValue];
     NSString *clubTotal=DY778LAInteger(row[@"fanClubTotal"]);
-    NSString *missing=[row[@"fanClubGuest"] boolValue] ? @"游客不可用" : @"未取得";
+    NSString *missing=[row[@"fanClubGuest"] boolValue] ? @"遊客不可用" : @"未取得";
     [self.metrics[6] setDisplay:clubTotal.length ? DY778LAGroupedNumber(clubTotal) : clubLoading ? @"" : missing loading:clubLoading];
-    if (!self.metrics[6].hidden) [spoken addObject:[NSString stringWithFormat:@"粉丝团人数 %@",clubLoading ? @"加载中" : self.metrics[6].value.text]];
+    if (!self.metrics[6].hidden) [spoken addObject:[NSString stringWithFormat:@"粉絲團人數 %@",clubLoading ? @"載入中" : self.metrics[6].value.text]];
     if (!self.metrics[6].hidden && [row[@"fanClubError"] length]) [spoken addObject:row[@"fanClubError"]];
     for (UIStackView *line in @[self.metricTop,self.metricBottom,self.metricClub]) {
         BOOL any=NO; for (UIView *item in line.arrangedSubviews) if (!item.hidden) { any=YES; break; }
         line.hidden=!any;
     }
-    self.identity.accessibilityLabel=[spoken componentsJoinedByString:@"，"]; self.identity.accessibilityHint=@"查看进入该主播直播间的选项";
-    self.pk.accessibilityLabel=[NSString stringWithFormat:@"查看%@的 PK 与贡献",self.name.text];
+    self.identity.accessibilityLabel=[spoken componentsJoinedByString:@"，"]; self.identity.accessibilityHint=@"查看進入該主播直播間的選項";
+    self.pk.accessibilityLabel=[NSString stringWithFormat:@"查看%@的 PK 與貢獻",self.name.text];
     NSTimeInterval pkAge=NSDate.date.timeIntervalSince1970-[row[@"pkChecked"] doubleValue];
     self.pk.hidden=!DY778LADisplayEnabled(@"pkEntry") || ![row[@"pkActive"] boolValue] || pkAge<0 || pkAge>45 || (row[@"live"] && ![row[@"live"] boolValue]);
     self.pk.enabled=!self.pk.hidden && (LAStringOrNil(row[@"room"]) || LAStringOrNil(row[@"sec"]));
@@ -649,14 +649,14 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
 - (void)bind:(NSDictionary *)row avatarURLs:(NSArray *)urls rank:(NSString *)rank pk:(BOOL)pk {
     NSString *uid=DY778LAText(row[@"uid"]);
     if (![self.boundUID isEqual:uid]) { self.score.text=nil; LAPulse(self.score,NO); } self.boundUID=uid;
-    LASetRank(self.rank,rank,NO); self.rank.hidden=!DY778LADisplayEnabled(@"contributorRank"); self.avatar.hidden=!DY778LADisplayEnabled(@"contributorAvatar"); self.scorePill.hidden=!DY778LADisplayEnabled(@"contributorScore"); self.name.text=LAStringOrNil(row[@"name"]) ?: @"昵称未公开";
+    LASetRank(self.rank,rank,NO); self.rank.hidden=!DY778LADisplayEnabled(@"contributorRank"); self.avatar.hidden=!DY778LADisplayEnabled(@"contributorAvatar"); self.scorePill.hidden=!DY778LADisplayEnabled(@"contributorScore"); self.name.text=LAStringOrNil(row[@"name"]) ?: @"暱稱未公開";
     DY778LoadAvatarURLs(self.avatar,urls,DY778LAText(row[@"uid"]));
     NSString *score = pk ? DY778LASignedInteger(row[@"contribution"]) : DY778LAInteger(row[@"contribution"]);
     BOOL pending=!score.length && [row[@"pending"] boolValue];
     self.pending=pending; self.spinner.hidden=!pending;
     if (pending && self.window) [self.spinner startAnimating]; else [self.spinner stopAnimating];
-    NSString *unit=[row[@"source"] isEqual:@"gift_observed"] ? @" 钻" : @" 分";
-    LASetAnimatedText(self.score,score.length ? [DY778LAGroupedNumber(score) stringByAppendingString:unit] : pending ? @"获取中" : @"暂无分值");
+    NSString *unit=[row[@"source"] isEqual:@"gift_observed"] ? @" 鑽" : @" 分";
+    LASetAnimatedText(self.score,score.length ? [DY778LAGroupedNumber(score) stringByAppendingString:unit] : pending ? @"取得中" : @"暫無分值");
     self.sourceLabel.text=DY778LAText(row[@"sourceLabel"]); self.sourceLabel.hidden=!self.sourceLabel.text.length || !DY778LADisplayEnabled(@"contributorSource");
     self.groupLabel.text=DY778LAText(row[@"groupLabel"]); self.groupLabel.hidden=!self.groupLabel.text.length || !DY778LADisplayEnabled(@"contributorGroup");
     LAPulse(self.score,pending);
@@ -739,7 +739,7 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
     for (NSDictionary *seat in ranked) {
         NSString *uid=seat[@"uid"]; NSDictionary *profile=[uid isEqual:anchor[@"uid"]] ? anchor : profiles[uid];
         NSString *name=DY778LAText(profile[@"name"]);
-        if (!name.length) name=@"主播资料加载中";
+        if (!name.length) name=@"主播資料載入中";
         [rows addObject:@{@"key":[@"anchor:" stringByAppendingString:uid],@"uid":uid,@"name":name,
             @"score":DY778LASignedInteger(seat[@"score"]),@"rank":seat[@"displayRank"],@"avatarURLs":DY778LAArray(profile[@"avatarURLs"]),@"team":@NO}];
     }
@@ -749,7 +749,7 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
     }];
     for (NSDictionary *team in DY778LADisplayEnabled(@"pkTeamTotals") ? teamOrder : @[]) {
         NSString *score=DY778LASignedInteger(team[@"score"]),*side=DY778LAText(team[@"side"]); if (!score.length || !side.length) continue;
-        [rows addObject:@{@"key":[@"team:" stringByAppendingString:side],@"uid":@"",@"name":[NSString stringWithFormat:@"第 %@ 队总分",side],
+        [rows addObject:@{@"key":[@"team:" stringByAppendingString:side],@"uid":@"",@"name":[NSString stringWithFormat:@"第 %@ 隊總分",side],
             @"score":score,@"rank":@"",@"avatarURLs":@[],@"team":@YES}];
     }
     NSArray *shape=[rows valueForKey:@"key"];
@@ -767,7 +767,7 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
             index++;
         }
     }
-    LASetAnimatedText(self.titleLabel,settled ? @"本场 PK · 结算排名" : finished ? @"PK 已结束 · 最后排名" : @"本场 PK · 实时排名");
+    LASetAnimatedText(self.titleLabel,settled ? @"本場 PK · 結算排名" : finished ? @"PK 已結束 · 最後排名" : @"本場 PK · 即時排名");
     for (NSDictionary *row in rows) {
         DY778LAPKScoreRow *view=self.rowViews[row[@"key"]]; view.name.text=row[@"name"];
         if (![row[@"team"] boolValue]) {
@@ -798,9 +798,9 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
         UIScrollView *card=[UIScrollView new]; card.translatesAutoresizingMaskIntoConstraints=NO; card.backgroundColor=DY778CardBackground(); card.layer.cornerRadius=24; card.layer.cornerCurve=kCACornerCurveContinuous;
         card.contentInsetAdjustmentBehavior=UIScrollViewContentInsetAdjustmentNever; [self addSubview:card]; self.card=card;
         UIImageView *avatar=LAAvatar(60); DY778LoadAvatarURLs(avatar,DY778LAArray(anchor[@"avatarURLs"]),anchor[@"key"]);
-        UILabel *name=LALabel(19,UIFontWeightBold,UIColor.labelColor,NO); name.text=LAStringOrNil(anchor[@"name"]) ?: @"这位主播"; name.numberOfLines=2; name.textAlignment=NSTextAlignmentCenter;
+        UILabel *name=LALabel(19,UIFontWeightBold,UIColor.labelColor,NO); name.text=LAStringOrNil(anchor[@"name"]) ?: @"這位主播"; name.numberOfLines=2; name.textAlignment=NSTextAlignmentCenter;
         _message=LALabel(14,UIFontWeightRegular,UIColor.secondaryLabelColor,NO); _message.numberOfLines=0; _message.textAlignment=NSTextAlignmentCenter;
-        UIButton *back=DY778LAPill(@"取消",nil,nil,self,@selector(tapCancel)); _jump=DY778LAPill(@"一键跳转",nil,nil,self,@selector(tapJump));
+        UIButton *back=DY778LAPill(@"取消",nil,nil,self,@selector(tapCancel)); _jump=DY778LAPill(@"一鍵跳轉",nil,nil,self,@selector(tapJump));
         ((DY778LAPillButton *)_jump).fill.backgroundColor=DY778Accent(); [_jump setTitleColor:DY778AccentForeground() forState:UIControlStateNormal];
         UIStackView *buttons=LAStack(@[back,_jump],NO,10); buttons.distribution=UIStackViewDistributionFillEqually;
         _spinner=[[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium]; _spinner.color=DY778Accent(); _spinner.hidesWhenStopped=YES;
@@ -814,7 +814,7 @@ static void LASetRank(UILabel *label,NSString *rank,BOOL current) {
             [stack.topAnchor constraintEqualToAnchor:card.contentLayoutGuide.topAnchor constant:16],[stack.bottomAnchor constraintEqualToAnchor:card.contentLayoutGuide.bottomAnchor constant:-16],
             [stack.widthAnchor constraintEqualToAnchor:card.frameLayoutGuide.widthAnchor constant:-36],[buttons.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
             [_message.widthAnchor constraintEqualToAnchor:stack.widthAnchor],[name.widthAnchor constraintEqualToAnchor:stack.widthAnchor]]];
-        [self setMessage:@"要进入这位主播的直播间吗？" canJump:YES];
+        [self setMessage:@"要進入這位主播的直播間嗎？" canJump:YES];
     } return self;
 }
 - (void)showIn:(UIView *)host {

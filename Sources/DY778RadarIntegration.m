@@ -66,8 +66,8 @@ void DY778RadarAppendChatItem(id provider, NSMutableArray *items) {
     id toggle = [(id<DY778RadarChatItem>)[cls alloc] initWithIdentifier:@"com.dy778.radar-switch"];
     NSDictionary *target = [DY778RadarStore.shared target:uid];
     BOOL master = [DY778RadarStore.shared.options[@"enabled"] boolValue];
-    DY778Write(toggle, @"title", @"对此人特别关注");
-    DY778Write(toggle, @"describe", master ? @"前台检测可见数据变化，记录新发现的喜欢作品" : @"先在 DY778 → 特别关注开启总开关");
+    DY778Write(toggle, @"title", @"對此人特別關注");
+    DY778Write(toggle, @"describe", master ? @"前景檢測可見資料變化，記錄新發現的喜歡作品" : @"先在 DY778 → 特別關注開啟總開關");
     DY778Write(toggle, @"isOn", @(master && target && ![target[@"paused"] boolValue]));
     __weak id weakProvider = provider, weakToggle = toggle;
     void (^changed)(BOOL) = ^(BOOL on) {
@@ -75,15 +75,15 @@ void DY778RadarAppendChatItem(id provider, NSMutableArray *items) {
         if (![account isEqual:DY778RadarStore.shared.accountID] || ![uid isEqual:DY778RadarChatPerson(weakProvider)[@"uid"]]) return;
         if (![DY778RadarStore.shared.options[@"enabled"] boolValue]) {
             DY778Write(weakToggle, @"isOn", @NO);
-            DY778Toast(@"请先在 DY778 → 特别关注开启总开关"); return;
+            DY778Toast(@"請先在 DY778 → 特別關注開啟總開關"); return;
         }
         NSError *error = nil;
         if (on && ![DY778RadarStore.shared target:uid] && ![DY778RadarStore.shared addProfiles:@[person] error:&error]) {
-            DY778Write(weakToggle, @"isOn", @NO); DY778Toast(error.localizedDescription ?: @"暂时无法添加此人"); return;
+            DY778Write(weakToggle, @"isOn", @NO); DY778Toast(error.localizedDescription ?: @"暫時無法新增此人"); return;
         }
         [DY778RadarStore.shared updateTarget:uid values:@{@"paused": @(!on)}];
         DY778Write(weakToggle, @"isOn", @(on));
-        DY778Toast(on ? @"已开启对此人的特别关注" : @"已暂停对此人的特别关注");
+        DY778Toast(on ? @"已開啟對此人的特別關注" : @"已暫停對此人的特別關注");
     };
     if (toggle && DY778Write(toggle, @"manualSwitchChanged", changed)) [items addObject:toggle];
 }

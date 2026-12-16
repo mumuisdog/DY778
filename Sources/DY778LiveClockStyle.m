@@ -9,7 +9,7 @@ static double DY778ClockStyleNumber(id value, double fallback, double minimum, d
 }
 NSDictionary *DY778NormalizeLiveClockStyle(id value) {
     NSDictionary *input = [value isKindOfClass:NSDictionary.class] ? value : @{};
-    NSString *prefix = [input[@"prefix"] isKindOfClass:NSString.class] ? input[@"prefix"] : @"开播";
+    NSString *prefix = [input[@"prefix"] isKindOfClass:NSString.class] ? input[@"prefix"] : @"開播";
     prefix = [[prefix componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet] componentsJoinedByString:@" "];
     NSUInteger end=0;
     for (NSUInteger count=0;count<20 && end<prefix.length;count++)
@@ -65,7 +65,7 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
     NSString *text = prefix.length ? [NSString stringWithFormat:@"%@ %@", prefix, digits] : digits;
     self.label.text = text;
     self.backgroundColor = [DY778ColorFromHex(style[@"backgroundColor"], UIColor.blackColor) colorWithAlphaComponent:[style[@"opacity"] doubleValue]];
-    self.accessibilityLabel = [NSString stringWithFormat:@"开播时长 %@", digits];
+    self.accessibilityLabel = [NSString stringWithFormat:@"開播時長 %@", digits];
     [self invalidateIntrinsicContentSize];
     [self setNeedsLayout];
 }
@@ -94,7 +94,7 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
 @implementation DY778LiveClockStyleEditor
 - (instancetype)init {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title = @"直播时长样式";
+        self.title = @"直播時長樣式";
         _draft = [DY778CurrentLiveClockStyle() mutableCopy];
     }
     return self;
@@ -103,7 +103,7 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
     [super viewDidLoad];
     DY778StyleController(self);
     self.tableView.backgroundColor = DY778Background();
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"保存" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"儲存" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
     self.preview = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 180)];
     self.preview.backgroundColor = [UIColor colorWithWhite:.22 alpha:1];
     self.preview.layer.cornerRadius = 18;
@@ -125,12 +125,12 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
     return section == 1 ? 2 : section == 2 ? 2 : section == 3 ? 3 : 1;
 }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"实时预览", @"显示内容", @"大小", @"颜色", @""][section];
+    return @[@"即時預覽", @"顯示內容", @"大小", @"顏色", @""][section];
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section == 0) return @"示例时长用于预览，保存后立即应用。";
-    if (section == 1) return @"关闭图标并清空前缀，即可只显示时分秒。";
-    if (section == 2) return @"文字大小与胶囊大小独立调整。直播间内可拖至屏幕顶部，横竖屏分别记忆位置。";
+    if (section == 0) return @"範例時長用於預覽，儲存後立即應用。";
+    if (section == 1) return @"關閉圖示並清空前綴，即可只顯示時分秒。";
+    if (section == 2) return @"文字大小與膠囊大小獨立調整。直播間內可拖至螢幕頂部，橫豎屏分別記憶位置。";
     return nil;
 }
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)path {
@@ -149,13 +149,13 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
         [cell.contentView addSubview:self.preview];
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
     } else if (path.section == 1 && path.row == 0) {
-        cell.textLabel.text = @"显示时钟图标";
+        cell.textLabel.text = @"顯示時鐘圖示";
         UISwitch *toggle = [UISwitch new];
         toggle.on = [self.draft[@"showIcon"] boolValue]; toggle.onTintColor = DY778Accent();
         [toggle addTarget:self action:@selector(iconChanged:) forControlEvents:UIControlEventValueChanged];
         cell.accessoryView = toggle; cell.selectionStyle = UITableViewCellSelectionStyleNone;
     } else if (path.section == 1) {
-        cell.textLabel.text = @"自定义前缀"; cell.detailTextLabel.text = [self.draft[@"prefix"] length] ? self.draft[@"prefix"] : @"仅时分秒";
+        cell.textLabel.text = @"自訂前綴"; cell.detailTextLabel.text = [self.draft[@"prefix"] length] ? self.draft[@"prefix"] : @"僅時分秒";
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     } else if (path.section == 2 || (path.section == 3 && path.row == 2)) {
         NSString *key = path.section == 3 ? @"opacity" : path.row == 0 ? @"fontSize" : @"scale";
@@ -174,18 +174,18 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
         [self updateSliderLabel:slider]; cell.selectionStyle = UITableViewCellSelectionStyleNone;
     } else if (path.section == 3) {
         NSString *key = path.row == 0 ? @"textColor" : @"backgroundColor";
-        cell.textLabel.text = path.row == 0 ? @"文字颜色" : @"胶囊颜色";
+        cell.textLabel.text = path.row == 0 ? @"文字顏色" : @"膠囊顏色";
         UIView *swatch = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 28, 28)]; swatch.layer.cornerRadius = 14;
         swatch.layer.borderWidth = 1; swatch.layer.borderColor = UIColor.separatorColor.CGColor;
         swatch.backgroundColor = DY778ColorFromHex(self.draft[key], UIColor.whiteColor); cell.accessoryView = swatch;
     } else {
-        cell.textLabel.text = @"恢复默认样式"; cell.textLabel.textColor = DY778Accent();
+        cell.textLabel.text = @"恢復預設樣式"; cell.textLabel.textColor = DY778Accent();
     }
     return cell;
 }
 - (void)updateSliderLabel:(UISlider *)slider {
     UILabel *label = (UILabel *)[slider.superview viewWithTag:701]; NSString *key = slider.accessibilityIdentifier;
-    NSString *title = [key isEqual:@"fontSize"] ? @"文字大小" : [key isEqual:@"scale"] ? @"胶囊大小" : @"背景不透明度";
+    NSString *title = [key isEqual:@"fontSize"] ? @"文字大小" : [key isEqual:@"scale"] ? @"膠囊大小" : @"背景不透明度";
     slider.accessibilityLabel=title;
     label.text = [key isEqual:@"fontSize"] ? [NSString stringWithFormat:@"%@  %.0f pt", title, slider.value] :
         [NSString stringWithFormat:@"%@  %.0f%%", title, slider.value * 100];
@@ -200,8 +200,8 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
     [tableView deselectRowAtIndexPath:path animated:YES];
     if (path.section == 1 && path.row == 1) {
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"自定义前缀" message:@"最多 20 个字，留空只显示时分秒。" preferredStyle:UIAlertControllerStyleAlert];
-        [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.text = self.draft[@"prefix"]; field.placeholder = @"开播"; }];
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"自訂前綴" message:@"最多 20 個字，留空只顯示時分秒。" preferredStyle:UIAlertControllerStyleAlert];
+        [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.text = self.draft[@"prefix"]; field.placeholder = @"開播"; }];
         [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
         __weak typeof(self) weakSelf = self;
         [alert addAction:[UIAlertAction actionWithTitle:@"完成" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
@@ -227,7 +227,7 @@ NSDictionary *DY778CurrentLiveClockStyle(void) {
 }
 - (void)save {
     DY778Set(@"liveInfo.clockAppearance", DY778NormalizeLiveClockStyle(self.draft));
-    DY778SuccessToast(@"直播时长样式已保存");
+    DY778SuccessToast(@"直播時長樣式已儲存");
     if (self.navigationController.viewControllers.count > 1) [self.navigationController popViewControllerAnimated:YES];
     else [self dismissViewControllerAnimated:YES completion:nil];
 }

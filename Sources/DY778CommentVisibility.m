@@ -41,13 +41,13 @@ static BOOL DY778VisibilityStatusScopeCurrent(NSDictionary *scope) {
     return !scope || DY778AccountScopeMatches(scope[@"account"],[scope[@"generation"] unsignedIntegerValue]);
 }
 NSString *DY778CommentVisibilityStatus(void) {
-    if (!DY778Bool(@"comments.visibilityEnabled")) return @"未开启";
+    if (!DY778Bool(@"comments.visibilityEnabled")) return @"未開啟";
     NSString *status;NSDictionary *scope;
     @synchronized(DY778VisibilityLock()) {
         status=DY778VisibilityLastStatus;scope=DY778VisibilityLastStatusScope;
     }
-    if (!DY778VisibilityStatusScopeCurrent(scope)) return @"账号状态已变化，等待下一条评论发送成功";
-    return status ?: @"正在接入评论发送，请稍候";
+    if (!DY778VisibilityStatusScopeCurrent(scope)) return @"帳號狀態已變化，等待下一條評論傳送成功";
+    return status ?: @"正在接入評論傳送，請稍候";
 }
 static NSString *DY778VisibilityID(id value) {
     if (![value isKindOfClass:NSString.class]) return nil;
@@ -134,21 +134,21 @@ static NSDictionary *DY778VisibilitySnapshot(id model) {
     NSDictionary *scope=objc_getAssociatedObject(model,&DY778VisibilityParameterScopeKey) ?: DY778VisibilityCaptureScope();
     if (scope && !DY778VisibilityScope(scope)) return nil;
     NSString *aweme=DY778VisibilityID(DY778Read(model,@"awemeID"));
-    if (!aweme) { DY778VisibilityPresent(scope,@"评论检测未启动：未取得作品编号",NO);return nil; }
+    if (!aweme) { DY778VisibilityPresent(scope,@"評論檢測未啟動：未取得作品編號",NO);return nil; }
 
     for (NSString *key in @[@"generalItemID",@"serviceID"]) {
         id value=DY778Read(model,key);
         if (value && value!=NSNull.null && ![value isEqual:@""] && ![value isEqual:@"0"]) {
-            DY778VisibilityPresent(scope,@"评论检测未启动：暂不支持此类评论区",NO);return nil;
+            DY778VisibilityPresent(scope,@"評論檢測未啟動：暫不支援此類評論區",NO);return nil;
         }
     }
     id root=DY778Read(model,@"replyCommentID");
     NSString *reply=DY778VisibilityID(root);
     if ((root && ![root isEqual:@""] && ![root isEqual:@"0"] && !reply) ||
         (!reply && DY778VisibilityID(DY778Read(model,@"replySubCommentID")))) {
-        DY778VisibilityPresent(scope,@"评论检测未启动：未取得所属回复列表",NO);return nil;
+        DY778VisibilityPresent(scope,@"評論檢測未啟動：未取得所屬回覆列表",NO);return nil;
     }
-    if (!scope) { DY778VisibilityPresent(nil,@"评论检测未启动：账号未登录或正在切换",NO);return nil; }
+    if (!scope) { DY778VisibilityPresent(nil,@"評論檢測未啟動：帳號未登入或正在切換",NO);return nil; }
     NSMutableDictionary *snapshot=[scope mutableCopy];snapshot[@"aweme"]=aweme;snapshot[@"reply"]=reply ?: @"";
     for (NSArray *pair in @[@[@"referString",@"refer"],@[@"itemToken",@"auth"]]) {
         id value=DY778Read(model,pair[0]);if ([value isKindOfClass:NSString.class] && [value length]<=4096) snapshot[pair[1]]=[value copy];
@@ -197,7 +197,7 @@ static BOOL DY778VisibilityCurrent(DY778CommentVisibilityJob *job) {
     return DY778VisibilityPending[job.key]==job && DY778VisibilityScope(job.receipt);
 }
 static NSString *DY778VisibilityExcerpt(NSString *text) {
-    if (![text isKindOfClass:NSString.class] || !text.length) return @"附件评论";
+    if (![text isKindOfClass:NSString.class] || !text.length) return @"附件評論";
     static const NSUInteger limit=5;
     NSMutableString *preview=[NSMutableString new];
     NSCharacterSet *spaces=NSCharacterSet.whitespaceAndNewlineCharacterSet;
@@ -209,7 +209,7 @@ static NSString *DY778VisibilityExcerpt(NSString *text) {
         NSRange character=DY778CommentCharacterRange(text,i);
         [preview appendString:[text substringWithRange:character]]; shown++; i=NSMaxRange(character);
     }
-    return shown ? preview : @"附件评论";
+    return shown ? preview : @"附件評論";
 }
 static void DY778VisibilityFinish(DY778CommentVisibilityJob *job,NSString *outcome) {
     if (DY778VisibilityPending[job.key]!=job) return;
@@ -227,29 +227,29 @@ static void DY778VisibilityResponse(DY778CommentVisibilityJob *job,id response,i
     long long status=0;
     if (error || !responseClass || ![response isKindOfClass:responseClass] ||
         !DY778VisibilityInteger(DY778Read(response,@"statusCode"),&status) || status) {
-        DY778VisibilityFinish(job,@"暂无法判断（读取失败）");return;
+        DY778VisibilityFinish(job,@"暫無法判斷（讀取失敗）");return;
     }
     id comments=DY778Read(response,@"commentArray"),more=DY778Read(response,@"hasMore");
     if (![comments isKindOfClass:NSArray.class] || [(NSArray *)comments count]>500 || ![more isKindOfClass:NSNumber.class]) {
-        DY778VisibilityFinish(job,@"暂无法判断（列表数据不完整）");return;
+        DY778VisibilityFinish(job,@"暫無法判斷（列表資料不完整）");return;
     }
     Class commentClass=NSClassFromString(@"AWECommentModel");
     for (id comment in comments) {
         NSString *cid=commentClass && [comment isKindOfClass:commentClass] ? DY778VisibilityID(DY778Read(comment,@"commentID")) : nil;
-        if (!cid) { DY778VisibilityMarkIncomplete(job,@"列表包含无法识别的评论");continue; }
+        if (!cid) { DY778VisibilityMarkIncomplete(job,@"列表包含無法識別的評論");continue; }
         NSString *aweme=DY778VisibilityID(DY778Read(comment,@"awemeID"));
-        if (aweme && ![aweme isEqual:job.receipt[@"aweme"]]) { DY778VisibilityMarkIncomplete(job,@"列表包含其他作品的评论");continue; }
+        if (aweme && ![aweme isEqual:job.receipt[@"aweme"]]) { DY778VisibilityMarkIncomplete(job,@"列表包含其他作品的評論");continue; }
         if ([cid isEqual:job.receipt[@"cid"]]) {
             id authorModel=DY778Read(comment,@"author") ?: DY778Read(comment,@"commentAuthor");
             id authorValue=DY778Read(authorModel,@"userID");
             NSString *author=DY778VisibilityID(authorValue);
-            if (authorValue && !author) { DY778VisibilityFinish(job,@"暂无法判断（评论作者信息异常）");return; }
+            if (authorValue && !author) { DY778VisibilityFinish(job,@"暫無法判斷（評論作者資訊異常）");return; }
             if (author && ![author isEqual:job.receipt[@"account"]]) {
-                DY778VisibilityFinish(job,@"暂无法判断（评论编号匹配，但作者不一致）");return;
+                DY778VisibilityFinish(job,@"暫無法判斷（評論編號匹配，但作者不一致）");return;
             }
 
             if ([DY778Read(comment,@"commentContentHidden") boolValue]) {
-                DY778VisibilityFinish(job,@"本次列表可见（正文被隐藏）");return;
+                DY778VisibilityFinish(job,@"本次列表可見（正文被隱藏）");return;
             }
             NSString *publishedText=job.receipt[@"text"];id returnedText=DY778Read(comment,@"content");
             BOOL changed=[publishedText isKindOfClass:NSString.class] && publishedText.length &&
@@ -258,28 +258,28 @@ static void DY778VisibilityResponse(DY778CommentVisibilityJob *job,id response,i
             DY778VisibilityFinish(job,status);return;
         }
     }
-    if ([DY778Read(response,@"hasSliceData") boolValue]) DY778VisibilityMarkIncomplete(job,@"接口返回分片列表");
-    if ([DY778Read(response,@"isMergeLotComment") boolValue]) DY778VisibilityMarkIncomplete(job,@"合并评论列表尚未单独检索");
-    if ([DY778Read(response,@"hotsoonHasMore") boolValue]) DY778VisibilityMarkIncomplete(job,@"还有其他来源评论未检索");
-    if ([DY778Read(response,@"foldedCommentsCount") longLongValue]>0) DY778VisibilityMarkIncomplete(job,@"还有折叠评论未检索");
+    if ([DY778Read(response,@"hasSliceData") boolValue]) DY778VisibilityMarkIncomplete(job,@"介面返回分片列表");
+    if ([DY778Read(response,@"isMergeLotComment") boolValue]) DY778VisibilityMarkIncomplete(job,@"合併評論列表尚未單獨檢索");
+    if ([DY778Read(response,@"hotsoonHasMore") boolValue]) DY778VisibilityMarkIncomplete(job,@"還有其他來源評論未檢索");
+    if ([DY778Read(response,@"foldedCommentsCount") longLongValue]>0) DY778VisibilityMarkIncomplete(job,@"還有摺疊評論未檢索");
     id review=DY778Read(response,@"reviewStatus");
     if (review && review!=NSNull.null) {
         Class reviewClass=NSClassFromString(@"AWECommentReviewStatusModel");
         long long reviewCode=0;id code=DY778Read(review,@"statusCode");
         if (!reviewClass || ![review isKindOfClass:reviewClass] || [DY778Read(review,@"reviewText") length] ||
-            (code && (!DY778VisibilityInteger(code,&reviewCode) || reviewCode))) DY778VisibilityMarkIncomplete(job,@"接口返回评论审核提示");
+            (code && (!DY778VisibilityInteger(code,&reviewCode) || reviewCode))) DY778VisibilityMarkIncomplete(job,@"介面返回評論審核提示");
     }
-    NSString *outcome=job.incompleteReason.length ? [NSString stringWithFormat:@"暂无法判断（%@）",job.incompleteReason] : @"本次列表不可见";
+    NSString *outcome=job.incompleteReason.length ? [NSString stringWithFormat:@"暫無法判斷（%@）",job.incompleteReason] : @"本次列表不可見";
     DY778VisibilityFinish(job,outcome);
 }
 static void DY778VisibilityRequest(DY778CommentVisibilityJob *job) {
     if (!DY778VisibilityCurrent(job)) { DY778VisibilityFinish(job,nil);return; }
-    if (![job.receipt[@"cid"] length]) { DY778VisibilityFinish(job,@"暂无法判断（未取得评论编号）");return; }
+    if (![job.receipt[@"cid"] length]) { DY778VisibilityFinish(job,@"暫無法判斷（未取得評論編號）");return; }
     BOOL reply=[job.receipt[@"reply"] length]>0;
     Class helper=NSClassFromString(@"AWECommentBaseDataHelper");
     Class requestClass=NSClassFromString(reply ? @"AWECommentReplyListRequestModel" : @"AWECommentListRequestModel");
     SEL selector=NSSelectorFromString(reply ? @"requestCommentReplyListWithModel:completion:" : @"requestCommentListWithModel:completion:");
-    if (!requestClass || !DY778VisibilityMethod(helper,selector)) { DY778VisibilityFinish(job,@"暂无法判断（当前接口未适配）");return; }
+    if (!requestClass || !DY778VisibilityMethod(helper,selector)) { DY778VisibilityFinish(job,@"暫無法判斷（目前介面未適配）");return; }
     id request=[[requestClass alloc] init];
     BOOL configured=DY778Write(request,@"awemeID",job.receipt[@"aweme"]) &&
         DY778Write(request,@"offset",@0) && DY778Write(request,@"count",@50);
@@ -287,20 +287,20 @@ static void DY778VisibilityRequest(DY778CommentVisibilityJob *job) {
     if (job.receipt[@"refer"]) configured=configured && DY778Write(request,@"referString",job.receipt[@"refer"]);
     if (!reply && job.receipt[@"auth"]) configured=configured && DY778Write(request,@"authToken",job.receipt[@"auth"]);
 
-    if (!configured) { DY778VisibilityFinish(job,@"暂无法判断（请求模型未适配）");return; }
+    if (!configured) { DY778VisibilityFinish(job,@"暫無法判斷（請求模型未適配）");return; }
     NSUInteger serial=++job.requestSerial;
-    DY778VisibilitySetStatus(@"正在查询本次评论列表");
+    DY778VisibilitySetStatus(@"正在查詢本次評論列表");
     void (^completion)(id,id)=^(id response,id error) {
         dispatch_async(dispatch_get_main_queue(),^{
             if (serial!=job.requestSerial) return;job.requestSerial++;
             @try { DY778VisibilityResponse(job,response,error); }
-            @catch (__unused NSException *exception) { DY778VisibilityFinish(job,@"暂无法判断（列表格式异常）"); }
+            @catch (__unused NSException *exception) { DY778VisibilityFinish(job,@"暫無法判斷（列表格式異常）"); }
         });
     };
     @try { ((void (*)(id,SEL,id,id))objc_msgSend)(helper,selector,request,completion); }
-    @catch (__unused NSException *exception) { DY778VisibilityFinish(job,@"暂无法判断（请求异常）");return; }
+    @catch (__unused NSException *exception) { DY778VisibilityFinish(job,@"暫無法判斷（請求異常）");return; }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,10*NSEC_PER_SEC),dispatch_get_main_queue(),^{
-        if (serial==job.requestSerial) DY778VisibilityFinish(job,@"暂无法判断（读取超时）");
+        if (serial==job.requestSerial) DY778VisibilityFinish(job,@"暫無法判斷（讀取超時）");
     });
 }
 static void DY778VisibilityAccepted(NSDictionary *receipt) {
@@ -323,11 +323,11 @@ static void DY778VisibilityAccepted(NSDictionary *receipt) {
         [DY778VisibilitySeen addObject:key];[DY778VisibilitySeen addObject:ticket];
         while (DY778VisibilitySeen.count>256) [DY778VisibilitySeen removeObjectAtIndex:0];
         if (DY778VisibilityPending.count>=8) {
-            DY778VisibilityPresent(receipt,@"评论检测任务较多，本条暂未加入",NO);return;
+            DY778VisibilityPresent(receipt,@"評論檢測任務較多，本條暫未加入",NO);return;
         }
         DY778CommentVisibilityJob *job=[DY778CommentVisibilityJob new];job.receipt=receipt;job.key=key;
         DY778VisibilityPending[key]=job;
-        DY778VisibilitySetStatus(@"已收到发布成功回执，等待8秒后检测");
+        DY778VisibilitySetStatus(@"已收到發布成功回執，等待8秒後檢測");
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW,8*NSEC_PER_SEC),dispatch_get_main_queue(),^{ DY778VisibilityRequest(job); });
     });
 }
@@ -351,7 +351,7 @@ static id DY778VisibilityRequestInit(id __attribute__((ns_consumed)) object,SEL 
     id request=((DY778VisibilityRequestInitIMP)DY778VisibilityRequestInitOriginal)(object,selector,model);
     if (snapshot && request) {
         objc_setAssociatedObject(request,&DY778VisibilitySubmissionKey,snapshot,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        DY778VisibilitySetStatus(@"已识别评论发送，等待发布结果");
+        DY778VisibilitySetStatus(@"已識別評論傳送，等待發布結果");
     }
     return request;
 }
@@ -395,44 +395,44 @@ static void DY778VisibilityNativeSuccess(NSNotification *note) {
     if (!commentClass || ![comment isKindOfClass:commentClass]) comment=nil;
     NSDictionary *receipt=DY778VisibilityReceipt(snapshot,comment,nil,nil,YES);
     if (receipt) DY778VisibilityAccepted(receipt);
-    else DY778VisibilityPresent(snapshot,@"评论已发送，暂无法检测（成功回执与发送信息不一致）",YES);
+    else DY778VisibilityPresent(snapshot,@"評論已傳送，暫無法檢測（成功回執與傳送資訊不一致）",YES);
 }
 static void DY778VisibilityInstallHook(void) {
     DY778VisibilityInstallModelHooks();
     if (DY778VisibilityHooked) return;
     Class cls=NSClassFromString(@"AWECommentBaseDataHelper");SEL selector=NSSelectorFromString(@"publishCommentWithModel:completion:");
-    if (!DY778VisibilityMethod(cls,selector)) { DY778VisibilitySetStatus(@"尚未接入评论发送：当前接口未就绪");return; }
+    if (!DY778VisibilityMethod(cls,selector)) { DY778VisibilitySetStatus(@"尚未接入評論傳送：目前介面未就緒");return; }
     __block IMP original=NULL;
     IMP replacement=imp_implementationWithBlock(^(id helper,id model,id callback) {
         NSDictionary *snapshot=DY778VisibilitySnapshot(model);NSUInteger kind=snapshot ? DY778VisibilityCallbackKind(callback) : 0;
         if (snapshot) DY778RecordHook(@"CommentVisibility.publishCallbackABI",kind!=0);
         if (snapshot) {
-            if (kind) DY778VisibilitySetStatus(@"已识别评论发送，等待发布结果");
-            else DY778VisibilityPresent(snapshot,@"评论检测未启动：当前发布回调未适配",NO);
+            if (kind) DY778VisibilitySetStatus(@"已識別評論傳送，等待發布結果");
+            else DY778VisibilityPresent(snapshot,@"評論檢測未啟動：目前發布回呼未適配",NO);
         }
 
         id completion=kind ? [callback copy] : nil;
         id wrapped=callback;
         if (kind==1) wrapped=[^(id first,id second,id error) {
             NSDictionary *receipt=DY778VisibilityReceipt(snapshot,first,second,error,NO);
-            if (!receipt) DY778VisibilityPresent(snapshot,@"未收到有效的评论发布成功回执，本次未检测",NO);
+            if (!receipt) DY778VisibilityPresent(snapshot,@"未收到有效的評論發布成功回執，本次未檢測",NO);
             ((void (^)(id,id,id))completion)(first,second,error);DY778VisibilityAccepted(receipt);
         } copy];
         else if (kind==2) wrapped=[^(_Bool success,id result,id error) {
             NSDictionary *receipt=success ? DY778VisibilityReceipt(snapshot,result,nil,error,YES) : nil;
-            if (!receipt) DY778VisibilityPresent(snapshot,@"未收到有效的评论发布成功回执，本次未检测",NO);
+            if (!receipt) DY778VisibilityPresent(snapshot,@"未收到有效的評論發布成功回執，本次未檢測",NO);
             ((void (^)(_Bool,id,id))completion)(success,result,error);DY778VisibilityAccepted(receipt);
         } copy];
         else if (kind==3) wrapped=[^(signed char success,id result,id error) {
             NSDictionary *receipt=success ? DY778VisibilityReceipt(snapshot,result,nil,error,YES) : nil;
-            if (!receipt) DY778VisibilityPresent(snapshot,@"未收到有效的评论发布成功回执，本次未检测",NO);
+            if (!receipt) DY778VisibilityPresent(snapshot,@"未收到有效的評論發布成功回執，本次未檢測",NO);
             ((void (^)(signed char,id,id))completion)(success,result,error);DY778VisibilityAccepted(receipt);
         } copy];
         ((void (*)(id,SEL,id,id))original)(helper,selector,model,wrapped);
     });
     DY778VisibilityHooked=DY778Hook(object_getClass(cls),selector,replacement,&original);
     DY778RecordHook(@"CommentVisibility.publish",DY778VisibilityHooked);
-    DY778VisibilitySetStatus(DY778VisibilityHooked ? @"已就绪，等待下一条评论发送成功" : @"尚未接入评论发送：安装失败");
+    DY778VisibilitySetStatus(DY778VisibilityHooked ? @"已就緒，等待下一條評論傳送成功" : @"尚未接入評論傳送：安裝失敗");
     if (!DY778VisibilityHooked) imp_removeBlock(replacement);
 }
 void DY778InstallCommentVisibility(void) {
@@ -443,9 +443,9 @@ void DY778InstallCommentVisibility(void) {
             NSString *key=note.userInfo[@"key"];
             if (key.length && ![key isEqual:@"comments.visibilityEnabled"]) return;
             if (!DY778Bool(@"comments.visibilityEnabled")) {
-                DY778VisibilityCancelAll();DY778VisibilitySetStatus(@"未开启");
+                DY778VisibilityCancelAll();DY778VisibilitySetStatus(@"未開啟");
             } else dispatch_async(dispatch_get_main_queue(),^{
-                if (DY778VisibilityHooked) DY778VisibilitySetStatus(@"已就绪，等待下一条评论发送成功");
+                if (DY778VisibilityHooked) DY778VisibilitySetStatus(@"已就緒，等待下一條評論傳送成功");
                 DY778VisibilityInstallHook();
             });
         }];
@@ -453,7 +453,7 @@ void DY778InstallCommentVisibility(void) {
             NSUInteger pending=DY778VisibilityPending.count;
             DY778VisibilityCancelAll();
             if (pending && DY778Bool(@"comments.visibilityEnabled")) {
-                DY778VisibilitySetStatus(@"本次检测已取消，等待下一条评论发送成功");
+                DY778VisibilitySetStatus(@"本次檢測已取消，等待下一條評論傳送成功");
             }
         }];
         [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(__unused NSNotification *note) {
@@ -471,7 +471,7 @@ void DY778InstallCommentVisibility(void) {
                 if (stale || (cancelled && !scope && !DY778VisibilityPending.count)) {
                     @synchronized(DY778VisibilityLock()) {
                         if (scope!=DY778VisibilityLastStatusScope) return;
-                        DY778VisibilitySetStatus(@"账号状态已变化，等待下一条评论发送成功");
+                        DY778VisibilitySetStatus(@"帳號狀態已變化，等待下一條評論傳送成功");
                     }
                 }
             });

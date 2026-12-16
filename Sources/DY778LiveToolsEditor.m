@@ -121,11 +121,11 @@
         [self.card.topAnchor constraintGreaterThanOrEqualToAnchor:content.topAnchor constant:16],
         [self.card.bottomAnchor constraintLessThanOrEqualToAnchor:content.bottomAnchor constant:-16]
     ]];
-    self.titleLabel = [self label:@"定时发送弹幕" style:UIFontTextStyleHeadline color:UIColor.labelColor];
+    self.titleLabel = [self label:@"定時傳送彈幕" style:UIFontTextStyleHeadline color:UIColor.labelColor];
     self.titleLabel.accessibilityTraits |= UIAccessibilityTraitHeader;
     self.addButton = [self button:@"" primary:NO action:@selector(addPreset)];
     [self.addButton setImage:[UIImage systemImageNamed:@"plus"] forState:UIControlStateNormal];
-    self.addButton.accessibilityLabel = @"添加预选弹幕";
+    self.addButton.accessibilityLabel = @"新增預選彈幕";
     NSLayoutConstraint *addWidth = [self.addButton.widthAnchor constraintEqualToConstant:44];
     addWidth.priority = 999; addWidth.active = YES;
     UIStackView *header = [self stack:@[self.titleLabel, self.addButton] vertical:NO];
@@ -149,8 +149,8 @@
 }
 
 - (UIStackView *)makeBrowser {
-    self.sendMode = [[UISegmentedControl alloc] initWithItems:@[@"单条重复",@"顺序循环",@"随机发送"]];
-    self.sendMode.accessibilityLabel = @"定时弹幕发送模式";
+    self.sendMode = [[UISegmentedControl alloc] initWithItems:@[@"單條重複",@"順序循環",@"隨機傳送"]];
+    self.sendMode.accessibilityLabel = @"定時彈幕傳送模式";
     self.sendMode.selectedSegmentTintColor = DY778Accent();
     [self.sendMode setTitleTextAttributes:@{NSForegroundColorAttributeName:DY778AccentForeground()} forState:UIControlStateSelected];
     NSInteger mode = (NSInteger)DY778Number(@"liveTools.sendMode");
@@ -158,9 +158,9 @@
     [self.sendMode addTarget:self action:@selector(updateModeHint) forControlEvents:UIControlEventValueChanged];
     self.modeHint = [self label:@"" style:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
     [self updateModeHint];
-    self.listLabel = [self label:@"预选弹幕" style:UIFontTextStyleSubheadline color:UIColor.labelColor];
-    self.editButton = [self button:@"编辑" primary:NO action:@selector(editSelected)];
-    self.deleteButton = [self button:@"删除" primary:NO action:@selector(deleteSelected)];
+    self.listLabel = [self label:@"預選彈幕" style:UIFontTextStyleSubheadline color:UIColor.labelColor];
+    self.editButton = [self button:@"編輯" primary:NO action:@selector(editSelected)];
+    self.deleteButton = [self button:@"刪除" primary:NO action:@selector(deleteSelected)];
     [self.deleteButton setTitleColor:UIColor.systemRedColor forState:UIControlStateNormal];
     [self.editButton.widthAnchor constraintEqualToConstant:56].active = YES;
     [self.deleteButton.widthAnchor constraintEqualToConstant:56].active = YES;
@@ -176,11 +176,11 @@
     self.tableView.clipsToBounds = YES;
     self.tableView.tableFooterView = [UIView new];
     self.tableView.tintColor = DY778Accent();
-    self.tableView.accessibilityLabel = @"预选弹幕列表";
+    self.tableView.accessibilityLabel = @"預選彈幕列表";
     self.tableHeight = [self.tableView.heightAnchor constraintEqualToConstant:128];
     self.tableHeight.priority = 999;
     self.tableHeight.active = YES;
-    UILabel *intervalTitle = [self label:@"发送间隔" style:UIFontTextStyleSubheadline color:UIColor.labelColor];
+    UILabel *intervalTitle = [self label:@"傳送間隔" style:UIFontTextStyleSubheadline color:UIColor.labelColor];
     self.intervalField = [UITextField new];
     self.intervalField.text = [NSString stringWithFormat:@"%.0f", DY778LiveToolsInterval(self.initialInterval)];
     self.intervalField.placeholder = @"10";
@@ -189,7 +189,7 @@
     self.intervalField.textAlignment = NSTextAlignmentCenter;
     self.intervalField.textColor = UIColor.labelColor;
     self.intervalField.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
-    self.intervalField.accessibilityLabel = @"自定义发送间隔，3 到 600 秒";
+    self.intervalField.accessibilityLabel = @"自訂傳送間隔，3 到 600 秒";
     [self.intervalField.widthAnchor constraintEqualToConstant:92].active = YES;
     [self.intervalField.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     [self.intervalField addTarget:self action:@selector(intervalChanged) forControlEvents:UIControlEventEditingChanged];
@@ -205,19 +205,19 @@
     self.quickIntervals.selectedSegmentTintColor = DY778Accent();
     [self.quickIntervals setTitleTextAttributes:@{NSForegroundColorAttributeName:DY778AccentForeground()} forState:UIControlStateSelected];
     [self.quickIntervals addTarget:self action:@selector(quickIntervalChanged) forControlEvents:UIControlEventValueChanged];
-    self.quickIntervals.accessibilityLabel = @"常用发送间隔";
+    self.quickIntervals.accessibilityLabel = @"常用傳送間隔";
     self.intervalHint = [self label:@"" style:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
-    UILabel *risk = [self label:@"注意抖音风控\n频繁或重复发送可能被限制，无法保证每次正常发送。建议延长发送间隔。" style:UIFontTextStyleFootnote color:UIColor.systemRedColor];
+    UILabel *risk = [self label:@"注意抖音風控\n頻繁或重複傳送可能被限制，無法保證每次正常傳送。建議延長傳送間隔。" style:UIFontTextStyleFootnote color:UIColor.systemRedColor];
     UIStackView *riskBox = [self stack:@[risk] vertical:YES];
     riskBox.backgroundColor = [UIColor.systemRedColor colorWithAlphaComponent:.07];
     riskBox.layer.cornerRadius = 10;
     riskBox.layoutMarginsRelativeArrangement = YES;
     riskBox.layoutMargins = UIEdgeInsetsMake(10, 12, 10, 12);
     self.statusLabel = [self label:@"" style:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
-    UIButton *close = [self button:@"关闭" primary:NO action:@selector(close)];
+    UIButton *close = [self button:@"關閉" primary:NO action:@selector(close)];
     self.stopButton = [self button:@"停止" primary:NO action:@selector(stop)];
     [self.stopButton setTitleColor:UIColor.systemRedColor forState:UIControlStateNormal];
-    self.startButton = [self button:@"开始定时" primary:YES action:@selector(start)];
+    self.startButton = [self button:@"開始定時" primary:YES action:@selector(start)];
     UIStackView *actions = [self stack:@[close, self.stopButton, self.startButton] vertical:NO];
     actions.distribution = UIStackViewDistributionFillEqually;
     UIStackView *browser = [self stack:@[self.sendMode, self.modeHint, listHeader, self.tableView, intervalRow, self.quickIntervals,
@@ -227,7 +227,7 @@
 }
 
 - (UIStackView *)makeComposer {
-    UILabel *help = [self label:@"保存后加入预选列表，选中后即可定时发送。" style:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
+    UILabel *help = [self label:@"儲存後加入預選列表，選中後即可定時傳送。" style:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
     self.textView = [UITextView new];
     self.textView.backgroundColor = UIColor.secondarySystemBackgroundColor;
     self.textView.layer.cornerRadius = 12;
@@ -236,11 +236,11 @@
     self.textView.textColor = UIColor.labelColor;
     self.textView.textContainerInset = UIEdgeInsetsMake(12, 10, 12, 10);
     self.textView.delegate = self;
-    self.textView.accessibilityLabel = @"预选弹幕内容，最多 120 字";
+    self.textView.accessibilityLabel = @"預選彈幕內容，最多 120 字";
     NSLayoutConstraint *height = [self.textView.heightAnchor constraintEqualToConstant:120];
     height.priority = 999;
     height.active = YES;
-    self.placeholder = [self label:@"输入弹幕内容（最多 120 字）" style:UIFontTextStyleBody color:UIColor.placeholderTextColor];
+    self.placeholder = [self label:@"輸入彈幕內容（最多 120 字）" style:UIFontTextStyleBody color:UIColor.placeholderTextColor];
     self.placeholder.translatesAutoresizingMaskIntoConstraints = NO;
     self.placeholder.userInteractionEnabled = NO;
     [self.textView addSubview:self.placeholder];
@@ -252,7 +252,7 @@
     self.textCount = [self label:@"0 / 120 字" style:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
     self.textCount.textAlignment = NSTextAlignmentRight;
     UIButton *cancel = [self button:@"取消" primary:NO action:@selector(cancelCompose)];
-    self.saveButton = [self button:@"保存并选中" primary:YES action:@selector(savePreset)];
+    self.saveButton = [self button:@"儲存並選中" primary:YES action:@selector(savePreset)];
     UIStackView *actions = [self stack:@[cancel, self.saveButton] vertical:NO];
     actions.distribution = UIStackViewDistributionFillEqually;
     return [self stack:@[help, self.textView, self.textCount, actions] vertical:YES];
@@ -265,12 +265,12 @@
 }
 
 - (void)reloadPresets {
-    self.listLabel.text = [NSString stringWithFormat:@"预选弹幕（%lu）", (unsigned long)self.presets.count];
+    self.listLabel.text = [NSString stringWithFormat:@"預選彈幕（%lu）", (unsigned long)self.presets.count];
     self.editButton.enabled = self.deleteButton.enabled = self.selectedText.length > 0;
     self.editButton.alpha = self.deleteButton.alpha = self.selectedText.length ? 1 : .4;
     self.tableHeight.constant = self.presets.count ? MIN(216, MAX(76, self.presets.count * 72)) : 96;
     if (!self.presets.count) {
-        UILabel *empty = [self label:@"暂无预选弹幕\n点击右上角＋添加" style:UIFontTextStyleSubheadline color:UIColor.secondaryLabelColor];
+        UILabel *empty = [self label:@"暫無預選彈幕\n點擊右上角＋新增" style:UIFontTextStyleSubheadline color:UIColor.secondaryLabelColor];
         empty.textAlignment = NSTextAlignmentCenter;
         self.tableView.backgroundView = empty;
     } else self.tableView.backgroundView = nil;
@@ -291,12 +291,12 @@
     cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     cell.textLabel.adjustsFontForContentSizeCategory = YES;
     cell.textLabel.textColor = UIColor.labelColor;
-    cell.detailTextLabel.text = selected ? @"已选中" : @"点击选中";
+    cell.detailTextLabel.text = selected ? @"已選中" : @"點擊選中";
     cell.detailTextLabel.textColor = selected ? DY778Accent() : UIColor.secondaryLabelColor;
     cell.accessoryType = selected ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
     cell.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
     cell.accessibilityLabel = text;
-    cell.accessibilityValue = selected ? @"已选中" : @"未选中";
+    cell.accessibilityValue = selected ? @"已選中" : @"未選中";
     return cell;
 }
 
@@ -310,7 +310,7 @@
 
 - (void)addPreset {
     if (self.presets.count >= DY778_LIVE_TOOLS_MAX_PRESETS) {
-        DY778ShowNotice(self, @"预选已满", @"最多保存 50 条，请先删除不再使用的弹幕。");
+        DY778ShowNotice(self, @"預選已滿", @"最多儲存 50 條，請先刪除不再使用的彈幕。");
         return;
     }
     [self beginCompose:nil];
@@ -322,7 +322,7 @@
     if (self.closing) return;
     self.composing = YES;
     self.editingText = text;
-    self.titleLabel.text = text ? @"编辑预选弹幕" : @"添加预选弹幕";
+    self.titleLabel.text = text ? @"編輯預選彈幕" : @"新增預選彈幕";
     self.addButton.hidden = YES;
     [self.body removeArrangedSubview:self.browser];
     [self.browser removeFromSuperview];
@@ -338,7 +338,7 @@
     [self.view endEditing:YES];
     self.composing = NO;
     self.editingText = nil;
-    self.titleLabel.text = @"定时发送弹幕";
+    self.titleLabel.text = @"定時傳送彈幕";
     self.addButton.hidden = NO;
     [self.body removeArrangedSubview:self.composer];
     [self.composer removeFromSuperview];
@@ -363,7 +363,7 @@
     [self cancelCompose];
     NSUInteger selected = [self.presets indexOfObject:text];
     if (selected != NSNotFound) [self.tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:(NSInteger)selected inSection:0] atScrollPosition:UITableViewScrollPositionMiddle animated:NO];
-    if (duplicate) DY778ShowToast(@"liveTools", @"已有相同内容，已选中该条", NO, NO);
+    if (duplicate) DY778ShowToast(@"liveTools", @"已有相同內容，已選中該條", NO, NO);
 }
 
 - (void)deleteSelected {
@@ -371,7 +371,7 @@
     if (!text.length) return;
     [self.view endEditing:YES];
     __weak typeof(self) weakSelf = self;
-    DY778Confirm(self, @"删除这条预选弹幕？", @"删除后将从预选列表移除。正在运行的任务会保留已设置的内容，如需停止请点击“停止”。", @"删除", YES, ^{
+    DY778Confirm(self, @"刪除這條預選彈幕？", @"刪除後將從預選列表移除。正在執行的任務會保留已設定的內容，如需停止請點擊「停止」。", @"刪除", YES, ^{
         DY778LiveToolsEditorController *editor = weakSelf;
         if (!editor || editor.closing) return;
         [editor.presets removeObject:text];
@@ -404,7 +404,7 @@
 - (void)intervalChanged {
     NSTimeInterval interval = 0;
     BOOL valid = [self readInterval:&interval];
-    self.intervalHint.text = valid ? @"支持 3–600 秒的整数 · 默认 10 秒" : @"请输入 3–600 的整数秒数";
+    self.intervalHint.text = valid ? @"支援 3–600 秒的整數 · 預設 10 秒" : @"請輸入 3–600 的整數秒數";
     self.intervalHint.textColor = valid ? UIColor.secondaryLabelColor : UIColor.systemRedColor;
     NSArray<NSNumber *> *values = @[@10, @30, @60, @300, @600];
     NSUInteger index = valid ? [values indexOfObject:@(interval)] : NSNotFound;
@@ -429,16 +429,16 @@
 
 - (void)updateModeHint {
     switch (self.sendMode.selectedSegmentIndex) {
-        case DY778LiveSendOrdered: self.modeHint.text=@"从选中项开始，按列表顺序循环发送全部预选。"; break;
-        case DY778LiveSendRandom: self.modeHint.text=@"从全部预选中随机发送，多条时不会连续发送同一条。"; break;
-        default: self.modeHint.text=@"仅定时发送选中的一条弹幕。"; break;
+        case DY778LiveSendOrdered: self.modeHint.text=@"從選中項開始，按列表順序循環傳送全部預選。"; break;
+        case DY778LiveSendRandom: self.modeHint.text=@"從全部預選中隨機傳送，多條時不會連續傳送同一條。"; break;
+        default: self.modeHint.text=@"僅定時傳送選中的一條彈幕。"; break;
     }
 }
 
 - (void)updateStatus {
     self.stopButton.hidden = !self.scheduleActive;
-    [self.startButton setTitle:self.scheduleActive ? @"更新并开始" : @"开始定时" forState:UIControlStateNormal];
-    self.statusLabel.text = self.scheduleActive ? @"已有任务继续运行；修改模式、列表或间隔后，点击“更新并开始”生效。" : @"首次发送会等待一个完整间隔；离开直播间或进入后台后停止。";
+    [self.startButton setTitle:self.scheduleActive ? @"更新並開始" : @"開始定時" forState:UIControlStateNormal];
+    self.statusLabel.text = self.scheduleActive ? @"已有任務繼續執行；修改模式、列表或間隔後，點擊「更新並開始」生效。" : @"首次傳送會等待一個完整間隔；離開直播間或進入背景後停止。";
 }
 
 - (void)endInput { [self.view endEditing:YES]; }
@@ -479,7 +479,7 @@
     dispatch_block_t action = self.stopAction;
     self.startAction = nil; self.stopAction = nil;
     if (action) action();
-    [self dismissViewControllerAnimated:!UIAccessibilityIsReduceMotionEnabled() completion:^{ DY778ShowToast(@"liveTools", @"定时弹幕已停止", NO, NO); }];
+    [self dismissViewControllerAnimated:!UIAccessibilityIsReduceMotionEnabled() completion:^{ DY778ShowToast(@"liveTools", @"定時彈幕已停止", NO, NO); }];
 }
 
 - (void)close {

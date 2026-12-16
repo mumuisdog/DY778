@@ -147,19 +147,19 @@ static BOOL DY778CacheRemoveFile(DY778CacheFile *file, DY778CacheJob *job, uint6
 }
 static NSDictionary *DY778CacheSnapshot(DY778CacheJob *job, NSString *phase) {
     NSMutableArray *categories = [NSMutableArray array];
-    NSArray *names = @[@"", @"应用缓存", @"临时文件", @"页面资源", @"投屏缓存", @"诊断日志"];
+    NSArray *names = @[@"", @"應用快取", @"臨時檔案", @"頁面資源", @"投屏快取", @"診斷日誌"];
     NSArray *keys = @[@"", @"media", @"temporary", @"resources", @"cast", @"logs"];
     for (DY778CacheRoot *root in job.roots) [categories addObject:@{@"key": keys[root.scope], @"title": names[root.scope], @"bytes": @(root.bytes), @"reclaimableBytes": @(root.reclaimable)}];
     BOOL busy = ![phase isEqualToString:@"idle"];
-    NSString *status = @"用量已更新，清理范围内仅保留插件配置";
-    if ([phase isEqualToString:@"scanning"]) status = [NSString stringWithFormat:@"正在统计 · 已检查 %lu 个文件", (unsigned long)job.count];
-    else if ([phase isEqualToString:@"cleaning"]) status = [NSString stringWithFormat:@"正在清理 · 已释放 %@", DY778CacheFormatBytes(job.deletedBytes)];
-    else if (job.cancelled) status = job.scanFinished ? @"本次清理已停止，已释放的空间会保留" : @"已停止，当前仅为已统计用量，可下拉刷新";
-    else if (!job.roots.count) status = @"暂时无法读取缓存目录，可稍后刷新";
-    else if (job.incomplete) status = @"部分目录不可读取，以下仅为已统计用量";
-    else if (job.remove && job.skipped) status = [NSString stringWithFormat:@"已清理 %@ · %lu 个文件暂未删除", DY778CacheFormatBytes(job.deletedBytes), (unsigned long)job.skipped];
-    else if (job.manual && job.overflow && job.reclaimableBytes) status = [NSString stringWithFormat:@"已释放 %@，仍有缓存未清理", DY778CacheFormatBytes(job.deletedBytes)];
-    else if (job.remove) status = job.deletedCount ? [NSString stringWithFormat:@"已释放 %@ · %lu 个文件", DY778CacheFormatBytes(job.deletedBytes), (unsigned long)job.deletedCount] : @"没有待清理缓存，插件配置已保留";
+    NSString *status = @"用量已更新，清理範圍內僅保留插件配置";
+    if ([phase isEqualToString:@"scanning"]) status = [NSString stringWithFormat:@"正在統計 · 已檢查 %lu 個檔案", (unsigned long)job.count];
+    else if ([phase isEqualToString:@"cleaning"]) status = [NSString stringWithFormat:@"正在清理 · 已釋放 %@", DY778CacheFormatBytes(job.deletedBytes)];
+    else if (job.cancelled) status = job.scanFinished ? @"本次清理已停止，已釋放的空間會保留" : @"已停止，目前僅為已統計用量，可下拉重新整理";
+    else if (!job.roots.count) status = @"暫時無法讀取快取目錄，可稍後重新整理";
+    else if (job.incomplete) status = @"部分目錄不可讀取，以下僅為已統計用量";
+    else if (job.remove && job.skipped) status = [NSString stringWithFormat:@"已清理 %@ · %lu 個檔案暫未刪除", DY778CacheFormatBytes(job.deletedBytes), (unsigned long)job.skipped];
+    else if (job.manual && job.overflow && job.reclaimableBytes) status = [NSString stringWithFormat:@"已釋放 %@，仍有快取未清理", DY778CacheFormatBytes(job.deletedBytes)];
+    else if (job.remove) status = job.deletedCount ? [NSString stringWithFormat:@"已釋放 %@ · %lu 個檔案", DY778CacheFormatBytes(job.deletedBytes), (unsigned long)job.deletedCount] : @"沒有待清理快取，插件配置已保留";
     NSMutableDictionary *result = [@{@"bytes": @(job.bytes), @"managedBytes": @(job.managedBytes), @"count": @(job.count),
         @"reclaimableBytes": @(job.reclaimableBytes), @"protectedBytes": @(job.bytes >= job.reclaimableBytes ? job.bytes - job.reclaimableBytes : 0),
         @"rootCount": @(job.roots.count), @"categories": categories, @"deletedBytes": @(job.deletedBytes), @"deletedCount": @(job.deletedCount),
@@ -346,12 +346,12 @@ static void DY778CacheOpened(void) {
     if (!DY778Bool(key)) return;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (generation != DY778CacheOpenGeneration || !DY778Bool(key) || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
-        DY778ShowToast(@"cache", @"正在自动清理缓存", YES, NO);
+        DY778ShowToast(@"cache", @"正在自動清理快取", YES, NO);
         DY778CacheRequest(event, YES, ^(NSDictionary *result) {
             if (generation != DY778CacheOpenGeneration || !DY778Bool(key) || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
-            NSString *message = [NSString stringWithFormat:@"自动清理完成 · 本次已清理 %@", DY778CacheFormatBytes([result[@"deletedBytes"] unsignedLongLongValue])];
-            if (![result[@"deletedCount"] unsignedLongLongValue]) message = @"缓存已检查 · 暂无需要清理的内容";
-            if ([result[@"partial"] boolValue]) message = [NSString stringWithFormat:@"本次已清理 %@ · 部分文件已跳过", DY778CacheFormatBytes([result[@"deletedBytes"] unsignedLongLongValue])];
+            NSString *message = [NSString stringWithFormat:@"自動清理完成 · 本次已清理 %@", DY778CacheFormatBytes([result[@"deletedBytes"] unsignedLongLongValue])];
+            if (![result[@"deletedCount"] unsignedLongLongValue]) message = @"快取已檢查 · 暫無需要清理的內容";
+            if ([result[@"partial"] boolValue]) message = [NSString stringWithFormat:@"本次已清理 %@ · 部分檔案已跳過", DY778CacheFormatBytes([result[@"deletedBytes"] unsignedLongLongValue])];
             DY778ShowToast(@"cache", message, NO, YES);
         });
     });

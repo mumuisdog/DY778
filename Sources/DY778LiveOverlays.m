@@ -211,7 +211,7 @@ void DY778LiveOverlaysRefresh(UIViewController *host, NSString *roomID) {
         session = [DY778OverlaySession new]; session.host = host; session.root = root; session.roomID = roomID;
         session.gesture = [[DY778OverlayDoubleTap alloc] initWithTarget:session action:@selector(toggle:)];
         session.gesture.delegate = session;
-        session.gesture.accessibilityLabel = @"双指双击显隐浮窗";
+        session.gesture.accessibilityLabel = @"雙指雙擊顯隱浮窗";
         [root addGestureRecognizer:session.gesture];
         objc_setAssociatedObject(host, &DY778OverlaySessionKey, session, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         objc_setAssociatedObject(root, &DY778OverlaySessionKey, session, OBJC_ASSOCIATION_RETAIN_NONATOMIC);

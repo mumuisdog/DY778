@@ -45,7 +45,7 @@ static void DY778AccountCompactLayoutCell(UITableViewCell *cell) {
     avatar.frame=CGRectMake(14,(height-side)*.5,side,side); avatar.layer.cornerRadius=side*.5; avatar.clipsToBounds=YES;
     BOOL adding=!DY778Read(cell,@"avatarImageView");
     if (adding) { avatar.image=[UIImage systemImageNamed:@"plus.circle.fill"]; avatar.tintColor=UIColor.systemBlueColor; avatar.contentMode=UIViewContentModeScaleAspectFit; }
-    CGFloat statusWidth=ceil([@"当前账号" sizeWithAttributes:@{NSFontAttributeName:[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]}].width);
+    CGFloat statusWidth=ceil([@"目前帳號" sizeWithAttributes:@{NSFontAttributeName:[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]}].width);
     name.frame=CGRectMake(60,0,MAX(20,width-60-(selected ? statusWidth+26 : 14)),height);
     name.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; name.adjustsFontForContentSizeCategory=YES;
     name.textColor=selected ? UIColor.systemBlueColor : UIColor.labelColor;
@@ -54,7 +54,7 @@ static void DY778AccountCompactLayoutCell(UITableViewCell *cell) {
         UIView *view=DY778Read(cell,key); if ([view isKindOfClass:UIView.class]) view.hidden=YES;
     }
     UILabel *status=objc_getAssociatedObject(cell,&DY778AccountStatusKey);
-    if (!status) { status=[UILabel new]; status.text=@"当前账号"; status.font=[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]; status.textAlignment=NSTextAlignmentRight; status.textColor=UIColor.systemBlueColor; status.userInteractionEnabled=NO; [cell.contentView addSubview:status]; objc_setAssociatedObject(cell,&DY778AccountStatusKey,status,OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+    if (!status) { status=[UILabel new]; status.text=@"目前帳號"; status.font=[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]; status.textAlignment=NSTextAlignmentRight; status.textColor=UIColor.systemBlueColor; status.userInteractionEnabled=NO; [cell.contentView addSubview:status]; objc_setAssociatedObject(cell,&DY778AccountStatusKey,status,OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
     status.hidden=!selected; status.frame=CGRectMake(MAX(0,width-statusWidth-14),0,statusWidth,height);
     status.font=[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]; status.adjustsFontForContentSizeCategory=YES;
     cell.backgroundColor=selected ? [UIColor.systemBlueColor colorWithAlphaComponent:.10] : UIColor.secondarySystemGroupedBackgroundColor;
@@ -62,7 +62,7 @@ static void DY778AccountCompactLayoutCell(UITableViewCell *cell) {
     UIView *highlight=cell.selectedBackgroundView;
     if (!highlight) { highlight=[UIView new]; cell.selectedBackgroundView=highlight; }
     highlight.backgroundColor=[UIColor.systemBlueColor colorWithAlphaComponent:.16];
-    cell.accessibilityLabel=[NSString stringWithFormat:@"%@%@",name.text ?: @"账号",selected ? @"，当前账号" : @""];
+    cell.accessibilityLabel=[NSString stringWithFormat:@"%@%@",name.text ?: @"帳號",selected ? @"，目前帳號" : @""];
 }
 static DY778AccountPopupFrame DY778AccountCompactFrame(id controller) {
     UIView *root=[controller viewIfLoaded]; UITableView *table=DY778Read(controller,@"tableView");
@@ -73,7 +73,7 @@ static DY778AccountPopupFrame DY778AccountCompactFrame(id controller) {
     id models=DY778Read(DY778Read(controller,@"accountManager"),@"cellViewModels");
     if ([models isKindOfClass:NSArray.class]) {
         UIFont *font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody];
-        CGFloat status=ceil([@"当前账号" sizeWithAttributes:@{NSFontAttributeName:[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]}].width);
+        CGFloat status=ceil([@"目前帳號" sizeWithAttributes:@{NSFontAttributeName:[UIFont preferredFontForTextStyle:UIFontTextStyleCaption1]}].width);
         for (id model in models) {
             id name=DY778Read(model,@"nickname"); if (![name isKindOfClass:NSString.class]) continue;
             BOOL selected=[DY778Read(model,@"isSelected") boolValue];
@@ -126,7 +126,7 @@ static void DY778AccountCompactLayout(id controller) {
     table.contentInset=UIEdgeInsetsZero; table.contentInsetAdjustmentBehavior=UIScrollViewContentInsetAdjustmentNever;
     table.showsVerticalScrollIndicator=YES;
     UILabel *header=objc_getAssociatedObject(controller,&DY778AccountHeaderKey);
-    if (!header) { header=[UILabel new]; header.text=@"切换账号"; header.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]; header.adjustsFontForContentSizeCategory=YES; header.textColor=UIColor.labelColor; [container addSubview:header]; objc_setAssociatedObject(controller,&DY778AccountHeaderKey,header,OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+    if (!header) { header=[UILabel new]; header.text=@"切換帳號"; header.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]; header.adjustsFontForContentSizeCategory=YES; header.textColor=UIColor.labelColor; [container addSubview:header]; objc_setAssociatedObject(controller,&DY778AccountHeaderKey,header,OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
     header.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
     header.frame=CGRectMake(14,5,width-28,MAX(0,height-frame.tableHeight-16));
     for (UITableViewCell *cell in table.visibleCells) DY778AccountCompactLayoutCell(cell);

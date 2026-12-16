@@ -46,7 +46,7 @@ NSString *DY778LiveElapsedDigits(double start) {
 }
 NSString *DY778LiveElapsedText(double start) {
     NSString *digits = DY778LiveElapsedDigits(start);
-    return digits.length ? [@"开播 " stringByAppendingString:digits] : nil;
+    return digits.length ? [@"開播 " stringByAppendingString:digits] : nil;
 }
 @implementation DY778LiveCapsule
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -85,7 +85,7 @@ NSString *DY778LiveElapsedText(double start) {
 - (void)setViewerCountString:(NSString *)text {
     if ([self.label.text isEqualToString:text]) return;
     self.label.text=text;
-    self.accessibilityLabel=[NSString stringWithFormat:@"在线人数 %@",text];
+    self.accessibilityLabel=[NSString stringWithFormat:@"線上人數 %@",text];
     [self invalidateIntrinsicContentSize]; [self setNeedsLayout];
 }
 - (void)setElapsedString:(NSString *)text {
@@ -96,7 +96,7 @@ NSString *DY778LiveElapsedText(double start) {
     }
     if ([self.label.text isEqualToString:text]) return;
     self.label.text=text;
-    self.accessibilityLabel=[NSString stringWithFormat:@"开播时长 %@",text];
+    self.accessibilityLabel=[NSString stringWithFormat:@"開播時長 %@",text];
     [self invalidateIntrinsicContentSize]; [self setNeedsLayout];
 }
 - (CGSize)intrinsicContentSize {

@@ -121,14 +121,14 @@ NSDictionary *DY778SLGroupTick(UIViewController *host,NSString *room,BOOL active
     BOOL joined=[[record objectForKey:@"joined"] boolValue] || (SLGCan(fragment,@"userHasParticipatedCurrentVote","Bc","") &&
         ((BOOL (*)(id,SEL))objc_msgSend)(fragment,NSSelectorFromString(@"userHasParticipatedCurrentVote")));
     joined=joined || (page && [text containsString:@"参与成功等待开奖"]);
-    NSString *status=joined ? @"joined" : @"waiting",*message=joined ? @"团购福袋已参与，请留在直播间等待开奖" : @"正在读取团购福袋条件";
-    if (!joined && clock && remaining<=2) { status=@"skipped"; message=@"团购福袋抽奖剩余时间不足，请等待下一轮"; }
-    else if (!joined && !comment) { status=conditions.count ? @"skipped" : @"waiting"; message=conditions.count ? @"团购福袋含未确认的附加条件，已跳过" : @"团购福袋完整条件尚未同步，等待官方数据"; }
-    else if (!joined && !clock) message=@"等待官方同步团购开奖时间";
+    NSString *status=joined ? @"joined" : @"waiting",*message=joined ? @"團購福袋已參與，請留在直播間等待開獎" : @"正在讀取團購福袋條件";
+    if (!joined && clock && remaining<=2) { status=@"skipped"; message=@"團購福袋抽獎剩餘時間不足，請等待下一輪"; }
+    else if (!joined && !comment) { status=conditions.count ? @"skipped" : @"waiting"; message=conditions.count ? @"團購福袋含未確認的附加條件，已跳過" : @"團購福袋完整條件尚未同步，等待官方資料"; }
+    else if (!joined && !clock) message=@"等待官方同步團購開獎時間";
 
     if (!joined && ![status isEqual:@"skipped"] && ![[record objectForKey:@"sent"] boolValue] &&
         DY778TaskWait(timing,clock ? remaining : -1,watched)>0) {
-        mayAct=NO; message=@"等待设定的自动参与时间";
+        mayAct=NO; message=@"等待設定的自動參與時間";
     }
     if (!joined && ![status isEqual:@"skipped"] && mayAct) {
         double delay=MAX(0,MIN(5,DY778Number(@"superLucky.delay")));
@@ -138,7 +138,7 @@ NSDictionary *DY778SLGroupTick(UIViewController *host,NSString *room,BOOL active
             !DY778LiveAssistantPresentationBlocksAutomation(host) && SLGCan(fragment,@"lotteryItemClick","v","")) {
             [record setObject:@YES forKey:verifyAgain ? @"verifyOpened" : @"opened"];
             ((void (*)(id,SEL))objc_msgSend)(fragment,NSSelectorFromString(@"lotteryItemClick"));
-            message=verifyAgain ? @"正在查看官方团购参与结果" : @"正在载入官方团购福袋任务";
+            message=verifyAgain ? @"正在查看官方團購參與結果" : @"正在載入官方團購福袋任務";
         } else if (page && comment && clock && remaining>delay+2 && ![[record objectForKey:@"sent"] boolValue] &&
             now-[[record objectForKey:@"created"] doubleValue]>=delay) {
             NSString *clean=[[comment componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] componentsJoinedByString:@""];
@@ -149,17 +149,17 @@ NSDictionary *DY778SLGroupTick(UIViewController *host,NSString *room,BOOL active
                 BOOL delivered=NO;
                 @try { delivered=DY778SLOPerformBoundTask(page,host,room,@"发送评论 参与抽奖"); }
                 @finally { DY778SLRestoreTaskContext(previous); }
-                if (!delivered) { [record removeObjectForKey:@"sent"]; message=@"团购参与按钮尚不可操作，等待页面就绪"; }
-                else { [record setObject:@(now) forKey:@"sentAt"]; message=@"评论操作已提交，等待官方确认参与"; }
+                if (!delivered) { [record removeObjectForKey:@"sent"]; message=@"團購參與按鈕尚不可操作，等待頁面就緒"; }
+                else { [record setObject:@(now) forKey:@"sentAt"]; message=@"評論操作已提交，等待官方確認參與"; }
             }
         }
     }
     if (!joined && [[record objectForKey:@"sent"] boolValue] && ![status isEqual:@"skipped"])
-        message=@"评论操作已提交，等待官方确认参与；不会重复发送";
+        message=@"評論操作已提交，等待官方確認參與；不會重複傳送";
     if (joined) [record setObject:@YES forKey:@"joined"];
     NSMutableDictionary *state=[@{@"accountID":account,@"roomID":room,@"activityID":[@"group:" stringByAppendingString:identifier],
-        @"title":@"团购福袋",@"kind":@"group",@"status":status,@"statusText":message,@"reasonText":message,
-        @"hasParticipated":@(joined),@"detail":@{},@"tasks":comment ? @[@{@"desc":[@"发送评论：" stringByAppendingString:comment],@"fulfilled":@(joined)}] : @[]} mutableCopy];
+        @"title":@"團購福袋",@"kind":@"group",@"status":status,@"statusText":message,@"reasonText":message,
+        @"hasParticipated":@(joined),@"detail":@{},@"tasks":comment ? @[@{@"desc":[@"傳送評論：" stringByAppendingString:comment],@"fulfilled":@(joined)}] : @[]} mutableCopy];
     if (clock) [state setObject:@(remaining) forKey:@"remainingSeconds"];
     return state;
 }
@@ -172,5 +172,5 @@ void DY778InstallSLGroupHooks(void) {
         ok=*s.methodReturnType=='v' && s.numberOfArguments==3 && *[s getArgumentTypeAtIndex:2]=='@' &&
             DY778Hook(cls,sel,(IMP)SLGPanelSet,&SLGOriginalPanel);
     }
-    DY778RecordHook(@"超级福袋 / 团购官方页面绑定",ok);
+    DY778RecordHook(@"超級福袋 / 團購官方頁面綁定",ok);
 }

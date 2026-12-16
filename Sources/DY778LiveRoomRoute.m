@@ -256,7 +256,7 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
         self.retryAction=^{ DY778RoomHistory *history=weak; if (history.valid && !history.pending && history.retryTarget) {
 
             DY778LiveRoomRoute *route=[history prepareTarget:history.retryTarget];
-            if (route) [route check]; else [history showStatus:@"暂时无法准备直播间，请重试或返回上一房间" loading:NO canRetry:YES];
+            if (route) [route check]; else [history showStatus:@"暫時無法準備直播間，請重試或返回上一房間" loading:NO canRetry:YES];
         } };
         self.backAction=^{ [weak returnPrevious]; };
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(interrupt) name:UIApplicationWillResignActiveNotification object:nil];
@@ -295,7 +295,7 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
     }
     self.pending=route; self.retryTarget=route.target;
 
-    [self showStatus:@"正在进入直播间…" loading:YES canRetry:NO]; return route;
+    [self showStatus:@"正在進入直播間…" loading:YES canRetry:NO]; return route;
 }
 - (BOOL)closeOwner:(UIViewController *)owner {
     if (self.changing) return YES;
@@ -306,7 +306,7 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
     route.userClosed=YES; [route cancel];
     [self captureTransitionFromView:owner.viewIfLoaded];
     self.retired=DY778RouteRetire(owner,member);
-    if (!self.retired) { [self finishTransitionAnimated:NO]; self.changing=NO; DY778Toast(@"直播间尚未完成退出，请再试一次"); return YES; }
+    if (!self.retired) { [self finishTransitionAnimated:NO]; self.changing=NO; DY778Toast(@"直播間尚未完成退出，請再試一次"); return YES; }
     [self removeLiveMember]; self.currentTarget=nil; self.retryTarget=nil;
     self.changing=NO; [self returnPrevious]; return YES;
 }
@@ -326,7 +326,7 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
     DY778LiveRoomRoute *next=[self prepareTarget:target];
     if (next) [next check]; else {
         self.retryTarget=target;
-        [self showStatus:@"暂时无法重新进入直播间，可重试或返回上一房间" loading:NO canRetry:YES];
+        [self showStatus:@"暫時無法重新進入直播間，可重試或返回上一房間" loading:NO canRetry:YES];
     }
 }
 - (void)viewDidAppear:(BOOL)animated {
@@ -337,7 +337,7 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
     [self showPreparedReturnTransition];
     if (old) self.retired=DY778RouteRetire(old,member);
     self.currentOwner=nil; self.currentMember=nil; self.currentTarget=nil;
-    if (old && !self.retired) { [self showStatus:@"上一直播间尚未退出，请返回后重试" loading:NO canRetry:NO]; return; }
+    if (old && !self.retired) { [self showStatus:@"上一直播間尚未退出，請返回後重試" loading:NO canRetry:NO]; return; }
     [self returnPrevious];
 }
 @end
@@ -348,12 +348,12 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
     UIViewController *member=DY778RouteStackMember(source,navigation);
     DY778RoomHistory *history=DY778RouteHistory(source);
     if (!NSThread.isMainThread || !member || navigation.topViewController!=member || !source.viewIfLoaded.window ||
-        source.isBeingDismissed || source.isMovingFromParentViewController) return @"当前直播界面正在切换，请稍后重试";
-    if (history && (!history.valid || history.pending || history.changing)) return @"上一次直播间切换尚未结束，请稍后重试";
-    if (!DY778RouteMetadata(source)) return @"当前直播间信息尚未就绪，请刷新后重试";
+        source.isBeingDismissed || source.isMovingFromParentViewController) return @"目前直播介面正在切換，請稍後重試";
+    if (history && (!history.valid || history.pending || history.changing)) return @"上一次直播間切換尚未結束，請稍後重試";
+    if (!DY778RouteMetadata(source)) return @"目前直播間資訊尚未就緒，請重新整理後重試";
     for (UIViewController *audience in DY778RouteAudiences(source,member))
-        if (!DY778RouteCanRetire(audience)) return @"当前直播间尚未准备好退出，请稍后重试";
-    NSString *unsupported=@"当前版本暂无法完成直播间切换";
+        if (!DY778RouteCanRetire(audience)) return @"目前直播間尚未準備好退出，請稍後重試";
+    NSString *unsupported=@"目前版本暫無法完成直播間切換";
     if (!DY778RouteTransactor()) return unsupported;
     Class aisle=NSClassFromString(@"IESLiveEnterRoomAisle"),context=NSClassFromString(@"IESLiveEnterRoomContext");
     for (NSString *setter in @[@"setSourceController:",@"setRoomID:",@"setAnchorID:",@"setSecAnchorID:",@"setEnterFrom:",@"setEnterMethod:"])
@@ -490,7 +490,7 @@ static DY778RoomHistory *DY778RouteHistory(UIViewController *owner) {
     }
     if (history.pending==self) history.pending=nil;
     [history finishTransitionAnimated:NO];
-    if (!self.userClosed) [history showStatus:self.failure ? @"暂时无法进入直播间，可重试或返回上一房间" : @"切换已取消，可重新进入或返回上一房间" loading:NO canRetry:history.valid && history.retired!=nil];
+    if (!self.userClosed) [history showStatus:self.failure ? @"暫時無法進入直播間，可重試或返回上一房間" : @"切換已取消，可重新進入或返回上一房間" loading:NO canRetry:history.valid && history.retired!=nil];
     self.result=nil; self.aisle=nil;
 }
 @end

@@ -94,7 +94,7 @@ static void LAGiftPin(UIView *child,UIView *parent,CGFloat side,CGFloat vertical
     [super layoutSubviews];
 }
 - (void)bind:(NSDictionary *)gift rank:(NSUInteger)rank {
-    NSString *name=DY778LAText(gift[@"name"]); self.nameLabel.text=name.length ? name : @"礼物";
+    NSString *name=DY778LAText(gift[@"name"]); self.nameLabel.text=name.length ? name : @"禮物";
     self.ordinal.label.text=[@(rank) stringValue];
     self.ordinal.hidden=!DY778LADisplayEnabled(@"giftOrdinal"); self.giftImage.hidden=!DY778LADisplayEnabled(@"giftImage");
     self.quantity.hidden=!DY778LADisplayEnabled(@"giftCount"); self.unitLabel.hidden=!DY778LADisplayEnabled(@"giftUnit"); self.totalLabel.hidden=!DY778LADisplayEnabled(@"giftTotal");
@@ -102,12 +102,12 @@ static void LAGiftPin(UIView *child,UIView *parent,CGFloat side,CGFloat vertical
     UIColor *rankColor=rank==1 ? UIColor.systemOrangeColor : rank==2 ? UIColor.systemIndigoColor : rank==3 ? UIColor.systemPinkColor : DY778Accent();
     self.ordinal.label.textColor=rankColor; self.ordinal.backgroundColor=[rankColor colorWithAlphaComponent:.14];
     NSString *count=DY778LAInteger(gift[@"count"]),*unit=DY778LAInteger(gift[@"unit"]),*total=DY778LAInteger(gift[@"total"]);
-    self.quantity.label.text=count.length ? [@"×" stringByAppendingString:DY778LAGroupedNumber(count)] : @"数量待确认";
+    self.quantity.label.text=count.length ? [@"×" stringByAppendingString:DY778LAGroupedNumber(count)] : @"數量待確認";
     NSString *source=DY778LAText(gift[@"unitSource"]);
     BOOL reference=[@[@"catalog",@"reference",@"fallback"] containsObject:source];
-    self.unitLabel.text=[gift[@"mixedPrice"] boolValue] ? @"单价随礼物消息变化" : unit.length ?
-        [NSString stringWithFormat:@"%@ %@ 音浪",reference ? @"参考单价" : @"单价",DY778LAGroupedNumber(unit)] : @"单价尚未返回";
-    self.totalLabel.text=total.length ? [NSString stringWithFormat:@"累计 %@ 音浪",DY778LAGroupedNumber(total)] : @"累计音浪尚未返回";
+    self.unitLabel.text=[gift[@"mixedPrice"] boolValue] ? @"單價隨禮物訊息變化" : unit.length ?
+        [NSString stringWithFormat:@"%@ %@ 音浪",reference ? @"參考單價" : @"單價",DY778LAGroupedNumber(unit)] : @"單價尚未返回";
+    self.totalLabel.text=total.length ? [NSString stringWithFormat:@"累計 %@ 音浪",DY778LAGroupedNumber(total)] : @"累計音浪尚未返回";
     NSArray *urls=DY778LAArray(gift[@"avatarURLs"]); NSString *giftID=DY778LAText(gift[@"giftID"]);
     NSString *binding=[NSString stringWithFormat:@"%@|%@",giftID,urls];
     if (![self.imageBinding isEqual:binding]) {
@@ -142,9 +142,9 @@ static void LAGiftPin(UIView *child,UIView *parent,CGFloat side,CGFloat vertical
     if ((self=[super initWithFrame:frame])) {
         self.backgroundColor=DY778Background(); self.accessibilityViewIsModal=YES;
         self.accessibilityIdentifier=@"DY778.LiveGiftDetails";
-        UILabel *heading=LAGiftLabel(19,UIFontWeightBold,UIColor.labelColor,NO); heading.text=@"已送礼物";
+        UILabel *heading=LAGiftLabel(19,UIFontWeightBold,UIColor.labelColor,NO); heading.text=@"已送禮物";
         heading.accessibilityTraits|=UIAccessibilityTraitHeader;
-        UIButton *close=DY778LAPill(nil,@"xmark",@"关闭礼物明细",self,@selector(closePressed));
+        UIButton *close=DY778LAPill(nil,@"xmark",@"關閉禮物明細",self,@selector(closePressed));
         UIStackView *title=LAGiftStack(@[heading,close],NO,8);
         [heading setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
         _userLabel=LAGiftLabel(15,UIFontWeightSemibold,DY778Accent(),NO); _userLabel.lineBreakMode=NSLineBreakByCharWrapping;
@@ -169,7 +169,7 @@ static void LAGiftPin(UIView *child,UIView *parent,CGFloat side,CGFloat vertical
             [_table.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
             [_table.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]]];
         _empty=[DY778LAStateView new];
-        [_empty setTitle:@"尚未收到该用户的礼物" detail:@"这里显示接收到的礼物明细，开始记录前的礼物无法从总分还原。" loading:NO];
+        [_empty setTitle:@"尚未收到該使用者的禮物" detail:@"這裡顯示接收到的禮物明細，開始記錄前的禮物無法從總分還原。" loading:NO];
         _table.backgroundView=_empty; _rows=@[]; _displayPreferences=DY778LADisplaySnapshot();
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(displayChanged:) name:DY778PreferencesChangedNotification object:nil];
     }
@@ -186,11 +186,11 @@ static void LAGiftPin(UIView *child,UIView *parent,CGFloat side,CGFloat vertical
 - (void)updateDetails:(NSDictionary *)details {
     NSDictionary *user=DY778LAObject(details[@"user"]);
     NSString *name=DY778LAText(user[@"name"]);
-    self.userLabel.text=[user[@"hidden"] boolValue] ? @"隐身用户" : name.length ? name : @"用户";
+    self.userLabel.text=[user[@"hidden"] boolValue] ? @"隱身使用者" : name.length ? name : @"使用者";
     NSString *time=DY778LATimeLabel(details[@"startedAt"]);
-    self.periodLabel.text=time.length ? [NSString stringWithFormat:@"自 %@ 记录 · 按音浪排序",time] : @"已收到的礼物 · 按音浪排序";
-    self.coverageLabel.text=[details[@"finished"] boolValue] ? @"本次记录已结束" : @"礼物明细随收到的消息更新";
-    if ([details[@"incomplete"] boolValue]) self.coverageLabel.text=[self.coverageLabel.text stringByAppendingString:@"，记录可能不完整"];
+    self.periodLabel.text=time.length ? [NSString stringWithFormat:@"自 %@ 記錄 · 按音浪排序",time] : @"已收到的禮物 · 按音浪排序";
+    self.coverageLabel.text=[details[@"finished"] boolValue] ? @"本次記錄已結束" : @"禮物明細隨收到的訊息更新";
+    if ([details[@"incomplete"] boolValue]) self.coverageLabel.text=[self.coverageLabel.text stringByAppendingString:@"，記錄可能不完整"];
     self.coverageLabel.textColor=[details[@"incomplete"] boolValue] ? UIColor.systemRedColor : UIColor.secondaryLabelColor;
     self.pendingRows=DY778LAArray(details[@"gifts"]);
     [self applyPendingRows];

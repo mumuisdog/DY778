@@ -31,11 +31,11 @@ static NSDictionary *DY778FansURLTarget(NSURL *url) {
 }
 NSDictionary *DY778FansParseInput(NSString *input, DY778FansInputMode mode, NSError **error) {
     NSString *text = [input isKindOfClass:NSString.class] ? DY778FansTrim(input) : @"";
-    if (!text.length || text.length > 8192) { if (error) *error = DY778FansError(400, @"请输入分享链接、抖音号或 UID。"); return nil; }
+    if (!text.length || text.length > 8192) { if (error) *error = DY778FansError(400, @"請輸入分享連結、抖音號或 UID。"); return nil; }
     if (mode == DY778FansInputUID || [text.lowercaseString hasPrefix:@"uid:"]) {
         NSString *uid = [text.lowercaseString hasPrefix:@"uid:"] ? DY778FansTrim([text substringFromIndex:4]) : text;
         if (DY778FansUID(uid)) return @{@"kind": @"uid", @"value": uid};
-        if (error) *error = DY778FansError(400, @"UID 应为纯数字；主页显示的抖音号请使用“抖音号”模式。"); return nil;
+        if (error) *error = DY778FansError(400, @"UID 應為純數字；主頁顯示的抖音號請使用「抖音號」模式。"); return nil;
     }
     if ([text.lowercaseString hasPrefix:@"sec_uid:"]) text = DY778FansTrim([text substringFromIndex:8]);
     if (DY778FansSecUID(text)) return @{@"kind": @"secUID", @"value": text};
@@ -47,13 +47,13 @@ NSDictionary *DY778FansParseInput(NSString *input, DY778FansInputMode mode, NSEr
             NSURLComponents *parts = [NSURLComponents componentsWithString:link];
             if ([parts.scheme.lowercaseString isEqual:@"http"]) parts.scheme = @"https";
             if (DY778FansShareURL(parts.URL)) return DY778FansURLTarget(parts.URL);
-            if (error) *error = DY778FansError(400, @"请使用抖音作品或用户主页的分享链接。"); return nil;
+            if (error) *error = DY778FansError(400, @"請使用抖音作品或使用者主頁的分享連結。"); return nil;
         }
     }
     if ([text hasPrefix:@"抖音号："] || [text hasPrefix:@"抖音号:"]) text = DY778FansTrim([text substringFromIndex:4]);
     if ([text hasPrefix:@"@"]) text = [text substringFromIndex:1];
     if (DY778FansASCIIHandle(text.UTF8String, [text lengthOfBytesUsingEncoding:NSUTF8StringEncoding])) return @{@"kind": @"handle", @"value": text};
-    if (error) *error = DY778FansError(400, @"无法识别输入，请粘贴完整分享内容，或输入准确的抖音号。");
+    if (error) *error = DY778FansError(400, @"無法識別輸入，請貼上完整分享內容，或輸入準確的抖音號。");
     return nil;
 }
 NSString *DY778FansImageURL(id object) {
@@ -151,7 +151,7 @@ BOOL DY778FansSamePerson(NSDictionary *expected, NSDictionary *actual) {
 }
 NSString *DY778FansPersonName(NSDictionary *person) {
     for (NSString *key in @[@"name", @"handle", @"uid", @"secUID"]) if (DY778FansString(person[key]).length) return person[key];
-    return @"用户";
+    return @"使用者";
 }
 static NSDictionary *DY778FansClub(id raw) {
     if (!raw) return nil;
@@ -192,9 +192,9 @@ static NSNumber *DY778FansBoolean(id value) {
 NSDictionary *DY778FansRelationRow(id response, NSDictionary *target, NSDictionary *entry, BOOL authenticated) {
     NSMutableDictionary *row = [DY778FansLibraryRow(entry,@"unknown",@"") mutableCopy];
     NSNumber *statusCode = DY778FansInteger(DY778FansFirst(response,@[@"status_code",@"statusCode"]));
-    if (statusCode.longLongValue) { row[@"reason"] = @"直播服务未返回有效资料。"; return row; }
+    if (statusCode.longLongValue) { row[@"reason"] = @"直播服務未返回有效資料。"; return row; }
     id data = DY778FansResponseData(response);
-    if ([DY778FansFirst(data,@[@"is_cache",@"isCache"]) boolValue]) { row[@"reason"] = @"返回的是旧缓存，暂不确认当前关系。"; return row; }
+    if ([DY778FansFirst(data,@[@"is_cache",@"isCache"]) boolValue]) { row[@"reason"] = @"返回的是舊快取，暫不確認目前關係。"; return row; }
     id raw = DY778FansPresent(data,@[@"user_data",@"userData",@"user"],@"hasUserData");
     if (!raw && DY778FansSamePerson(target,DY778FansPerson(data))) raw=data;
     id profile = DY778FansPresent(data,@[@"user_profile",@"userProfile"],@"hasUserProfile");
@@ -202,10 +202,10 @@ NSDictionary *DY778FansRelationRow(id response, NSDictionary *target, NSDictiona
     BOOL rawMatches = raw && DY778FansSamePerson(target,DY778FansPerson(raw));
     BOOL profileMatches = base && DY778FansSamePerson(target,DY778FansPerson(base));
     if ((raw && !rawMatches) || (base && !profileMatches) || (!rawMatches && !profileMatches)) {
-        row[@"reason"] = @"未取得对应目标用户的资料。"; return row;
+        row[@"reason"] = @"未取得對應目標使用者的資料。"; return row;
     }
     NSString *anchor = DY778FansString(entry[@"uid"]);
-    if (!DY778FansUID(anchor)) { row[@"reason"] = @"未确认主播标识。"; return row; }
+    if (!DY778FansUID(anchor)) { row[@"reason"] = @"未確認主播標識。"; return row; }
     BOOL roomBound = DY778FansUID(entry[@"roomID"]);
     NSMutableArray *badges = [NSMutableArray array];
     for (id user in @[rawMatches ? raw : NSNull.null,profileMatches ? profile : NSNull.null]) {
@@ -256,10 +256,10 @@ NSDictionary *DY778FansRelationRow(id response, NSDictionary *target, NSDictiona
     BOOL absent = [row[@"clubState"] isEqual:@"not_joined"] && [row[@"memberState"] isEqual:@"not_member"];
     row[@"state"] = confirmed ? @"confirmed" : absent ? @"absent" : @"unknown";
     NSMutableArray *reasons = [NSMutableArray array];
-    if ([row[@"clubState"] isEqual:@"unknown"]) [reasons addObject:conflict ? @"灯牌字段不一致" : @"灯牌关系未确认"];
-    else if ([row[@"clubState"] isEqual:@"joined"] && [row[@"light"] isEqual:@"unknown"]) [reasons addObject:@"亮灭状态未返回"];
-    if ([row[@"memberState"] isEqual:@"unknown"]) [reasons addObject:!memberBound ? @"缺少可确认的主播房间上下文" : !authenticated && !member.boolValue ? @"登录状态未确认，空值不代表未加入" : @"专属会员关系未返回"];
-    row[@"reason"] = [reasons componentsJoinedByString:@"；"]; row[@"source"] = @"抖音原生直播资料";
+    if ([row[@"clubState"] isEqual:@"unknown"]) [reasons addObject:conflict ? @"燈牌欄位不一致" : @"燈牌關係未確認"];
+    else if ([row[@"clubState"] isEqual:@"joined"] && [row[@"light"] isEqual:@"unknown"]) [reasons addObject:@"亮滅狀態未返回"];
+    if ([row[@"memberState"] isEqual:@"unknown"]) [reasons addObject:!memberBound ? @"缺少可確認的主播房間上下文" : !authenticated && !member.boolValue ? @"登入狀態未確認，空值不代表未加入" : @"專屬會員關係未返回"];
+    row[@"reason"] = [reasons componentsJoinedByString:@"；"]; row[@"source"] = @"抖音原生直播資料";
     return [row copy];
 }
 
@@ -273,15 +273,15 @@ static NSDictionary *DY778FansDiamondBounds(id rawMinimum,id rawMaximum) {
 static NSString *DY778FansDiamondNumber(NSNumber *number) {
     NSMutableString *digits=[number.stringValue mutableCopy];
     for (NSInteger index=(NSInteger)digits.length-3;index>0;index-=3) [digits insertString:@"," atIndex:(NSUInteger)index];
-    return [digits stringByAppendingString:@" 钻石"];
+    return [digits stringByAppendingString:@" 鑽石"];
 }
 NSString *DY778FansDiamondRangeText(NSNumber *minimum,NSNumber *maximum) {
     NSDictionary *bounds=DY778FansDiamondBounds(minimum,maximum);
-    if (!bounds.count) return @"等级钻石区间暂未返回\n非实际消费金额";
+    if (!bounds.count) return @"等級鑽石區間暫未返回\n非實際消費金額";
 
-    return [NSString stringWithFormat:@"等级钻石区间\n下限：%@\n上限：%@\n非实际消费金额",
-        bounds[@"minimum"] ? DY778FansDiamondNumber(bounds[@"minimum"]) : @"暂未返回",
-        bounds[@"maximum"] ? DY778FansDiamondNumber(bounds[@"maximum"]) : @"暂未返回"];
+    return [NSString stringWithFormat:@"等級鑽石區間\n下限：%@\n上限：%@\n非實際消費金額",
+        bounds[@"minimum"] ? DY778FansDiamondNumber(bounds[@"minimum"]) : @"暫未返回",
+        bounds[@"maximum"] ? DY778FansDiamondNumber(bounds[@"maximum"]) : @"暫未返回"];
 }
 
 @implementation DY778FansResult
@@ -300,7 +300,7 @@ NSString *DY778FansDiamondRangeText(NSNumber *minimum,NSNumber *maximum) {
 }
 + (instancetype)fromUser:(id)user target:(NSDictionary *)target anchor:(NSDictionary *)anchor error:(NSError **)error {
     NSDictionary *identity = DY778FansPerson(user);
-    if (!DY778FansSamePerson(target, identity)) { if (error) *error = DY778FansError(409, @"返回的用户与查询对象不一致，已忽略这次结果。"); return nil; }
+    if (!DY778FansSamePerson(target, identity)) { if (error) *error = DY778FansError(409, @"返回的使用者與查詢對象不一致，已忽略這次結果。"); return nil; }
     DY778FansResult *result = [self new];
     NSMutableDictionary *person = [target mutableCopy];
     for (NSString *key in identity) if (DY778FansString(identity[key]).length) person[key] = identity[key];
@@ -339,8 +339,8 @@ NSString *DY778FansDiamondRangeText(NSNumber *minimum,NSNumber *maximum) {
         NSComparisonResult order = [@( [b[@"level"] integerValue]) compare:@([a[@"level"] integerValue])];
         return order == NSOrderedSame ? [a[@"clubName"] compare:b[@"clubName"]] : order;
     }];
-    result.source = @"抖音直播服务";
-    result.notice = result.clubs.count ? @"已取得本次可查询的灯牌。" : @"暂未取得可确认的灯牌，不代表未加入。";
+    result.source = @"抖音直播服務";
+    result.notice = result.clubs.count ? @"已取得本次可查詢的燈牌。" : @"暫未取得可確認的燈牌，不代表未加入。";
     return result;
 }
 + (instancetype)fromProfileResponse:(id)response target:(NSDictionary *)target anchor:(NSDictionary *)anchor error:(NSError **)error {
@@ -367,17 +367,17 @@ NSString *DY778FansDiamondRangeText(NSNumber *minimum,NSNumber *maximum) {
             result.clubs = clubs.allValues;
         }
     }
-    if (!result && error) *error = DY778FansError(409,@"暂未取得对应用户的资料，请稍后重试。");
+    if (!result && error) *error = DY778FansError(409,@"暫未取得對應使用者的資料，請稍後重試。");
     return result;
 }
 - (NSString *)shareText {
     NSMutableArray *lines = [NSMutableArray arrayWithObjects:DY778FansPersonName(self.person), [@"UID：" stringByAppendingString:DY778FansString(self.person[@"uid"])], nil];
-    if ([self.person[@"handle"] length]) [lines addObject:[@"抖音号：" stringByAppendingString:self.person[@"handle"]]];
-    [lines addObject:self.level ? [NSString stringWithFormat:@"消费等级：Lv.%@", self.level] : @"消费等级：未返回"];
+    if ([self.person[@"handle"] length]) [lines addObject:[@"抖音號：" stringByAppendingString:self.person[@"handle"]]];
+    [lines addObject:self.level ? [NSString stringWithFormat:@"消費等級：Lv.%@", self.level] : @"消費等級：未返回"];
     if (self.level) [lines addObject:DY778FansDiamondRangeText(self.minimum,self.maximum)];
     for (NSDictionary *club in self.clubs) {
         NSString *name = [club[@"anchorName"] length] ? club[@"anchorName"] : [club[@"clubName"] length] ? club[@"clubName"] : club[@"anchorUID"];
-        [lines addObject:[NSString stringWithFormat:@"%@ · 灯牌 %@", name, club[@"level"] ? [@"Lv." stringByAppendingString:[club[@"level"] stringValue]] : @"未返回"]];
+        [lines addObject:[NSString stringWithFormat:@"%@ · 燈牌 %@", name, club[@"level"] ? [@"Lv." stringByAppendingString:[club[@"level"] stringValue]] : @"未返回"]];
     }
     NSArray *relations = [self.libraryRows sortedArrayUsingComparator:^NSComparisonResult(NSDictionary *a,NSDictionary *b) {
         NSComparisonResult order = [@([b[@"clubLevel"] integerValue]) compare:@([a[@"clubLevel"] integerValue])];
@@ -387,16 +387,16 @@ NSString *DY778FansDiamondRangeText(NSNumber *minimum,NSNumber *maximum) {
         if (![row[@"state"] isEqual:@"confirmed"]) continue;
         NSMutableArray *details = [NSMutableArray arrayWithObject:DY778FansPersonName(row[@"entry"])];
         if ([row[@"clubState"] isEqual:@"joined"]) {
-            [details addObject:row[@"clubLevel"] ? [NSString stringWithFormat:@"灯牌 Lv.%@",row[@"clubLevel"]] : @"已加入粉丝团"];
-            [details addObject:[row[@"light"] isEqual:@"lit"] ? @"已点亮" : [row[@"light"] isEqual:@"unlit"] ? @"未点亮" : @"亮灭未确认"];
+            [details addObject:row[@"clubLevel"] ? [NSString stringWithFormat:@"燈牌 Lv.%@",row[@"clubLevel"]] : @"已加入粉絲團"];
+            [details addObject:[row[@"light"] isEqual:@"lit"] ? @"已點亮" : [row[@"light"] isEqual:@"unlit"] ? @"未點亮" : @"亮滅未確認"];
         }
-        if ([row[@"memberState"] isEqual:@"member"]) [details addObject:row[@"memberLevel"] ? [NSString stringWithFormat:@"专属会员 Lv.%@",row[@"memberLevel"]] : @"专属会员"];
+        if ([row[@"memberState"] isEqual:@"member"]) [details addObject:row[@"memberLevel"] ? [NSString stringWithFormat:@"專屬會員 Lv.%@",row[@"memberLevel"]] : @"專屬會員"];
         [lines addObject:[details componentsJoinedByString:@" · "]];
     }
     if (self.notice.length) [lines addObject:self.notice];
 
     NSDateFormatter *format = [NSDateFormatter new]; format.dateFormat = @"yyyy-MM-dd HH:mm:ss";
-    if (self.date) [lines addObject:[@"查询时间：" stringByAppendingString:[format stringFromDate:self.date]]];
+    if (self.date) [lines addObject:[@"查詢時間：" stringByAppendingString:[format stringFromDate:self.date]]];
     return [lines componentsJoinedByString:@"\n"];
 }
 @end

@@ -360,7 +360,7 @@ __attribute__((constructor)) static void DY778Start(void) {
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0), ^{
             BOOL ready=DY778BackupApplyPending();
             dispatch_async(dispatch_get_main_queue(), ^{
-            if(!ready) { DY778ShowNotice(DY778TopController(),@"插件记录待恢复",DY778BackupStatus()); return; }
+            if(!ready) { DY778ShowNotice(DY778TopController(),@"插件記錄待恢復",DY778BackupStatus()); return; }
 
             DY778RegisterDefaults();
             if (DY778Bool(@"playback.backgroundMix")) DY778InstallBackgroundMix();

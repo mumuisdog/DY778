@@ -6,14 +6,14 @@
 #import <stdlib.h>
 #import <string.h>
 NSString *const DY778RadarVersion = @"1.1-7";
-NSString *const DY778RadarName = @"特别关注";
+NSString *const DY778RadarName = @"特別關注";
 NSNotificationName const DY778RadarStoreChanged = @"DY778Radar.StoreChanged";
 NSNotificationName const DY778RadarThemeChanged = @"DY778Radar.ThemeChanged";
 NSUInteger const DY778RadarSignatureLimit = 2048;
 
 NSString *DY778RadarSignatureText(id value) {
-    if (![value isKindOfClass:NSString.class]) return @"暂未读取";
-    return [value length] ? value : @"（空简介）";
+    if (![value isKindOfClass:NSString.class]) return @"暫未讀取";
+    return [value length] ? value : @"（空簡介）";
 }
 
 id DY778RadarRead(id object, NSString *key) {
@@ -107,7 +107,7 @@ NSString *DY778RadarDisplayName(NSDictionary *person) {
         NSString *text = [DY778RadarString(person[key]) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (text.length) return text;
     }
-    return @"关注对象";
+    return @"關注對象";
 }
 NSString *DY778RadarPersonSearchText(NSDictionary *person) {
     NSMutableArray *parts = [NSMutableArray array];
@@ -172,7 +172,7 @@ NSDictionary *DY778RadarVideo(id value) {
         @"type": DY778RadarCount(DY778RadarFirst(value, @[@"aweme_type", @"awemeType"])) ?: @0};
 }
 NSString *DY778RadarMetricName(NSString *key) {
-    return (@{@"received": @"获赞", @"following": @"关注", @"followers": @"粉丝", @"likes": @"喜欢"})[key] ?: key;
+    return (@{@"received": @"獲讚", @"following": @"關注", @"followers": @"粉絲", @"likes": @"喜歡"})[key] ?: key;
 }
 NSArray<NSDictionary *> *DY778RadarChanges(NSDictionary *previous, NSDictionary *current) {
     NSMutableArray *changes = [NSMutableArray array];
@@ -208,7 +208,7 @@ NSDictionary *DY778RadarCompareLikes(NSDictionary *previous, NSArray<NSDictionar
     return @{@"new": fresh, @"gap": @(gap), @"snapshot": @{@"head": ids, @"seen": recentIDs, @"complete": @(complete), @"valid": @YES}};
 }
 NSString *DY778RadarDateText(NSTimeInterval timestamp) {
-    if (timestamp <= 0) return @"尚未检测";
+    if (timestamp <= 0) return @"尚未檢測";
     NSDateFormatter *f = [NSDateFormatter new]; f.locale = [NSLocale localeWithLocaleIdentifier:@"zh_CN"];
     f.dateFormat = @"yyyy-MM-dd HH:mm:ss"; return [f stringFromDate:[NSDate dateWithTimeIntervalSince1970:timestamp]];
 }

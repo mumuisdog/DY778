@@ -135,8 +135,8 @@ NSDictionary *DY778LARoom(id response) {
 }
 static BOOL LAHidden(NSDictionary *row);
 static void LAMaskAudienceRow(NSMutableDictionary *row) {
-    row[@"hidden"]=@YES; row[@"name"]=@"隐身用户"; row[@"avatarURLs"]=@[]; row[@"sec"]=@"";
-    row[@"handle"]=@""; row[@"club"]=@""; row[@"contribution"]=@"未公开";
+    row[@"hidden"]=@YES; row[@"name"]=@"隱身使用者"; row[@"avatarURLs"]=@[]; row[@"sec"]=@"";
+    row[@"handle"]=@""; row[@"club"]=@""; row[@"contribution"]=@"未公開";
 }
 NSArray *DY778LAContributors(id response) {
     NSMutableArray *out=[NSMutableArray new];
@@ -149,8 +149,8 @@ NSArray *DY778LAContributors(id response) {
         BOOL hidden=LAHidden(r) || LAHidden(user) || [binding[@"hidden"] boolValue];
         v[@"hidden"]=@(hidden);
         v[@"rank"]=DY778LAInteger(r[@"rank"]);
-        v[@"contribution"]=!hidden && score.length ? score : @"未公开";
-        v[@"source"]=@"room_contribution"; v[@"sourceLabel"]=@"房间贡献";
+        v[@"contribution"]=!hidden && score.length ? score : @"未公開";
+        v[@"source"]=@"room_contribution"; v[@"sourceLabel"]=@"房間貢獻";
         v[@"description"]=DY778LAText(r[@"score_description"]); if (hidden) LAMaskAudienceRow(v); [out addObject:v]; if(out.count==100)break;
     }
     return out;
@@ -187,7 +187,7 @@ static NSString *LARowScore(NSDictionary *row) {
 }
 NSDictionary *DY778LAAudienceBinding(NSArray *sources) {
     NSMutableSet *uids=[NSMutableSet new], *scores=[NSMutableSet new]; BOOL hidden=NO;
-    NSString *metric=@"native_contribution", *label=@"贡献";
+    NSString *metric=@"native_contribution", *label=@"貢獻";
     for (id source in sources) {
         NSDictionary *row=DY778LAObject(source), *user=DY778LAObject(row[@"user"] ?: row[@"simple_user"]);
         hidden |= LAHidden(row) || LAHidden(user);
@@ -306,7 +306,7 @@ static NSDictionary *LARankGroup(NSArray *items,BOOL compact,uint64_t clock,NSMu
             if (score.length) { withValue++; if (strtoull(score.UTF8String,NULL,10)>1) large++; if ([score isEqual:rank]) ordinal++; }
         }
         rows[uid]=[@{@"uid":uid,@"rank":rank,@"rawScore":score,@"explicitScore":explicit,@"hidden":@(hidden),
-            @"observedAt":@(clock),@"source":@"room_contribution",@"sourceLabel":@"房间贡献",
+            @"observedAt":@(clock),@"source":@"room_contribution",@"sourceLabel":@"房間貢獻",
             @"name":hidden ? @"" : user[@"name"],@"avatarURLs":hidden ? @[] : user[@"avatarURLs"]} mutableCopy];
     }
     BOOL ordered=withValue>=2 && ordinal==withValue;
@@ -455,7 +455,7 @@ static NSDictionary *LATeam(NSData *data,NSString *identifier) {
         [seen addObject:uid];
         NSString *score=DY778LAProtoSignedInteger(member,2);
         if (score.length) [scores addObject:score];
-        [members addObject:@{@"uid":uid,@"name":DY778LAProtoText(member,3),@"contribution":score.length ? score : @"未公开",
+        [members addObject:@{@"uid":uid,@"name":DY778LAProtoText(member,3),@"contribution":score.length ? score : @"未公開",
             @"avatarURLs":DY778LAImageURLs(DY778LAProtoBytes(member,4))}];
         if (members.count==200) break;
     }

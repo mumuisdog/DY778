@@ -110,15 +110,15 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
 @interface DY778LAAppearanceSample : DY778LAPage @end
 @implementation DY778LAAppearanceSample
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.heading.text=@"直播数据分析"; self.subtitle.text=@"样式预览 · 示例数据";
-    [self.actions addArrangedSubview:DY778LAPill(@"全部刷新",@"arrow.clockwise",nil,nil,NULL)]; [self addCloseAction];
+    [super viewDidLoad]; self.heading.text=@"直播資料分析"; self.subtitle.text=@"樣式預覽 · 範例資料";
+    [self.actions addArrangedSubview:DY778LAPill(@"全部重新整理",@"arrow.clockwise",nil,nil,NULL)]; [self addCloseAction];
 }
 - (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return 2; }
-- (UIView *)tableView:(UITableView *)table viewForHeaderInSection:(NSInteger)section { return DY778LASection(@"当前主播",@"antenna.radiowaves.left.and.right",nil); }
+- (UIView *)tableView:(UITableView *)table viewForHeaderInSection:(NSInteger)section { return DY778LASection(@"目前主播",@"antenna.radiowaves.left.and.right",nil); }
 - (CGFloat)tableView:(UITableView *)table heightForHeaderInSection:(NSInteger)section { return 44; }
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     DY778LAAnchorCell *cell=[[DY778LAAnchorCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
-    [cell bind:@{@"key":@"appearance-preview",@"name":path.row ? @"人气榜示例主播" : @"当前主播",@"rank":@"1",@"handle":@"preview",@"live":@YES,
+    [cell bind:@{@"key":@"appearance-preview",@"name":path.row ? @"人氣榜範例主播" : @"目前主播",@"rank":@"1",@"handle":@"preview",@"live":@YES,
         @"online":@"2399",@"newFollowers":@"117",@"help":@"6",@"total":@"10000",@"likes":@"11000",@"avatarURLs":@[]}
         current:path.row==0 rankLoading:NO roomLoading:NO]; return cell;
 }
@@ -136,13 +136,13 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
 @implementation DY778LAAppearanceEditor
 - (instancetype)init {
     if ((self=[super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title=@"直播数据弹窗样式"; _draft=DY778LAPanelReadStyle([DY778Preferences() objectForKey:DY778LAPanelPreferenceKey]);
+        self.title=@"直播資料彈窗樣式"; _draft=DY778LAPanelReadStyle([DY778Preferences() objectForKey:DY778LAPanelPreferenceKey]);
     } return self;
 }
 - (void)viewDidLoad {
     [super viewDidLoad]; DY778StyleController(self); self.tableView.backgroundColor=DY778Background();
     self.tableView.rowHeight=UITableViewAutomaticDimension; self.tableView.estimatedRowHeight=90;
-    self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"保存" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
+    self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"儲存" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
     self.sample=[DY778LAAppearanceSample new]; [self addChildViewController:self.sample];
     self.preview=[[DY778LAPanelCanvas alloc] initWithContent:self.sample.view]; [self.sample didMoveToParentViewController:self];
     self.sample.view.userInteractionEnabled=NO; self.preview.userInteractionEnabled=NO;
@@ -155,7 +155,7 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
     [self.previewHost addSubview:self.preview];
     NSMutableArray *sliders=[NSMutableArray new],*labels=[NSMutableArray new];
     double minima[]={.78,.65,.65,0,0},maxima[]={1.25,1.25,1,36,.6};
-    NSArray *names=@[@"弹窗宽度",@"弹窗高度",@"弹窗不透明度",@"弹窗圆角",@"背景遮罩"];
+    NSArray *names=@[@"彈窗寬度",@"彈窗高度",@"彈窗不透明度",@"彈窗圓角",@"背景遮罩"];
     for (NSUInteger i=0;i<5;i++) {
         UISlider *s=[UISlider new]; s.minimumValue=minima[i]; s.maximumValue=maxima[i]; s.tag=i; s.accessibilityLabel=names[i];
         [s addTarget:self action:@selector(change:) forControlEvents:UIControlEventValueChanged]; [sliders addObject:s];
@@ -177,11 +177,11 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
 }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return 4; }
 - (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section==1 ? 5 : section==3 ? 2 : 1; }
-- (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section { return @[@"实时预览",@"大小与外观",@"移动",@""][section]; }
+- (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section { return @[@"即時預覽",@"大小與外觀",@"移動",@""][section]; }
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
-    if (section==0) return @"缩略显示实际弹窗布局，数据为示例，不发起查询。";
-    if (section==1) return @"缩小宽度时内容同步缩放，列表仍可滚动；辅助功能大字体保留原字号。保存后生效，返回放弃本次修改。";
-    if (section==2) return @"拖动弹窗顶部空白处或横条，横竖屏位置分别记忆；列表区域仍用于滚动。";
+    if (section==0) return @"縮略顯示實際彈窗佈局，資料為範例，不發起查詢。";
+    if (section==1) return @"縮小寬度時內容同步縮放，列表仍可滾動；輔助功能大字型保留原字號。儲存後生效，返回放棄本次修改。";
+    if (section==2) return @"拖動彈窗頂部空白處或橫條，橫豎屏位置分別記憶；列表區域仍用於滾動。";
     return nil;
 }
 - (CGFloat)tableView:(UITableView *)table heightForRowAtIndexPath:(NSIndexPath *)path { return path.section==0 ? 290 : UITableViewAutomaticDimension; }
@@ -189,9 +189,9 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
     UITableViewCell *cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
     cell.backgroundColor=DY778CardBackground(); cell.selectionStyle=UITableViewCellSelectionStyleNone; cell.textLabel.numberOfLines=0;
     cell.textLabel.adjustsFontForContentSizeCategory=YES;
-    if (path.section==2) { cell.textLabel.text=@"允许拖动弹窗"; cell.accessoryView=self.dragSwitch; return cell; }
+    if (path.section==2) { cell.textLabel.text=@"允許拖動彈窗"; cell.accessoryView=self.dragSwitch; return cell; }
     if (path.section==3) {
-        cell.textLabel.text=path.row==0 ? @"恢复默认样式" : self.resetPositions ? @"保存时恢复居中位置" : @"恢复弹窗居中位置";
+        cell.textLabel.text=path.row==0 ? @"恢復預設樣式" : self.resetPositions ? @"儲存時恢復居中位置" : @"恢復彈窗居中位置";
         cell.textLabel.textColor=DY778Accent(); cell.selectionStyle=UITableViewCellSelectionStyleDefault; return cell;
     }
     UIView *body=path.section==0 ? self.previewHost : self.sliders[path.row]; body.translatesAutoresizingMaskIntoConstraints=NO;
@@ -209,7 +209,7 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
 - (void)refreshPreview {
     DY778LAPanelStyle s=DY778LAPanelNormalize(self.draft); self.draft=s; self.preview.style=s;
     self.previewShade.backgroundColor=[UIColor colorWithWhite:0 alpha:s.dim];
-    double values[]={s.width,s.height,s.opacity,s.radius,s.dim}; NSArray *names=@[@"宽度",@"高度",@"不透明度",@"圆角",@"背景遮罩"];
+    double values[]={s.width,s.height,s.opacity,s.radius,s.dim}; NSArray *names=@[@"寬度",@"高度",@"不透明度",@"圓角",@"背景遮罩"];
     for (NSUInteger i=0;i<5;i++) {
         self.sliders[i].value=values[i]; NSString *v=[NSString stringWithFormat:i==3 ? @"%.0f pt" : @"%.0f%%",i==3 ? values[i] : values[i]*100];
         self.labels[i].text=[NSString stringWithFormat:@"%@  %@",names[i],v]; self.sliders[i].accessibilityValue=v;
@@ -231,7 +231,7 @@ CGFloat DY778LAPanelContentScale(UIView *view) {
 - (void)save {
     if (self.saved) return; self.saved=YES;
     if (self.resetPositions) for (NSString *key in @[@"liveAnalysis.panelPosition.portrait",@"liveAnalysis.panelPosition.landscape"]) [DY778Preferences() removeObjectForKey:key];
-    DY778Set(DY778LAPanelPreferenceKey,DY778LAPanelStoreStyle(self.draft)); DY778SuccessToast(@"直播数据弹窗样式已保存");
+    DY778Set(DY778LAPanelPreferenceKey,DY778LAPanelStoreStyle(self.draft)); DY778SuccessToast(@"直播資料彈窗樣式已儲存");
     if (self.navigationController.viewControllers.count>1) [self.navigationController popViewControllerAnimated:YES];
     else [self.navigationController dismissViewControllerAnimated:YES completion:nil];
 }

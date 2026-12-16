@@ -447,8 +447,8 @@ static NSArray *LAAudienceListRows(UIView *list) {
 }
 - (void)updateScore:(NSString *)score source:(NSString *)source waiting:(BOOL)waiting {
     self.source=source; self.waiting=waiting;
-    NSString *text=score.length ? [DY778LAGroupedNumber(score) stringByAppendingString:@" 分"] : waiting ? @"获取中" : @"未公开";
-    self.sourceLabel.text=[source isEqual:@"pk_contribution"] ? @"本场PK" : @"房间贡献";
+    NSString *text=score.length ? [DY778LAGroupedNumber(score) stringByAppendingString:@" 分"] : waiting ? @"取得中" : @"未公開";
+    self.sourceLabel.text=[source isEqual:@"pk_contribution"] ? @"本場PK" : @"房間貢獻";
     if (![self.label.text isEqual:text]) {
         if (self.window && self.label.text.length && !UIAccessibilityIsReduceMotionEnabled())
             [UIView transitionWithView:self.label duration:.18 options:UIViewAnimationOptionTransitionCrossDissolve|UIViewAnimationOptionBeginFromCurrentState|UIViewAnimationOptionAllowUserInteraction animations:^{ self.label.text=text; } completion:nil];
@@ -503,7 +503,7 @@ static NSArray *LAAudienceSnapshot(NSDictionary *response) {
             hidden |= [DY778LAText(privacy[flag]) boolValue];
         row[@"rank"]=DY778LAIdentifier(raw[@"rank"]) ?: [@(rows.count+1) stringValue]; row[@"hidden"]=@(hidden);
         [row addEntriesFromDictionary:DY778LAAudienceProfileFields(raw,user)];
-        if (hidden) { row[@"name"]=@"隐身用户"; row[@"avatarURLs"]=@[]; row[@"sec"]=@""; }
+        if (hidden) { row[@"name"]=@"隱身使用者"; row[@"avatarURLs"]=@[]; row[@"sec"]=@""; }
         [rows addObject:row]; if (rows.count==9) break;
     }
     return rows;
@@ -519,7 +519,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
         row[@"contribution"]=LAAudienceMetricScore(metric);
         row[@"pending"]=@(!hidden && waiting && ![row[@"contribution"] length]);
         row[@"source"]=DY778LAText(metric[@"source"]);
-        row[@"sourceLabel"]=[metric[@"source"] isEqual:@"pk_contribution"] ? @"本场PK" : @"房间贡献";
+        row[@"sourceLabel"]=[metric[@"source"] isEqual:@"pk_contribution"] ? @"本場PK" : @"房間貢獻";
         [rows addObject:row];
     }
     return rows;
@@ -590,9 +590,9 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     if (!selected) self.senderKey=nil;
     self.back.hidden=!selected;
     NSString *name=DY778LAText(selected[@"name"]);
-    self.info.text=selected ? [NSString stringWithFormat:@"%@ · 共 %@ 钻",name.length ? name : @"观众",DY778LAGroupedNumber(selected[@"contribution"])] :
-        self.incomplete ? @"仅统计本机入场后收到的礼物，部分消息缺失" : @"仅统计本机入场后收到的礼物，点送礼值看明细";
-    self.empty.text=ledger ? @"入场后暂未收到可统计的礼物" : @"正在确认本房间…";
+    self.info.text=selected ? [NSString stringWithFormat:@"%@ · 共 %@ 鑽",name.length ? name : @"觀眾",DY778LAGroupedNumber(selected[@"contribution"])] :
+        self.incomplete ? @"僅統計本機入場後收到的禮物，部分訊息缺失" : @"僅統計本機入場後收到的禮物，點送禮值看明細";
+    self.empty.text=ledger ? @"入場後暫未收到可統計的禮物" : @"正在確認本房間…";
     NSArray *next=selected ? selected[@"gifts"] : senders;
     if (![self.rows isEqual:next]) {
         self.rows=next;
@@ -607,13 +607,13 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     if (!self.senderKey.length) {
         DY778LAContributorCell *sender=[table dequeueReusableCellWithIdentifier:@"localSender" forIndexPath:path];
         NSMutableDictionary *display=[row mutableCopy];
-        display[@"groupLabel"]=[NSString stringWithFormat:@"%lu 种礼物",(unsigned long)[row[@"gifts"] count]];
-        display[@"sourceLabel"]=@"查看明细 ›";
-        if (![DY778LAText(row[@"name"]) length]) display[@"name"]=@"观众";
+        display[@"groupLabel"]=[NSString stringWithFormat:@"%lu 種禮物",(unsigned long)[row[@"gifts"] count]];
+        display[@"sourceLabel"]=@"查看明細 ›";
+        if (![DY778LAText(row[@"name"]) length]) display[@"name"]=@"觀眾";
         [sender bind:display avatarURLs:[row[@"hidden"] boolValue] ? @[] : DY778LAArray(row[@"avatarURLs"])
                  rank:[@(path.row+1) stringValue] pk:NO];
         sender.accessibilityTraits|=UIAccessibilityTraitButton;
-        sender.accessibilityHint=@"查看该观众送出的礼物、数量和送礼值";
+        sender.accessibilityHint=@"查看該觀眾送出的禮物、數量和送禮值";
         return sender;
     }
     NSString *key=@"gift";
@@ -628,12 +628,12 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
         value.minimumScaleFactor=.65; cell.accessoryView=value;
     }
     NSString *name=DY778LAText(row[@"name"]);
-    cell.textLabel.text=name.length ? name : @"未命名礼物";
+    cell.textLabel.text=name.length ? name : @"未命名禮物";
     NSString *unit=DY778LAText(row[@"unit"]);
     cell.detailTextLabel.text=[NSString stringWithFormat:@"%@ 件 · %@",DY778LAGroupedNumber(row[@"count"]),
-        unit.length ? [NSString stringWithFormat:@"%@%@ 钻/件",[row[@"unitSource"] isEqual:@"catalog"] ? @"参考价 " : @"",unit] : @"按各次单价合计"];
+        unit.length ? [NSString stringWithFormat:@"%@%@ 鑽/件",[row[@"unitSource"] isEqual:@"catalog"] ? @"參考價 " : @"",unit] : @"按各次單價合計"];
     UILabel *value=(UILabel *)cell.accessoryView;
-    value.text=[DY778LAGroupedNumber(row[@"total"]) stringByAppendingString:@" 钻"];
+    value.text=[DY778LAGroupedNumber(row[@"total"]) stringByAppendingString:@" 鑽"];
     [value sizeToFit]; value.frame=CGRectMake(0,0,MIN(value.bounds.size.width+4,table.bounds.size.width*.48),44);
     return cell;
 }
@@ -680,9 +680,9 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
         self.clipsToBounds=YES; self.backgroundColor=UIColor.systemBackgroundColor;
         _caption=[UILabel new]; _caption.font=[UIFont systemFontOfSize:11 weight:UIFontWeightMedium]; _caption.textColor=UIColor.secondaryLabelColor;
         _original=[UIButton buttonWithType:UIButtonTypeSystem]; [_original setTitle:@"原榜" forState:UIControlStateNormal];
-        _original.accessibilityLabel=@"返回原始观众榜"; [_original addTarget:self action:@selector(originalPressed) forControlEvents:UIControlEventTouchUpInside];
-        _retry=[UIButton buttonWithType:UIButtonTypeSystem]; [_retry setTitle:@"刷新" forState:UIControlStateNormal];
-        _retry.accessibilityLabel=@"刷新在线观众贡献"; [_retry addTarget:self action:@selector(refreshPressed) forControlEvents:UIControlEventTouchUpInside];
+        _original.accessibilityLabel=@"返回原始觀眾榜"; [_original addTarget:self action:@selector(originalPressed) forControlEvents:UIControlEventTouchUpInside];
+        _retry=[UIButton buttonWithType:UIButtonTypeSystem]; [_retry setTitle:@"重新整理" forState:UIControlStateNormal];
+        _retry.accessibilityLabel=@"重新整理線上觀眾貢獻"; [_retry addTarget:self action:@selector(refreshPressed) forControlEvents:UIControlEventTouchUpInside];
         _alternate=[UIButton buttonWithType:UIButtonTypeSystem];
         [_alternate addTarget:self action:@selector(switchPressed) forControlEvents:UIControlEventTouchUpInside];
         _alternate.hidden=YES; [self addSubview:_alternate]; _caption.numberOfLines=2;
@@ -751,7 +751,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
         [self.table cellForRowAtIndexPath:path]!=cell ||
         ![DY778LAText(cell.audienceRow[@"uid"]) isEqual:DY778LAText(rendered[@"uid"])] ||
         ![DY778LAText(cell.audienceRow[@"sec"]) isEqual:DY778LAText(rendered[@"sec"])]) {
-        [self showProfileMessage:@"榜单刚刚更新，请再点一次"]; return;
+        [self showProfileMessage:@"榜單剛剛更新，請再點一次"]; return;
     }
 
     if (self.openProfile) self.openProfile(rendered);
@@ -773,7 +773,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
 }
 - (void)updateRoomGifts:(UIView *)sheet room:(NSString *)room {
     if (!self.giftList) { self.giftList=[DY778LARoomGiftList new]; [self addSubview:self.giftList]; [self setNeedsLayout]; }
-    self.caption.text=@"本地礼物榜";
+    self.caption.text=@"本地禮物榜";
     [self.giftList showLedger:DY778LARoomGifts(sheet,room)];
 }
 - (void)switchPressed { if (self.switchRank) self.switchRank(); }
@@ -784,11 +784,11 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     [self.alternate setTitle:self.localMode ? @"前 9" : @"本地榜" forState:UIControlStateNormal];
     if (!self.localMode && self.giftList) { [self.giftList removeFromSuperview]; self.giftList=nil; }
     self.table.hidden=originalMode || self.localMode; self.caption.hidden=originalMode; self.retry.hidden=originalMode;
-    [self.original setTitle:originalMode ? (front ? @"前9送礼值" : @"本地榜") : @"原榜" forState:UIControlStateNormal];
+    [self.original setTitle:originalMode ? (front ? @"前9送禮值" : @"本地榜") : @"原榜" forState:UIControlStateNormal];
     self.original.backgroundColor=originalMode ? UIColor.secondarySystemBackgroundColor : [DY778Accent() colorWithAlphaComponent:.14];
-    self.original.accessibilityLabel=originalMode ? (front ? @"切换并刷新在线观众前9送礼值" : @"切换到本地礼物榜") : @"查看原始观众榜";
+    self.original.accessibilityLabel=originalMode ? (front ? @"切換並重新整理線上觀眾前9送禮值" : @"切換到本地禮物榜") : @"查看原始觀眾榜";
     self.alternate.backgroundColor=self.original.backgroundColor;
-    self.retry.accessibilityLabel=self.localMode ? @"刷新本地礼物榜" : @"刷新在线观众贡献";
+    self.retry.accessibilityLabel=self.localMode ? @"重新整理本地禮物榜" : @"重新整理線上觀眾貢獻";
     if (originalMode || self.localMode) [self.table.refreshControl endRefreshing];
     [self setNeedsLayout];
 }
@@ -815,7 +815,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     DY778LAAudienceCell *cell=[table dequeueReusableCellWithIdentifier:@"audience" forIndexPath:path];
     NSDictionary *row=self.rows[path.row];
     cell.audienceRow=row;
-    cell.accessibilityTraits|=UIAccessibilityTraitButton; cell.accessibilityHint=[row[@"profileUnavailable"] boolValue] ? @"暂无可打开的主页资料" : @"点按查看该用户主页";
+    cell.accessibilityTraits|=UIAccessibilityTraitButton; cell.accessibilityHint=[row[@"profileUnavailable"] boolValue] ? @"暫無可開啟的主頁資料" : @"點按查看該使用者主頁";
     [cell bind:row avatarURLs:DY778LAArray(row[@"avatarURLs"]) rank:DY778LAText(row[@"rank"]) pk:[row[@"source"] isEqual:@"pk_contribution"]];
     return cell;
 }
@@ -831,9 +831,9 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
 }
 - (void)updateContextWaiting:(BOOL)waiting {
     [self updateRows:@[] loading:waiting failed:!waiting authMissing:NO];
-    self.caption.text=waiting ? @"正在确认本房间…" : @"暂未确认本房间";
-    [self.state setTitle:waiting ? @"正在连接本房间贡献数据" : @"本房间信息暂未就绪"
-        detail:waiting ? @"确认后将按用户显示贡献值" : @"可刷新重试，或返回原榜查看" loading:waiting];
+    self.caption.text=waiting ? @"正在確認本房間…" : @"暫未確認本房間";
+    [self.state setTitle:waiting ? @"正在連線本房間貢獻資料" : @"本房間資訊暫未就緒"
+        detail:waiting ? @"確認後將按使用者顯示貢獻值" : @"可重新整理重試，或返回原榜查看" loading:waiting];
 }
 - (void)updateDisplayedRows:(NSArray *)rows {
     NSArray *next=[rows isKindOfClass:NSArray.class] ? [rows copy] : @[];
@@ -870,12 +870,12 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
 - (void)updateRows:(NSArray *)rows loading:(BOOL)loading failed:(BOOL)failed authMissing:(BOOL)authMissing {
     self.retry.enabled=!loading && !self.loadingMore;
     self.caption.text=self.profileMessage.length && NSProcessInfo.processInfo.systemUptime<self.profileMessageUntil ? self.profileMessage :
-        loading ? (self.rows.count ? @"正在刷新前9名…" : @"正在读取前9名…") : failed || authMissing ? @"刷新未完成，可重试" : @"在线观众 · 前9送礼值";
+        loading ? (self.rows.count ? @"正在重新整理前9名…" : @"正在讀取前9名…") : failed || authMissing ? @"重新整理未完成，可重試" : @"線上觀眾 · 前9送禮值";
     if (!loading) [self.table.refreshControl endRefreshing];
     self.officialRows=[rows isKindOfClass:NSArray.class] ? [rows copy] : @[];
     [self updateDisplayedRows:self.officialRows];
-    if (!self.rows.count) [self.state setTitle:loading ? @"正在读取在线观众" : authMissing ? @"登录状态暂不可用" : failed ? @"观众列表读取失败" : @"暂无在线观众数据"
-        detail:loading ? @"正在连接本房间贡献数据" : authMissing ? @"可刷新重试，或返回原榜查看" : failed ? @"点击刷新重试，或返回原榜查看" : @"下拉刷新，查看最新观众" loading:loading];
+    if (!self.rows.count) [self.state setTitle:loading ? @"正在讀取線上觀眾" : authMissing ? @"登入狀態暫不可用" : failed ? @"觀眾列表讀取失敗" : @"暫無線上觀眾資料"
+        detail:loading ? @"正在連線本房間貢獻資料" : authMissing ? @"可重新整理重試，或返回原榜查看" : failed ? @"點擊重新整理重試，或返回原榜查看" : @"下拉重新整理，查看最新觀眾" loading:loading];
 }
 @end
 
@@ -1025,7 +1025,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     NSString *score=LAAudienceMetricScore(metric); BOOL waiting=!score.length && [self waitingForScore];
     DY778LAAudiencePill *pill=objc_getAssociatedObject(wrapper,&LADecorationKey) ?: [DY778LAAudiencePill new];
     if (![pill.uid isEqual:uid]) { pill.uid=uid; pill.label.text=nil; }
-    NSString *text=score.length ? [DY778LAGroupedNumber(score) stringByAppendingString:@" 分"] : waiting ? @"获取中" : @"未公开";
+    NSString *text=score.length ? [DY778LAGroupedNumber(score) stringByAppendingString:@" 分"] : waiting ? @"取得中" : @"未公開";
     CGFloat natural=ceil([text sizeWithAttributes:@{NSFontAttributeName:pill.label.font}].width)+(waiting ? 32 : 18);
     CGFloat width=MIN(MAX(76,natural),floor(wrapper.bounds.size.width*.40));
     CGFloat height=natural>width ? 48 : 38;
@@ -1058,15 +1058,15 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
 - (void)openProfileRow:(NSDictionary *)rendered from:(DY778LAAudienceFallback *)fallback {
     if (!NSThread.isMainThread) return;
     UIView *sheet=self.sheet; NSString *issue=nil;
-    if (self.stopped || fallback!=self.fallback || !fallback.window) issue=@"观众榜已变化，请重新打开后再试";
-    else if (self.openingProfile) issue=@"正在打开主页，请稍候";
-    else if (self.prefersOriginal || self.prefersLocal) issue=@"请在前9送礼值榜单中点按用户";
-    else if (!DY778Bool(@"liveAnalysis.enabled") || !DY778Bool(@"liveAnalysis.audienceValues")) issue=@"观众贡献榜功能已关闭";
+    if (self.stopped || fallback!=self.fallback || !fallback.window) issue=@"觀眾榜已變化，請重新開啟後再試";
+    else if (self.openingProfile) issue=@"正在開啟主頁，請稍候";
+    else if (self.prefersOriginal || self.prefersLocal) issue=@"請在前9送禮值榜單中點按使用者";
+    else if (!DY778Bool(@"liveAnalysis.enabled") || !DY778Bool(@"liveAnalysis.audienceValues")) issue=@"觀眾貢獻榜功能已關閉";
     else if (self.revision!=DY778LACredentialRevision() || ![self.owner isEqual:DY778CurrentAccountID() ?: @""])
-        issue=@"账号状态已变化，请重新打开观众榜";
-    else if (UIApplication.sharedApplication.applicationState!=UIApplicationStateActive) issue=@"回到直播画面后再试";
-    else if (!LASelectedPage(sheet,NULL)) issue=@"榜单正在切换，请停稳后再点一次";
-    else if (!DY778LAAudienceContext(sheet,self.room)) issue=@"暂未确认当前直播间，请刷新榜单后重试";
+        issue=@"帳號狀態已變化，請重新開啟觀眾榜";
+    else if (UIApplication.sharedApplication.applicationState!=UIApplicationStateActive) issue=@"回到直播畫面後再試";
+    else if (!LASelectedPage(sheet,NULL)) issue=@"榜單正在切換，請停穩後再點一次";
+    else if (!DY778LAAudienceContext(sheet,self.room)) issue=@"暫未確認目前直播間，請重新整理榜單後重試";
     if (issue) {  [fallback showProfileMessage:issue]; DY778Toast(issue); return; }
 
     NSString *uid=DY778LAIdentifier(rendered[@"uid"]); NSDictionary *current=nil;
@@ -1076,8 +1076,8 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     BOOL private=[current[@"hidden"] boolValue] || [current[@"profileHidden"] boolValue] ||
         [rendered[@"hidden"] boolValue] || [rendered[@"profileHidden"] boolValue];
     if (!current || (!private && ![DY778LAText(current[@"sec"]) isEqual:DY778LAText(rendered[@"sec"])])) {
-        [fallback showProfileMessage:@"用户资料已变化，请刷新榜单后重试"];
-        DY778Toast(@"暂时无法打开该用户主页，请稍后重试"); return;
+        [fallback showProfileMessage:@"使用者資料已變化，請重新整理榜單後重試"];
+        DY778Toast(@"暫時無法開啟該使用者主頁，請稍後重試"); return;
     }
     NSMutableDictionary *target=[current mutableCopy];
     if ([rendered[@"hidden"] boolValue] || [rendered[@"profileHidden"] boolValue]) target[@"profileHidden"]=@YES;
@@ -1085,7 +1085,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
     NSString *owner=self.owner,*room=self.room; NSUInteger revision=self.revision;
 
     UIWindow *window=sheet.window; __weak typeof(self) weak=self; __weak id fragment=self.fragment;
-    [fallback showProfileMessage:@"正在打开用户主页…"];
+    [fallback showProfileMessage:@"正在開啟使用者主頁…"];
     self.openingProfile=YES;
     __weak DY778LAAudienceFallback *weakFallback=fallback;
     DY778LAAudienceOpenProfile(target,sheet,^BOOL{
@@ -1101,7 +1101,7 @@ static NSArray *LAAudienceFallbackRows(NSArray *snapshot,NSDictionary *rank,NSDi
         return rejected==nil;
     },^(BOOL opened){
          weak.openingProfile=NO;
-        if (opened) [weak stop]; else [weakFallback showProfileMessage:@"主页未打开，请刷新榜单后重试"];
+        if (opened) [weak stop]; else [weakFallback showProfileMessage:@"主頁未開啟，請重新整理榜單後重試"];
     });
 }
 - (void)showFallbackIn:(UIView *)slot page:(UIView *)page {

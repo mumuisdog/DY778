@@ -45,13 +45,13 @@ static NSString *const DY778RadarMonitorOwner = @"DY778Radar.Monitor";
 }
 - (void)notify { [NSNotificationCenter.defaultCenter postNotificationName:DY778RadarMonitorStatusChanged object:self]; }
 - (NSString *)status {
-    if (!DY778RadarStore.shared.accountID.length) return @"请先登录抖音";
-    if (![DY778RadarStore.shared.options[@"enabled"] boolValue]) return @"检测已关闭";
-    if (!self.active) return @"后台已暂停";
-    if (!DY778RadarStore.shared.targets.count) return @"添加一个人，开始留意新动态";
-    if (self.busy) return @"正在检测…";
-    for (NSDictionary *person in DY778RadarStore.shared.targets) if (![person[@"paused"] boolValue]) return @"仅在前台检测 · 等待下次检测";
-    return @"所有关注对象已暂停";
+    if (!DY778RadarStore.shared.accountID.length) return @"請先登入抖音";
+    if (![DY778RadarStore.shared.options[@"enabled"] boolValue]) return @"檢測已關閉";
+    if (!self.active) return @"背景已暫停";
+    if (!DY778RadarStore.shared.targets.count) return @"新增一個人，開始留意新動態";
+    if (self.busy) return @"正在檢測…";
+    for (NSDictionary *person in DY778RadarStore.shared.targets) if (![person[@"paused"] boolValue]) return @"僅在前景檢測 · 等待下次檢測";
+    return @"所有關注對象已暫停";
 }
 - (void)cancelCycle {
     self.generation++;
@@ -151,18 +151,18 @@ static NSString *const DY778RadarMonitorOwner = @"DY778Radar.Monitor";
 
         NSUInteger retired = ++monitor.generation;
         [DY778RadarNetwork.shared cancelOwner:DY778RadarMonitorOwner];
-        [monitor finish:retired uid:uid events:@[] error:DY778RadarError(408, @"本轮检测超时，稍后自动重试。")];
+        [monitor finish:retired uid:uid events:@[] error:DY778RadarError(408, @"本輪檢測超時，稍後自動重試。")];
     }];
     [NSRunLoop.mainRunLoop addTimer:self.cycleDeadline forMode:NSRunLoopCommonModes];
     self.attempts[uid] = @(NSProcessInfo.processInfo.systemUptime);
-    [DY778RadarStore.shared updateTarget:uid values:@{@"lastAttempt": @(NSDate.date.timeIntervalSince1970), @"status": @"正在检测…"}];
+    [DY778RadarStore.shared updateTarget:uid values:@{@"lastAttempt": @(NSDate.date.timeIntervalSince1970), @"status": @"正在檢測…"}];
     [self notify];
     if (![self valid:generation uid:uid account:account]) { [self discard:generation]; return; }
     [DY778RadarApi profile:person owner:DY778RadarMonitorOwner completion:^(id profile, NSError *error) {
         if (![self valid:generation uid:uid account:account]) { [self discard:generation]; return; }
         if (error) { [self finish:generation uid:uid events:@[] error:error]; return; }
         if (![profile isKindOfClass:NSDictionary.class] || ![profile[@"uid"] isEqual:uid]) {
-            [self finish:generation uid:uid events:@[] error:DY778RadarError(502, @"资料归属未确认，已保留上次记录。")]; return;
+            [self finish:generation uid:uid events:@[] error:DY778RadarError(502, @"資料歸屬未確認，已保留上次記錄。")]; return;
         }
         NSArray *profileEvents = [DY778RadarStore.shared applyProfile:profile forUID:uid];
         if (profileEvents.count && self.active && [DY778RadarStore.shared.options[@"alerts"] boolValue])
@@ -180,7 +180,7 @@ static NSString *const DY778RadarMonitorOwner = @"DY778Radar.Monitor";
     [DY778RadarApi likes:profile cursor:cursor owner:DY778RadarMonitorOwner completion:^(id page, NSError *error) {
         if (![self valid:generation uid:uid account:account]) { [self discard:generation]; return; }
         if (error) {
-            [DY778RadarStore.shared updateTarget:uid values:@{@"likesStatus": @"喜欢列表暂不可读，已保留上次记录"}];
+            [DY778RadarStore.shared updateTarget:uid values:@{@"likesStatus": @"喜歡列表暫不可讀，已保留上次記錄"}];
             [self finish:generation uid:uid events:events error:error]; return;
         }
         NSArray *items = page[@"videos"];
@@ -213,7 +213,7 @@ static NSString *const DY778RadarMonitorOwner = @"DY778Radar.Monitor";
     self.generation++;
     [self.cycleDeadline invalidate]; self.cycleDeadline = nil;
     self.failures[uid] = error ? @(MIN(8, [self.failures[uid] unsignedIntValue] + 1)) : @0;
-    NSString *status = error ? [NSString stringWithFormat:@"%@（稍后重试）", error.localizedDescription] : @"检测完成";
+    NSString *status = error ? [NSString stringWithFormat:@"%@（稍後重試）", error.localizedDescription] : @"檢測完成";
     // 退避在失败请求完成后才开始，避免超时重试死循环。
     if (error) self.attempts[uid] = @(NSProcessInfo.processInfo.systemUptime);
     [DY778RadarStore.shared updateTarget:uid values:@{@"status": status}];

@@ -30,7 +30,7 @@ BOOL DY778BackupHasPendingOperation(void) {
 static BOOL BCopy(NSURL *from,NSURL *to,NSError **e){return BDirectory(to.URLByDeletingLastPathComponent,e)&&[NSFileManager.defaultManager copyItemAtURL:from toURL:to error:e];}
 static BOOL BRemove(NSURL *url,NSError **e){return !BExists(url)||[NSFileManager.defaultManager removeItemAtURL:url error:e];}
 static NSURL *BTemporary(NSError **e){NSURL *u=BChild(BRoot(),NSUUID.UUID.UUIDString);if(!BDirectory(u,e))return nil;[BRoot() setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];return u;}
-NSString *DY778BackupStatus(void){NSDictionary *pending=BReadPlist(BChild(BChild(BRoot(),@"pending"),@"operation.plist"));if(pending)return [pending[@"action"] isEqual:@"clear"]?@"已安排清空 · 完全退出并重开抖音后生效":@"已校验还原 · 完全退出并重开抖音后生效";id status=BReadPlist(BChild(BRoot(),@"status.plist"));return [status isKindOfClass:NSString.class]?status:@"完整配置与本地记录 · 按原账号保留归属";}
+NSString *DY778BackupStatus(void){NSDictionary *pending=BReadPlist(BChild(BChild(BRoot(),@"pending"),@"operation.plist"));if(pending)return [pending[@"action"] isEqual:@"clear"]?@"已安排清空 · 完全退出並重開抖音後生效":@"已校驗還原 · 完全退出並重開抖音後生效";id status=BReadPlist(BChild(BRoot(),@"status.plist"));return [status isKindOfClass:NSString.class]?status:@"完整配置與本地記錄 · 按原帳號保留歸屬";}
 static void BStatus(NSString *s){BDirectory(BRoot(),nil);BWritePlist(s,BChild(BRoot(),@"status.plist"),nil);}
 static NSSet<NSString *> *BReferencedIcons(NSDictionary *preferences) {
     NSMutableSet *files=[NSMutableSet set];
@@ -46,18 +46,18 @@ static NSSet<NSString *> *BReferencedIcons(NSDictionary *preferences) {
 
 static BOOL BCollect(NSURL *support,NSURL *stage,NSMutableDictionary *files,NSMutableSet *accounts,NSSet *icons,NSError **error){
     NSFileManager *fm=NSFileManager.defaultManager;NSUInteger bytes=0,visited=0;
-    for(NSURL *existing in files.allValues){NSDictionary *a=[fm attributesOfItemAtPath:existing.path error:error];if(!a)return NO;bytes+=[a[NSFileSize] unsignedIntegerValue];if(bytes>128*1024*1024)return BFail(error,@"配置总大小超过 128 MB，无法导出完整备份");}
+    for(NSURL *existing in files.allValues){NSDictionary *a=[fm attributesOfItemAtPath:existing.path error:error];if(!a)return NO;bytes+=[a[NSFileSize] unsignedIntegerValue];if(bytes>128*1024*1024)return BFail(error,@"配置總大小超過 128 MB，無法匯出完整備份");}
     for(NSString *component in BRoots()){
         NSURL *dir=BChild(support,component);if(!BExists(dir))continue;
         __block NSError *enumerationError;NSDirectoryEnumerator *enumerator=[fm enumeratorAtURL:dir includingPropertiesForKeys:@[NSURLIsSymbolicLinkKey,NSURLIsRegularFileKey,NSURLIsDirectoryKey] options:0 errorHandler:^BOOL(NSURL *url,NSError *e){enumerationError=e;return NO;}];
-        if(!enumerator)return BFail(error,@"无法读取插件记录目录");
-        for(NSURL *url in enumerator){if(++visited>50000)return BFail(error,@"记录目录数量过多，请先整理后备份");NSDictionary *a=[fm attributesOfItemAtPath:url.path error:error];if(!a)return NO;if([a[NSFileType] isEqual:NSFileTypeSymbolicLink])return BFail(error,@"插件记录目录包含链接，备份已停止");if([a[NSFileType] isEqual:NSFileTypeDirectory])continue;if(![a[NSFileType] isEqual:NSFileTypeRegular])return BFail(error,@"插件记录目录包含不支持的文件类型");
+        if(!enumerator)return BFail(error,@"無法讀取插件記錄目錄");
+        for(NSURL *url in enumerator){if(++visited>50000)return BFail(error,@"記錄目錄數量過多，請先整理後備份");NSDictionary *a=[fm attributesOfItemAtPath:url.path error:error];if(!a)return NO;if([a[NSFileType] isEqual:NSFileTypeSymbolicLink])return BFail(error,@"插件記錄目錄包含連結，備份已停止");if([a[NSFileType] isEqual:NSFileTypeDirectory])continue;if(![a[NSFileType] isEqual:NSFileTypeRegular])return BFail(error,@"插件記錄目錄包含不支援的檔案類型");
             NSString *relative=[url.path substringFromIndex:support.path.length+1],*name=[@"stores/" stringByAppendingString:relative];if(!DY778BackupEntryAllowed(name) || ([name hasPrefix:@"stores/DY778/LiveEntryIcons/"] && ![icons containsObject:name]))continue;
-            if([a[NSFileSize] unsignedLongLongValue]>128*1024*1024)return BFail(error,@"单个记录文件超过 128 MB，无法生成完整备份");
+            if([a[NSFileSize] unsignedLongLongValue]>128*1024*1024)return BFail(error,@"單個記錄檔案超過 128 MB，無法生成完整備份");
             NSURL *target=BChild(stage,name);if(!BDirectory(target.URLByDeletingLastPathComponent,error))return NO;
             if([name hasSuffix:@".sqlite"]){if(!DY778BackupDatabaseSnapshot(url,target,error))return NO;NSArray *ids=DY778BackupDatabaseAccounts(target,[name containsString:@"/Recall/"],error);if(!ids)return NO;[accounts addObjectsFromArray:ids];}
-            else{if(![fm copyItemAtURL:url toURL:target error:error])return NO;if([name hasPrefix:@"stores/DY778Radar/"]){NSData *d=[NSData dataWithContentsOfURL:target];id doc=[NSJSONSerialization JSONObjectWithData:d options:0 error:nil];if(!DY778RadarBackupDocumentValid(doc,url.lastPathComponent))return BFail(error,@"特别关心的账号记录格式无效，未生成不完整备份");[accounts addObject:doc[@"account"]];}}
-            NSDictionary *saved=[fm attributesOfItemAtPath:target.path error:error];if(!saved)return NO;NSUInteger size=[saved[NSFileSize] unsignedIntegerValue];if(size>128*1024*1024-bytes || files.count>=9999)return BFail(error,@"完整备份超过 128 MB 或文件数量上限，未导出部分备份");bytes+=size;
+            else{if(![fm copyItemAtURL:url toURL:target error:error])return NO;if([name hasPrefix:@"stores/DY778Radar/"]){NSData *d=[NSData dataWithContentsOfURL:target];id doc=[NSJSONSerialization JSONObjectWithData:d options:0 error:nil];if(!DY778RadarBackupDocumentValid(doc,url.lastPathComponent))return BFail(error,@"特別關心的帳號記錄格式無效，未生成不完整備份");[accounts addObject:doc[@"account"]];}}
+            NSDictionary *saved=[fm attributesOfItemAtPath:target.path error:error];if(!saved)return NO;NSUInteger size=[saved[NSFileSize] unsignedIntegerValue];if(size>128*1024*1024-bytes || files.count>=9999)return BFail(error,@"完整備份超過 128 MB 或檔案數量上限，未匯出部分備份");bytes+=size;
             files[name]=target;
         }
         if(enumerationError){if(error)*error=enumerationError;return NO;}
@@ -82,7 +82,7 @@ static BOOL BWriteArchive(NSURL *stage,NSURL *zip,NSMutableDictionary *files,NSD
 }
 static NSDictionary *BValidate(NSDictionary *items,NSError **error){
     NSDictionary *manifest=DY778BackupValidateManifest(items,DY778DefaultValues(),error);if(!manifest)return nil;
-    for(NSString *name in items)if([name hasPrefix:@"stores/DY778Radar/"]){id doc=[NSJSONSerialization JSONObjectWithData:items[name] options:0 error:nil];if(!DY778RadarBackupDocumentValid(doc,name.lastPathComponent)||![manifest[@"accounts"] containsObject:doc[@"account"]]){BFail(error,@"特别关心记录的账号归属或格式不匹配");return nil;}}
+    for(NSString *name in items)if([name hasPrefix:@"stores/DY778Radar/"]){id doc=[NSJSONSerialization JSONObjectWithData:items[name] options:0 error:nil];if(!DY778RadarBackupDocumentValid(doc,name.lastPathComponent)||![manifest[@"accounts"] containsObject:doc[@"account"]]){BFail(error,@"特別關心記錄的帳號歸屬或格式不匹配");return nil;}}
     return manifest;
 }
 static NSDictionary *BLoadStage(NSURL *stage,NSError **e){return DY778BackupZipRead(BChild(stage,@"backup.zip"),e);}
@@ -95,7 +95,7 @@ static BOOL BRollback(NSURL *journal,NSDictionary *info,NSError **e){
     for(NSString *component in BRoots()){
         NSURL *live=BChild(BSupport(),component),*saved=BChild(BChild(journal,@"old"),component);if(!BRemove(live,e))return NO;if([info[@"present"] containsObject:component] && !BCopy(saved,live,e))return NO;
     }
-    NSDictionary *main=BReadPlist(BChild(journal,@"main.plist"));if(![main isKindOfClass:NSDictionary.class])return BFail(e,@"还原回滚记录不完整");
+    NSDictionary *main=BReadPlist(BChild(journal,@"main.plist"));if(![main isKindOfClass:NSDictionary.class])return BFail(e,@"還原回滾記錄不完整");
     [NSUserDefaults.standardUserDefaults setPersistentDomain:main forName:BMain];return [NSUserDefaults.standardUserDefaults synchronize];
 }
 static BOOL BApply(NSURL *pending,BOOL clear,NSError **error){
@@ -108,7 +108,7 @@ static BOOL BApply(NSURL *pending,BOOL clear,NSError **error){
         NSSet *icons=BReferencedIcons(DY778BackupFilteredPreferences(prefs));
         for(NSString *name in items){if(![name hasPrefix:@"stores/"] || ([name hasPrefix:@"stores/DY778/LiveEntryIcons/"] && ![icons containsObject:name]))continue;NSURL *file=BChild(extract,[name substringFromIndex:7]);if(!BDirectory(file.URLByDeletingLastPathComponent,error)||![items[name] writeToURL:file options:NSDataWritingAtomic error:error])return NO;}
         for(NSString *component in @[@"DY778/Recall/messages.sqlite",@"DY778/EditHistory/history.sqlite"]){NSURL *incoming=BChild(extract,component),*current=BChild(BSupport(),component),*target=BChild(next,component);BOOL recall=[component containsString:@"/Recall/"];
-            if(BExists(incoming)){NSArray *ids=DY778BackupDatabaseAccounts(incoming,recall,error);if(!ids)return NO;for(NSString *uid in ids)if(![accounts containsObject:uid])return BFail(error,@"数据库中的账号不在备份清单中");}
+            if(BExists(incoming)){NSArray *ids=DY778BackupDatabaseAccounts(incoming,recall,error);if(!ids)return NO;for(NSString *uid in ids)if(![accounts containsObject:uid])return BFail(error,@"資料庫中的帳號不在備份清單中");}
             if(!BRemove(target,error))return NO;for(NSString *suffix in @[@"-wal",@"-shm"])if(!BRemove([NSURL fileURLWithPath:[target.path stringByAppendingString:suffix]],error))return NO;
             if(!DY778BackupDatabaseMerge(BExists(current)?current:nil,BExists(incoming)?incoming:nil,target,recall,accounts,error))return NO;
         }
@@ -125,18 +125,18 @@ static BOOL BApply(NSURL *pending,BOOL clear,NSError **error){
     if(!BWritePlist(currentMain,BChild(journal,@"main.plist"),error))return NO;
     NSDictionary *info=@{@"phase":@"ready",@"present":present};if(!BWritePlist(info,BChild(journal,@"info.plist"),error))return NO;
     BOOL ok=YES;for(NSString *component in BRoots()){NSURL *live=BChild(BSupport(),component);if(!BRemove(live,error)||!BDirectory(live.URLByDeletingLastPathComponent,error)||![fm moveItemAtURL:BChild(next,component) toURL:live error:error]){ok=NO;break;}}
-    if(ok){[NSUserDefaults.standardUserDefaults setPersistentDomain:main forName:BMain];ok=[NSUserDefaults.standardUserDefaults synchronize];if(!ok)BFail(error,@"配置暂时无法写入，正在回滚");}
+    if(ok){[NSUserDefaults.standardUserDefaults setPersistentDomain:main forName:BMain];ok=[NSUserDefaults.standardUserDefaults synchronize];if(!ok)BFail(error,@"配置暫時無法寫入，正在回滾");}
     if(ok)ok=BWritePlist(@{@"phase":@"committed",@"present":present,@"clear":@(clear)},BChild(journal,@"info.plist"),error);
     if(!ok){NSError *rollback;BOOL recovered=BRollback(journal,info,&rollback);if(recovered)BRemove(journal,nil);else if(error)*error=rollback;return NO;}
     if(clear)DY778LiveAnalysisClearCredentials();BRemove(pending,nil);BRemove(journal,nil);return YES;
 }
 BOOL DY778BackupApplyPending(void){@autoreleasepool{
     NSURL *journal=BChild(BRoot(),@"journal"),*pending=BChild(BRoot(),@"pending");NSDictionary *info=BReadPlist(BChild(journal,@"info.plist"));NSError *error;
-    if([info[@"phase"] isEqual:@"ready"]){if(!BRollback(journal,info,&error)){BStatus(@"上次操作中断，自动回滚暂未完成；请保留设备空间后重启");return NO;}BRemove(journal,nil);BRemove(pending,nil);BStatus(@"上次还原被中断，已回滚到操作前的数据");return YES;}
-    if([info[@"phase"] isEqual:@"committed"]){if([info[@"clear"] boolValue])DY778LiveAnalysisClearCredentials();BRemove(pending,nil);BRemove(journal,nil);BStatus(@"上次备份操作已应用");BCompletion=[info[@"clear"] boolValue] ? @"插件配置与记录已清空" : @"备份还原完成";return YES;}
+    if([info[@"phase"] isEqual:@"ready"]){if(!BRollback(journal,info,&error)){BStatus(@"上次操作中斷，自動回滾暫未完成；請保留裝置空間後重啟");return NO;}BRemove(journal,nil);BRemove(pending,nil);BStatus(@"上次還原被中斷，已回滾到操作前的資料");return YES;}
+    if([info[@"phase"] isEqual:@"committed"]){if([info[@"clear"] boolValue])DY778LiveAnalysisClearCredentials();BRemove(pending,nil);BRemove(journal,nil);BStatus(@"上次備份操作已應用");BCompletion=[info[@"clear"] boolValue] ? @"插件配置與記錄已清空" : @"備份還原完成";return YES;}
     NSDictionary *operation=BReadPlist(BChild(pending,@"operation.plist"));if(!operation)return YES;BOOL clear=[operation[@"action"] isEqual:@"clear"];
-    if(!clear && ![operation[@"action"] isEqual:@"restore"]){BStatus(@"待还原操作格式无效，未更改数据");return YES;}
-    BOOL success=BApply(pending,clear,&error);if(success){BCompletion=clear ? @"插件配置与记录已清空" : @"备份还原完成";BStatus(clear?@"已清空插件配置与记录；非互关次数及授权限制保持不变":@"已还原配置与记录；账号归属与非互关次数限制保持不变");}else{BStatus([@"还原未完成：" stringByAppendingString:error.localizedDescription?:@"请检查设备空间"]);if(!BExists(BChild(journal,@"info.plist")))BRemove(pending,nil);}
+    if(!clear && ![operation[@"action"] isEqual:@"restore"]){BStatus(@"待還原操作格式無效，未更改資料");return YES;}
+    BOOL success=BApply(pending,clear,&error);if(success){BCompletion=clear ? @"插件配置與記錄已清空" : @"備份還原完成";BStatus(clear?@"已清空插件配置與記錄；非互關次數及授權限制保持不變":@"已還原配置與記錄；帳號歸屬與非互關次數限制保持不變");}else{BStatus([@"還原未完成：" stringByAppendingString:error.localizedDescription?:@"請檢查裝置空間"]);if(!BExists(BChild(journal,@"info.plist")))BRemove(pending,nil);}
     return !BExists(BChild(journal,@"info.plist"));
 }}
 
@@ -151,27 +151,27 @@ static DY778BackupPicker *BPicker;
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller{[self finish];}
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls{
     if(BPicker!=self)return;
-    if(!self.importing){if(urls.firstObject)DY778SuccessToast(@"备份已保存到所选位置");[self finish];return;}
-    NSURL *url=urls.firstObject;if(!url){[self finish];return;}UIViewController *source=self.source;BOOL scoped=[url startAccessingSecurityScopedResource];DY778Toast(@"正在校验备份文件…");
+    if(!self.importing){if(urls.firstObject)DY778SuccessToast(@"備份已儲存到所選位置");[self finish];return;}
+    NSURL *url=urls.firstObject;if(!url){[self finish];return;}UIViewController *source=self.source;BOOL scoped=[url startAccessingSecurityScopedResource];DY778Toast(@"正在校驗備份檔案…");
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{NSError *error;NSURL *stage=BTemporary(&error);BOOL copied=NO;
-        if(stage){NSFileCoordinator *coordinator=[[NSFileCoordinator alloc]initWithFilePresenter:nil];__block NSError *copyError;__block BOOL result=NO;[coordinator coordinateReadingItemAtURL:url options:0 error:&error byAccessor:^(NSURL *readURL){NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:readURL.path error:&copyError];if([attrs[NSFileSize] unsignedLongLongValue]<=128*1024*1024)result=BCopy(readURL,BChild(stage,@"backup.zip"),&copyError);else BFail(&copyError,@"备份 ZIP 超过 128 MB");}];copied=result;if(copyError)error=copyError;}
+        if(stage){NSFileCoordinator *coordinator=[[NSFileCoordinator alloc]initWithFilePresenter:nil];__block NSError *copyError;__block BOOL result=NO;[coordinator coordinateReadingItemAtURL:url options:0 error:&error byAccessor:^(NSURL *readURL){NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:readURL.path error:&copyError];if([attrs[NSFileSize] unsignedLongLongValue]<=128*1024*1024)result=BCopy(readURL,BChild(stage,@"backup.zip"),&copyError);else BFail(&copyError,@"備份 ZIP 超過 128 MB");}];copied=result;if(copyError)error=copyError;}
         if(scoped)[url stopAccessingSecurityScopedResource];NSDictionary *items=copied?DY778BackupZipRead(BChild(stage,@"backup.zip"),&error):nil,*manifest=items?BValidate(items,&error):nil;
-        dispatch_async(dispatch_get_main_queue(),^{[self finish];if(!source.viewIfLoaded.window){if(stage)BRemove(stage,nil);return;}if(!manifest){if(stage)BRemove(stage,nil);DY778ShowNotice(source,@"无法还原",error.localizedDescription?:@"请选择 DY778 导出的备份 ZIP");return;}
-            NSString *owner=DY778CurrentAccountID()?:@"";BOOL same=[manifest[@"accounts"] containsObject:owner];NSString *text=[NSString stringWithFormat:@"备份版本 %@，包含 %lu 个账号的配置与记录。\n\n%@\n\n特别关心名单、变化历史、消息及插件保存的附件保持原账号归属。互关关系在实际使用时重新查询，不使用备份中的关系判定。Cookie、ttwid、非互关次数和授权状态不参与还原。\n\n完全退出并重开抖音后应用；同账号的数据将按备份恢复，未包含的其他账号记录保留。",manifest[@"version"]?:@"未知",(unsigned long)[manifest[@"accounts"] count],same?@"备份包含当前账号。":@"备份未包含当前账号：通用设置会恢复，账号专属记录仍归原账号，切回原账号后可见。"];
+        dispatch_async(dispatch_get_main_queue(),^{[self finish];if(!source.viewIfLoaded.window){if(stage)BRemove(stage,nil);return;}if(!manifest){if(stage)BRemove(stage,nil);DY778ShowNotice(source,@"無法還原",error.localizedDescription?:@"請選擇 DY778 匯出的備份 ZIP");return;}
+            NSString *owner=DY778CurrentAccountID()?:@"";BOOL same=[manifest[@"accounts"] containsObject:owner];NSString *text=[NSString stringWithFormat:@"備份版本 %@，包含 %lu 個帳號的配置與記錄。\n\n%@\n\n特別關心名單、變化歷史、訊息及插件儲存的附件保持原帳號歸屬。互關關係在實際使用時重新查詢，不使用備份中的關係判定。Cookie、ttwid、非互關次數和授權狀態不參與還原。\n\n完全退出並重開抖音後應用；同帳號的資料將按備份恢復，未包含的其他帳號記錄保留。",manifest[@"version"]?:@"未知",(unsigned long)[manifest[@"accounts"] count],same?@"備份包含目前帳號。":@"備份未包含目前帳號：通用設定會恢復，帳號專屬記錄仍歸原帳號，切回原帳號後可見。"];
 
-            UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"还原此备份？" message:text preferredStyle:UIAlertControllerStyleAlert];
+            UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"還原此備份？" message:text preferredStyle:UIAlertControllerStyleAlert];
             [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a){BRemove(stage,nil);}]];
-            [alert addAction:[UIAlertAction actionWithTitle:@"确认还原" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a){if(BBusy){BRemove(stage,nil);DY778Toast(@"另一项备份操作正在进行");return;}NSError *e;if(BStage(stage,@"restore",&e)){DY778SuccessToast(@"备份已校验并暂存");DY778ShowNotice(source,@"备份已暂存",@"请从后台完全关闭抖音后重新打开，以应用配置与记录。非互关次数限制不会改变。");}else{BRemove(stage,nil);DY778ShowNotice(source,@"暂存失败",e.localizedDescription?:@"请检查设备空间");}}]];
+            [alert addAction:[UIAlertAction actionWithTitle:@"確認還原" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a){if(BBusy){BRemove(stage,nil);DY778Toast(@"另一項備份操作正在進行");return;}NSError *e;if(BStage(stage,@"restore",&e)){DY778SuccessToast(@"備份已校驗並暫存");DY778ShowNotice(source,@"備份已暫存",@"請從背景完全關閉抖音後重新開啟，以應用配置與記錄。非互關次數限制不會改變。");}else{BRemove(stage,nil);DY778ShowNotice(source,@"暫存失敗",e.localizedDescription?:@"請檢查裝置空間");}}]];
             if(source.presentedViewController==controller)[controller dismissViewControllerAnimated:YES completion:^{[source presentViewController:alert animated:YES completion:nil];}];
             else if(!source.presentedViewController)[source presentViewController:alert animated:YES completion:nil];
-            else {BRemove(stage,nil);DY778Toast(@"请关闭当前弹窗后重新选择备份");}
+            else {BRemove(stage,nil);DY778Toast(@"請關閉目前彈窗後重新選擇備份");}
         });
     });
 }
 @end
-static BOOL BBegin(UIViewController *source){if(BBusy){DY778Toast(@"正在处理上一项备份操作，请稍候");return NO;}if(source.presentedViewController){DY778Toast(@"请先关闭当前弹窗");return NO;}BBusy=YES;return YES;}
+static BOOL BBegin(UIViewController *source){if(BBusy){DY778Toast(@"正在處理上一項備份操作，請稍候");return NO;}if(source.presentedViewController){DY778Toast(@"請先關閉目前彈窗");return NO;}BBusy=YES;return YES;}
 void DY778BackupExport(UIViewController *source){
-    if(!BBegin(source))return;NSDictionary *main=DY778BackupFilteredPreferences(BDomain(BMain));NSString *owner=DY778CurrentAccountID()?:@"";[DY778RadarStore.shared flush];DY778Toast(@"正在生成完整备份…");
+    if(!BBegin(source))return;NSDictionary *main=DY778BackupFilteredPreferences(BDomain(BMain));NSString *owner=DY778CurrentAccountID()?:@"";[DY778RadarStore.shared flush];DY778Toast(@"正在生成完整備份…");
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{__block NSError *error;NSURL *stage=BTemporary(&error);NSMutableDictionary *files=[NSMutableDictionary new];NSMutableSet *accounts=[NSMutableSet new];if(DY778BackupAccountID(owner))[accounts addObject:owner];
         for(NSString *key in @[@"spark.settings",@"displayStats.accounts"])if([main[key] isKindOfClass:NSDictionary.class])for(NSString *uid in main[key])if(DY778BackupAccountID(uid))[accounts addObject:uid];
         BOOL ok=stage && DY778BackupValidatePreferences(main,&error);
@@ -179,14 +179,14 @@ void DY778BackupExport(UIViewController *source){
         if(ok){__block BOOL collected=NO;DY778RecallWithBackupRead(^{DY778EditWithBackupRead(^{[DY778RadarStore.shared performBackupRead:^{collected=BCollect(BSupport(),stage,files,accounts,BReferencedIcons(main),&error);}];});});ok=collected;}
         NSDateFormatter *format=[NSDateFormatter new];format.locale=[[NSLocale alloc]initWithLocaleIdentifier:@"en_US_POSIX"];format.timeZone=[NSTimeZone timeZoneWithName:@"Asia/Shanghai"];format.dateFormat=@"yyyyMMdd_HHmmss_SSS";NSURL *zip=BChild(stage,[NSString stringWithFormat:@"DY778_backup_%@.zip",[format stringFromDate:NSDate.date]]);
         if(ok)ok=BWriteArchive(stage,zip,files,main,accounts,&error);
-        dispatch_async(dispatch_get_main_queue(),^{if(!ok || !source.viewIfLoaded.window){BBusy=NO;if(stage)BRemove(stage,nil);if(source.viewIfLoaded.window)DY778ShowNotice(source,@"备份失败",error.localizedDescription?:@"请检查存储空间");return;}
+        dispatch_async(dispatch_get_main_queue(),^{if(!ok || !source.viewIfLoaded.window){BBusy=NO;if(stage)BRemove(stage,nil);if(source.viewIfLoaded.window)DY778ShowNotice(source,@"備份失敗",error.localizedDescription?:@"請檢查儲存空間");return;}
             UIDocumentPickerViewController *picker=[[UIDocumentPickerViewController alloc]initForExportingURLs:@[zip] asCopy:YES];DY778BackupPicker *delegate=[DY778BackupPicker new];delegate.source=source;delegate.temporary=stage;BPicker=delegate;picker.delegate=delegate;[source presentViewController:picker animated:YES completion:nil];
         });
     });
 }
 void DY778BackupImport(UIViewController *source){if(!BBegin(source))return;UIDocumentPickerViewController *picker=[[UIDocumentPickerViewController alloc]initForOpeningContentTypes:@[UTTypeZIP] asCopy:YES];picker.allowsMultipleSelection=NO;DY778BackupPicker *delegate=[DY778BackupPicker new];delegate.source=source;delegate.importing=YES;BPicker=delegate;picker.delegate=delegate;[source presentViewController:picker animated:YES completion:nil];}
-void DY778BackupClear(UIViewController *source){if(BBusy){DY778Toast(@"请等待备份操作完成");return;}
-    DY778Confirm(source,@"清空全部插件配置与记录？",@"将删除本机所有账号的插件配置、特别关心名单和变化历史、消息留存与编辑历史，以及本功能保存的凭据。抖音账号不会退出。非互关次数与授权限制保持不变。建议先备份。",@"继续",YES,^{
-        DY778Confirm(source,@"最后确认：清空无法撤销",@"确认后将于下次完全重启抖音时清空。已导出的备份文件仍保留；备份也不能增加或重置非互关次数。",@"确认清空",YES,^{NSError *error;NSURL *stage=BTemporary(&error);if(stage && BStage(stage,@"clear",&error)){DY778SuccessToast(@"已安排清空操作");DY778ShowNotice(source,@"已安排清空",@"请完全退出并重新打开抖音。清空只作用于插件配置与本地记录，次数限制不变。");}else{if(stage)BRemove(stage,nil);DY778ShowNotice(source,@"无法安排清空",error.localizedDescription?:@"请检查存储空间");}});
+void DY778BackupClear(UIViewController *source){if(BBusy){DY778Toast(@"請等待備份操作完成");return;}
+    DY778Confirm(source,@"清空全部插件配置與記錄？",@"將刪除本機所有帳號的插件配置、特別關心名單和變化歷史、訊息留存與編輯歷史，以及本功能儲存的憑證。抖音帳號不會退出。非互關次數與授權限制保持不變。建議先備份。",@"繼續",YES,^{
+        DY778Confirm(source,@"最後確認：清空無法撤銷",@"確認後將於下次完全重啟抖音時清空。已匯出的備份檔案仍保留；備份也不能增加或重置非互關次數。",@"確認清空",YES,^{NSError *error;NSURL *stage=BTemporary(&error);if(stage && BStage(stage,@"clear",&error)){DY778SuccessToast(@"已安排清空操作");DY778ShowNotice(source,@"已安排清空",@"請完全退出並重新開啟抖音。清空只作用於插件配置與本地記錄，次數限制不變。");}else{if(stage)BRemove(stage,nil);DY778ShowNotice(source,@"無法安排清空",error.localizedDescription?:@"請檢查儲存空間");}});
     });
 }

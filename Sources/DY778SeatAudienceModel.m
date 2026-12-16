@@ -188,8 +188,8 @@ NSString *DY778SeatFormatCount(NSString *value, BOOL compact) {
     NSNumber *count=DY778PreviewOnlineCount(value);
     if (!count) return value;
     long long n=count.longLongValue;
-    if (compact && n>=100000000) return [NSString stringWithFormat:@"%lld亿+",n/100000000];
-    if (compact && n>=10000) return [NSString stringWithFormat:@"%lld万+",n/10000];
+    if (compact && n>=100000000) return [NSString stringWithFormat:@"%lld億+",n/100000000];
+    if (compact && n>=10000) return [NSString stringWithFormat:@"%lld萬+",n/10000];
     if (compact || value.length<=3) return value;
     NSMutableString *grouped=[value mutableCopy];
     for (NSInteger i=(NSInteger)grouped.length-3;i>0;i-=3) [grouped insertString:@"," atIndex:(NSUInteger)i];

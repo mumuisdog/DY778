@@ -48,24 +48,24 @@ NSArray<NSDictionary *> *DY778FansFilterLibrary(NSArray *entries, NSString *quer
     return [result copy];
 }
 NSString *DY778FansRelationBadgeText(NSDictionary *row) {
-    if ([row[@"clubState"] isEqual:@"not_joined"]) return @"未加入粉丝团";
-    if (![row[@"clubState"] isEqual:@"joined"]) return @"灯牌状态待确认";
+    if ([row[@"clubState"] isEqual:@"not_joined"]) return @"未加入粉絲團";
+    if (![row[@"clubState"] isEqual:@"joined"]) return @"燈牌狀態待確認";
     NSInteger level=FLevel(row[@"clubLevel"]);
-    NSString *badge=[FText(row[@"clubName"]) length] ? row[@"clubName"] : @"粉丝灯牌";
-    NSString *light=[row[@"light"] isEqual:@"lit"] ? @"已点亮" : [row[@"light"] isEqual:@"unlit"] ? @"已熄灭" : @"亮灭待确认";
+    NSString *badge=[FText(row[@"clubName"]) length] ? row[@"clubName"] : @"粉絲燈牌";
+    NSString *light=[row[@"light"] isEqual:@"lit"] ? @"已點亮" : [row[@"light"] isEqual:@"unlit"] ? @"已熄滅" : @"亮滅待確認";
     return level>=0 ? [NSString stringWithFormat:@"%@ Lv.%ld · %@",badge,(long)level,light] : [NSString stringWithFormat:@"%@ · 已加入 · %@",badge,light];
 }
 NSString *DY778FansRelationMemberText(NSDictionary *row) {
-    if ([row[@"memberState"] isEqual:@"not_member"]) return @"未加入专属会员";
-    if (![row[@"memberState"] isEqual:@"member"]) return @"会员状态待确认";
+    if ([row[@"memberState"] isEqual:@"not_member"]) return @"未加入專屬會員";
+    if (![row[@"memberState"] isEqual:@"member"]) return @"會員狀態待確認";
     NSInteger level=FLevel(row[@"memberLevel"]);
-    return level>=0 ? [NSString stringWithFormat:@"专属会员 Lv.%ld",(long)level] : @"已加入专属会员 · 等级待确认";
+    return level>=0 ? [NSString stringWithFormat:@"專屬會員 Lv.%ld",(long)level] : @"已加入專屬會員 · 等級待確認";
 }
 
 NSArray<NSDictionary *> *DY778FansBatchInputsWithMode(NSString *text, NSInteger mode, NSError **error) {
     NSMutableArray *items=[NSMutableArray new];
     if (![text isKindOfClass:NSString.class] || text.length>262144) {
-        if (error) *error=[NSError errorWithDomain:@"DY778FansBatch" code:400 userInfo:@{NSLocalizedDescriptionKey:@"粘贴内容过长，请分批添加。"}]; return nil;
+        if (error) *error=[NSError errorWithDomain:@"DY778FansBatch" code:400 userInfo:@{NSLocalizedDescriptionKey:@"貼上內容過長，請分批新增。"}]; return nil;
     }
     for (NSString *line in [text componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
         NSString *input=[line stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
@@ -82,7 +82,7 @@ NSArray<NSDictionary *> *DY778FansBatchInputsWithMode(NSString *text, NSInteger 
         if (items.count>300) break;
     }
     if (!items.count || items.count>300) {
-        if (error) *error=[NSError errorWithDomain:@"DY778FansBatch" code:400 userInfo:@{NSLocalizedDescriptionKey:items.count ? @"每批最多添加 300 行，请分批粘贴。" : @"请输入抖音号或主页链接，一行一个。"}];
+        if (error) *error=[NSError errorWithDomain:@"DY778FansBatch" code:400 userInfo:@{NSLocalizedDescriptionKey:items.count ? @"每批最多新增 300 行，請分批貼上。" : @"請輸入抖音號或主頁連結，一行一個。"}];
         return nil;
     }
     return [items copy];

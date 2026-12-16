@@ -56,10 +56,10 @@ static NSString *DY778FansEncode(NSString *text) {
 - (void)get:(NSString *)route params:(NSDictionary *)params completion:(DY778FansWebReply)completion {
     [self cancel]; NSString *cookie = DY778FansWebCookie();
     BOOL live = [@[@"card",@"members",@"user"] containsObject:route], lookup = [route isEqual:@"lookup"];
-    if (live && !cookie.length) { completion(nil,DY778FansError(401,@"当前登录状态暂未返回可查询的数据，请稍后重试。")); return; }
+    if (live && !cookie.length) { completion(nil,DY778FansError(401,@"目前登入狀態暫未返回可查詢的資料，請稍後重試。")); return; }
     NSDictionary *routes = @{@"card":DY778FansPrivate(DY778FansCardPath),@"members":DY778FansPrivate(DY778FansMembersPath),@"user":DY778FansPrivate(DY778FansLiveUserPath),@"lookup":DY778FansPrivate(DY778FansLookupPath),@"profile":DY778FansPrivate(DY778FansProfilePath),@"search":DY778FansPrivate(DY778FansSearchPath),@"discover":DY778FansPrivate(DY778FansDiscoverPath)};
     NSString *path = routes[route], *origin = live ? DY778FansPrivate(DY778FansLiveOrigin) : DY778FansPrivate(DY778FansWebOrigin);
-    if (!path) { completion(nil,DY778FansError(400,@"不支持的查询。")); return; }
+    if (!path) { completion(nil,DY778FansError(400,@"不支援的查詢。")); return; }
     self.completion = completion; NSUInteger generation = self.generation;
     NSMutableDictionary *query = [@{@"aid":@"6383",@"app_name":@"douyin_web",@"live_id":@"1",@"device_platform":@"web",@"language":@"zh"} mutableCopy];
     if (!live) [query removeAllObjects];
@@ -84,7 +84,7 @@ static NSString *DY778FansEncode(NSString *text) {
             NSString *signature = !context.exception && value.isString ? value.toString : nil;
             dispatch_async(dispatch_get_main_queue(),^{
                 if (self.generation != generation || !self.completion) return;
-                if (!signature.length) { [self finish:nil error:DY778FansError(503,@"查询准备失败，请重试。")]; return; }
+                if (!signature.length) { [self finish:nil error:DY778FansError(503,@"查詢準備失敗，請重試。")]; return; }
                 NSString *url = [NSString stringWithFormat:DY778FansPrivate(DY778FansSignedURLFormat),origin,path,unsignedQuery,DY778FansEncode(signature)];
                 [self requestURL:url origin:origin cookie:cookie quick:NO];
             });
@@ -92,27 +92,27 @@ static NSString *DY778FansEncode(NSString *text) {
     });
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request completionHandler:(void (^)(NSURLRequest *))completionHandler {
-    completionHandler(nil); if (session == self.session) [self finish:nil error:DY778FansError(403,@"当前登录暂未取得可查询资料，请稍后重试。")];
+    completionHandler(nil); if (session == self.session) [self finish:nil error:DY778FansError(403,@"目前登入暫未取得可查詢資料，請稍後重試。")];
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completionHandler {
     NSInteger code = [response isKindOfClass:NSHTTPURLResponse.class] ? [(NSHTTPURLResponse *)response statusCode] : 0;
     BOOL valid = session == self.session && code == 200 && response.expectedContentLength <= 2000000;
     completionHandler(valid ? NSURLSessionResponseAllow : NSURLSessionResponseCancel);
-    if (session == self.session && !valid) [self finish:nil error:DY778FansError(code,@"暂时无法查询，请稍后重试。")];
+    if (session == self.session && !valid) [self finish:nil error:DY778FansError(code,@"暫時無法查詢，請稍後重試。")];
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)data {
     if (session != self.session) return;
-    if (self.data.length + data.length > 2000000) { [self finish:nil error:DY778FansError(413,@"资料过多，请缩小查询范围。")]; return; }
+    if (self.data.length + data.length > 2000000) { [self finish:nil error:DY778FansError(413,@"資料過多，請縮小查詢範圍。")]; return; }
     [self.data appendData:data];
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
     if (session != self.session) return;
-    if (error) { [self finish:nil error:DY778FansError(error.code == NSURLErrorTimedOut ? 408 : 502,@"连接暂不可用，请稍后重试。")]; return; }
+    if (error) { [self finish:nil error:DY778FansError(error.code == NSURLErrorTimedOut ? 408 : 502,@"連線暫不可用，請稍後重試。")]; return; }
     id value = self.data.length ? [NSJSONSerialization JSONObjectWithData:self.data options:0 error:&error] : nil;
-    if (![value isKindOfClass:NSDictionary.class]) { [self finish:nil error:DY778FansError(502,@"暂时无法取得资料，请稍后重试。")]; return; }
+    if (![value isKindOfClass:NSDictionary.class]) { [self finish:nil error:DY778FansError(502,@"暫時無法取得資料，請稍後重試。")]; return; }
     NSNumber *status = DY778FansInteger(value[@"status_code"]);
-    if ([value[@"status_code"] isEqual:@20003] || [value[@"status_code"] isEqual:@8] || [value[@"status_code"] isEqual:@1001]) { [self finish:nil error:DY778FansError(401,@"当前查询未获通过，请确认抖音登录状态后重试。")]; return; }
-    if (!status || status.integerValue != 0) { [self finish:nil error:DY778FansError(502,@"查询未完成，请稍后重试。")]; return; }
+    if ([value[@"status_code"] isEqual:@20003] || [value[@"status_code"] isEqual:@8] || [value[@"status_code"] isEqual:@1001]) { [self finish:nil error:DY778FansError(401,@"目前查詢未獲通過，請確認抖音登入狀態後重試。")]; return; }
+    if (!status || status.integerValue != 0) { [self finish:nil error:DY778FansError(502,@"查詢未完成，請稍後重試。")]; return; }
     [self finish:value error:nil];
 }
 @end

@@ -89,7 +89,7 @@ static CGRect DY778QuickCardFrame(CGRect available, CGFloat width, CGFloat heigh
     shade.frame=self.view.bounds;
     shade.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
     shade.backgroundColor=[UIColor colorWithWhite:0 alpha:.42];
-    shade.accessibilityLabel=@"关闭快捷设置";
+    shade.accessibilityLabel=@"關閉快捷設定";
     [shade addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:shade];
     self.card=[UIView new];
@@ -236,13 +236,13 @@ static CGRect DY778QuickCardFrame(CGRect available, CGFloat width, CGFloat heigh
     self.menu=menu;
     __weak typeof(self) weakSelf=self;
     __weak UIAlertController *weakMenu=menu;
-    [menu addAction:[UIAlertAction actionWithTitle:@"快捷设置" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *item) {
+    [menu addAction:[UIAlertAction actionWithTitle:@"快捷設定" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *item) {
         [weakSelf finishMenu:weakMenu action:^{
             if (DY778Bool(DY778QuickSettingsLongPressKey)) [weakSelf showSettings];
             else [weakSelf close];
         }];
     }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"切换账号" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *item) {
+    [menu addAction:[UIAlertAction actionWithTitle:@"切換帳號" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *item) {
         [weakSelf finishMenu:weakMenu action:^{ [weakSelf switchAccount]; }];
     }]];
     [menu addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:^(__unused UIAlertAction *item) {

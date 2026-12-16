@@ -386,7 +386,7 @@ static void DY778GuestInstallAudienceScope(void) {
 }
 
 NSString *DY778LiveGuestConfigurationProblem(void) {
-    if (!DY778LiveGuestNormalizeTTWID(DY778String(@"liveTools.ttwid"))) return @"请先填写独立游客会话的 ttwid；不接受完整登录 Cookie。";
+    if (!DY778LiveGuestNormalizeTTWID(DY778String(@"liveTools.ttwid"))) return @"請先填寫獨立遊客會話的 ttwid；不接受完整登入 Cookie。";
     BOOL json=DY778GuestOriginalJSON || DY778GuestOriginalJSONLevel;
     BOOL transport=YES,messages=YES;
     for (NSString *key in @[@"TTHttpRequestChromium.allHTTPHeaderFields",@"TTHttpRequestChromium.URL",
@@ -402,7 +402,7 @@ NSString *DY778LiveGuestConfigurationProblem(void) {
         @"HTSLiveMessageConfigImp.websocketFirst",@"HTSLiveMessageConfigImp.customParams",@"HTSLiveMessageConfigImp.customHeaders"])
         messages=messages && [DY778GuestInstalled containsObject:key];
     if (!json || !DY778GuestOriginalBinary || !transport || !messages)
-        return @"当前版本的游客网络接口尚未匹配，请更新适配后再开启。";
+        return @"目前版本的遊客網路介面尚未匹配，請更新適配後再開啟。";
     return nil;
 }
 void DY778InstallLiveGuestHooks(void) {

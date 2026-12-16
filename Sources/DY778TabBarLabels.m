@@ -205,12 +205,12 @@ NSArray<NSDictionary *> *DY778TabBarLabelItems(void) {
         if (!key || !label) continue;
         NSString *title=DY778TabBarLabelNormalizeTitle(label.text ?: label.attributedText.string);
         if (!title.length) title=DY778TabBarLabelNormalizeTitle(DY778Read(DY778Read(DY778Read(button,@"innerView"),@"config"),@"text"));
-        items[key]=@{@"key":key,@"title":title.length ? title : @"未命名底栏项",
+        items[key]=@{@"key":key,@"title":title.length ? title : @"未命名底欄項",
             @"index":DY778Read(button,@"index") ?: @0,@"present":@YES};
     }
     for (NSString *key in DY778TabLabelRules) if (!items[key]) {
         NSString *original=DY778TabLabelRules[key][@"original"];
-        items[key]=@{@"key":key,@"title":original.length ? original : @"已保存底栏项",@"index":@(NSIntegerMax),@"present":@NO};
+        items[key]=@{@"key":key,@"title":original.length ? original : @"已儲存底欄項",@"index":@(NSIntegerMax),@"present":@NO};
     }
     return [items.allValues sortedArrayUsingComparator:^NSComparisonResult(NSDictionary *a,NSDictionary *b) {
         NSComparisonResult result=[a[@"index"] compare:b[@"index"]];

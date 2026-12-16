@@ -119,7 +119,7 @@ static void DY778NativeAddMedia(NSMutableArray *media, id value, NSString *kind)
     if ([kind isEqual:@"image"] && !isImage) return;
     NSString *actualKind = isImage ? @"image" : kind;
     [media addObject:@{@"kind": actualKind, @"sourcePath": path, @"quality": @1000, @"native": @YES,
-        @"cover": @([kind isEqual:@"video"] && isImage), @"name": isImage ? @"本地图片" : @"本地媒体"}];
+        @"cover": @([kind isEqual:@"video"] && isImage), @"name": isImage ? @"本地圖片" : @"本地媒體"}];
 }
 NSArray<NSDictionary *> *DY778ArchiveLocalMedia(NSDictionary *record) {
     if (!NSThread.isMainThread || ![record[@"account"] isEqual:DY778CurrentAccountID()]) return @[];
@@ -190,7 +190,7 @@ static DY778ArchiveLocator *DY778ActiveLocator;
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(backgrounded) name:UIApplicationDidEnterBackgroundNotification object:nil];
     dispatch_block_t navigate = ^{
         typeof(self) self = weakSelf; if (!self || self != DY778ActiveLocator) return;
-        if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { [self finish:@"账号已切换，请重新打开记录"]; return; }
+        if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { [self finish:@"帳號已切換，請重新開啟記錄"]; return; }
         UIViewController *top = DY778TopController();
         UIViewController *list = DY778NativeList(top, self.record[@"conversation"], 0);
         if (!list) {
@@ -200,14 +200,14 @@ static DY778ArchiveLocator *DY778ActiveLocator;
             if (!top || !type || ![DY778NativeString(conversation, @[@"conversationID"]) isEqual:self.record[@"conversation"]] ||
                 !DY778NativeInvoke(service, @"transferToMessageVCWithConversationID:conversationType:fromVC:extension:completion:",
                     @[self.record[@"conversation"], type, top, @{}, ^{}])) {
-                [self finish:@"暂时无法打开原会话，记录仍然保留"]; return;
+                [self finish:@"暫時無法開啟原會話，記錄仍然保留"]; return;
             }
         }
         self.deadline = NSDate.timeIntervalSinceReferenceDate + 10;
         self.settleAfter = NSDate.timeIntervalSinceReferenceDate + .5;
         self.timer = [NSTimer scheduledTimerWithTimeInterval:.1 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
         [NSRunLoop.mainRunLoop addTimer:self.timer forMode:NSRunLoopCommonModes];
-        DY778ShowToast(@"archive-location", @"正在定位原消息…", YES, NO);
+        DY778ShowToast(@"archive-location", @"正在定位原訊息…", YES, NO);
         [self tick:self.timer];
     };
     if ([navigation isKindOfClass:NSClassFromString(@"DY778NavigationController")]) {
@@ -218,7 +218,7 @@ static DY778ArchiveLocator *DY778ActiveLocator;
 }
 - (void)tick:(NSTimer *)timer {
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) { [self finish:nil]; return; }
-    if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { [self finish:@"账号已切换，已停止定位"]; return; }
+    if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { [self finish:@"帳號已切換，已停止定位"]; return; }
     UIViewController *top=DY778TopController();
     UIViewController *list = DY778NativeList(top,self.record[@"conversation"],0) ?: DY778NativeList(top.viewIfLoaded.window.rootViewController,self.record[@"conversation"],0);
     if (self.arrived && self.list != list) { [self finish:nil]; return; }
@@ -230,7 +230,7 @@ static DY778ArchiveLocator *DY778ActiveLocator;
         if (![table isKindOfClass:UITableView.class] || !DY778NativeCellMatches(self.highlightedCell,table,model,self.record)) [self finish:nil];
         return;
     }
-    if (NSDate.timeIntervalSinceReferenceDate >= self.deadline) { [self finish:@"未能定位原消息，它可能已从本机聊天记录中移除"]; return; }
+    if (NSDate.timeIntervalSinceReferenceDate >= self.deadline) { [self finish:@"未能定位原訊息，它可能已從本機聊天記錄中移除"]; return; }
     if (!list || ![table isKindOfClass:UITableView.class] || !list.view.window || list.transitionCoordinator || NSDate.timeIntervalSinceReferenceDate < self.settleAfter) return;
     if (table.decelerating || !table.window) return;
 
@@ -288,7 +288,7 @@ static DY778ArchiveLocator *DY778ActiveLocator;
     highlight.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     highlight.backgroundColor = [UIColor.systemYellowColor colorWithAlphaComponent:.32]; highlight.alpha = 0;
     [cell addSubview:highlight]; self.highlight = highlight; self.highlightedCell = cell;
-    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, @"已定位到撤回的原消息");
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, @"已定位到撤回的原訊息");
     __weak typeof(self) weakSelf = self;
     [UIView animateWithDuration:UIAccessibilityIsReduceMotionEnabled() ? 0 : .18 animations:^{ highlight.alpha = 1; } completion:^(BOOL finished) {
         if (weakSelf.highlight != highlight) return;
@@ -302,8 +302,8 @@ void DY778ArchiveCellWillReuse(UITableViewCell *cell) {
 }
 void DY778ArchiveLocateMessage(UIViewController *source, NSDictionary *record) {
     if (!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(), ^{ DY778ArchiveLocateMessage(source, record); }); return; }
-    if (!DY778ArchiveCanLocate(record)) { DY778Toast(@"这条旧记录缺少原消息编号，无法准确定位"); return; }
-    if (![record[@"account"] isEqual:DY778CurrentAccountID()]) { DY778Toast(@"账号已切换，请重新打开记录"); return; }
+    if (!DY778ArchiveCanLocate(record)) { DY778Toast(@"這條舊記錄缺少原訊息編號，無法準確定位"); return; }
+    if (![record[@"account"] isEqual:DY778CurrentAccountID()]) { DY778Toast(@"帳號已切換，請重新開啟記錄"); return; }
     if (DY778ActiveLocator && [DY778ActiveLocator.record isEqual:record]) return;
     [DY778ActiveLocator finish:nil];
     DY778ActiveLocator = [DY778ArchiveLocator new]; DY778ActiveLocator.record = record;

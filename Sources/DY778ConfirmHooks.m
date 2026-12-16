@@ -240,7 +240,7 @@ static dispatch_block_t DY778ConfirmUnfollowOperation(const DY778ConfirmHook *ho
 static void DY778ConfirmGate(const DY778ConfirmHook *hook, id owner, NSArray *arguments, dispatch_block_t operation) {
     id subject = DY778ConfirmArg(arguments, hook->subject);
     if (DY778LiveToolsStealthActive() && DY778ConfirmIsLiveHook(hook, owner)) {
-        DY778LiveToolsGuardAuthenticatedAction(@"互动");
+        DY778LiveToolsGuardAuthenticatedAction(@"互動");
         return;
     }
     if (!DY778ConfirmEnabled(hook->action)) {

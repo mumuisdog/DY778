@@ -60,9 +60,9 @@
     self.message=[UILabel new]; self.message.textColor=UIColor.whiteColor;
     self.message.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; self.message.adjustsFontForContentSizeCategory=YES;
     self.message.numberOfLines=0; self.message.textAlignment=NSTextAlignmentCenter;
-    self.retry=[UIButton buttonWithType:UIButtonTypeSystem]; [self.retry setTitle:@"重新进入" forState:UIControlStateNormal];
+    self.retry=[UIButton buttonWithType:UIButtonTypeSystem]; [self.retry setTitle:@"重新進入" forState:UIControlStateNormal];
     [self.retry addTarget:self action:@selector(retryTapped) forControlEvents:UIControlEventTouchUpInside];
-    self.back=[UIButton buttonWithType:UIButtonTypeSystem]; [self.back setTitle:@"返回上一直播间" forState:UIControlStateNormal];
+    self.back=[UIButton buttonWithType:UIButtonTypeSystem]; [self.back setTitle:@"返回上一直播間" forState:UIControlStateNormal];
     [self.back addTarget:self action:@selector(backTapped) forControlEvents:UIControlEventTouchUpInside];
     for (UIButton *button in @[self.retry,self.back]) {
         button.tintColor=UIColor.whiteColor; button.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
@@ -76,7 +76,7 @@
     [NSLayoutConstraint activateConstraints:@[[stack.centerYAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.centerYAnchor],
         [stack.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:32],
         [stack.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-32]]];
-    [self showStatus:self.status ?: @"正在切换直播间…" loading:self.loading canRetry:self.canRetry];
+    [self showStatus:self.status ?: @"正在切換直播間…" loading:self.loading canRetry:self.canRetry];
 }
 - (void)showStatus:(NSString *)message loading:(BOOL)loading canRetry:(BOOL)canRetry {
     self.status=message; self.loading=loading; self.canRetry=canRetry;
@@ -89,7 +89,7 @@
         self.message.hidden=loading;
         self.message.text=message; self.retry.hidden=loading || !canRetry;
         self.back.hidden=loading;
-        [self.back setTitle:loading ? @"取消并返回上一直播间" : @"返回上一直播间" forState:UIControlStateNormal];
+        [self.back setTitle:loading ? @"取消並返回上一直播間" : @"返回上一直播間" forState:UIControlStateNormal];
         [self.spinner stopAnimating];
         [self.view layoutIfNeeded];
     };

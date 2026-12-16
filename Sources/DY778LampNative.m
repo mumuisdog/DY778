@@ -299,15 +299,15 @@ NSDictionary *DY778LampNativeCheck(NSDictionary *context,NSDictionary *snapshot,
     NSMutableDictionary *report=[NSMutableDictionary new];LNPrepare(context,snapshot,task,YES,report);return [report copy];
 }
 NSString *DY778LampNativeIssueText(NSString *reason) {
-    return @{@"context_mismatch":@"当前房间或主播信息未匹配",@"task_parameters":@"任务参数尚未齐全",
-        @"not_followed":@"未关注当前主播",@"gift_api_binding":@"送礼服务房间绑定未完成",
-        @"gift_api_missing":@"当前房间送礼服务未就绪",@"gift_api_signature":@"送礼服务调用方式尚未匹配",
-        @"recipient_signature":@"接收主播资料尚未匹配",@"gift_manager_missing":@"当前礼物管理器未就绪",
-        @"manager_room_mismatch":@"礼物管理器尚未绑定当前房间",@"manager_anchor_mismatch":@"礼物管理器主播不匹配",
-        @"gift_cache_missing":@"当前任务礼物尚未载入",@"gift_id_mismatch":@"任务与缓存礼物编号不一致",
-        @"gift_price_mismatch":@"任务报价与缓存礼物价格不一致",@"configuration_missing":@"送礼配置尚未就绪",
-        @"configuration_field":@"送礼配置字段尚未匹配",@"native_exception":@"读取原生礼物信息失败",
-        @"read_checks_passed":@"礼物与报价检查通过，仍需验证自动执行"}[reason ?: @""] ?: @"礼物准备条件尚未确认";
+    return @{@"context_mismatch":@"目前房間或主播資訊未匹配",@"task_parameters":@"任務參數尚未齊全",
+        @"not_followed":@"未關注目前主播",@"gift_api_binding":@"送禮服務房間綁定未完成",
+        @"gift_api_missing":@"目前房間送禮服務未就緒",@"gift_api_signature":@"送禮服務呼叫方式尚未匹配",
+        @"recipient_signature":@"接收主播資料尚未匹配",@"gift_manager_missing":@"目前禮物管理器未就緒",
+        @"manager_room_mismatch":@"禮物管理器尚未綁定目前房間",@"manager_anchor_mismatch":@"禮物管理器主播不匹配",
+        @"gift_cache_missing":@"目前任務禮物尚未載入",@"gift_id_mismatch":@"任務與快取禮物編號不一致",
+        @"gift_price_mismatch":@"任務報價與快取禮物價格不一致",@"configuration_missing":@"送禮配置尚未就緒",
+        @"configuration_field":@"送禮配置欄位尚未匹配",@"native_exception":@"讀取原生禮物資訊失敗",
+        @"read_checks_passed":@"禮物與報價檢查通過，仍需驗證自動執行"}[reason ?: @""] ?: @"禮物準備條件尚未確認";
 }
 NSString *DY778LampNativeLastIssue(void) { return DY778LampNativeIssueText(LNPreparation[@"reason"]); }
 BOOL DY778LampNativeSend(NSDictionary *context,NSDictionary *prepared,void (^completion)(BOOL,id,NSError *)) {

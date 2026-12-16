@@ -57,7 +57,7 @@ NSString *DY778RadarCurrentAccount(void) {
     request.account = DY778RadarCurrentAccount();
     request.accountGeneration = DY778AccountScopeGeneration();
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive || !request.account.length) {
-        request.completion(nil, DY778RadarError(401, @"请保持抖音在前台，并先登录账号。")); return;
+        request.completion(nil, DY778RadarError(401, @"請保持抖音在前景，並先登入帳號。")); return;
     }
     [self.queue addObject:request]; [self pump];
 }
@@ -76,14 +76,14 @@ NSString *DY778RadarCurrentAccount(void) {
     if (self.active || !self.queue.count) return;
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) { [self cancelAll]; return; }
     DY778RadarRequest *r = self.queue.firstObject; [self.queue removeObjectAtIndex:0]; self.active = r;
-    if (!DY778AccountScopeMatches(r.account,r.accountGeneration)) { [self finish:r value:nil error:DY778RadarError(-999, @"账号已切换，请重新操作。")]; return; }
+    if (!DY778AccountScopeMatches(r.account,r.accountGeneration)) { [self finish:r value:nil error:DY778RadarError(-999, @"帳號已切換，請重新操作。")]; return; }
     self.lastStarted = NSProcessInfo.processInfo.systemUptime;
     __weak typeof(self) weakSelf = self; __weak DY778RadarRequest *weakRequest = r;
     r.deadline = [NSTimer timerWithTimeInterval:15 repeats:NO block:^(NSTimer *timer) {
         DY778RadarRequest *request = weakRequest;
         if (request && !request.finished) {
             [weakSelf cancelRequest:request];
-            [weakSelf finish:request value:nil error:DY778RadarError(408, @"请求超时，稍后会自动重试。")];
+            [weakSelf finish:request value:nil error:DY778RadarError(408, @"請求超時，稍後會自動重試。")];
         }
     }];
     [NSRunLoop.mainRunLoop addTimer:r.deadline forMode:NSRunLoopCommonModes];
@@ -100,7 +100,7 @@ NSString *DY778RadarCurrentAccount(void) {
                 DY778AccountScopeMatches(request.account,request.accountGeneration);
         };
         @try { r.cancellation = r.start(reply, current); }
-        @catch (__unused NSException *exception) { reply(nil, DY778RadarError(502, @"抖音数据服务未能完成操作，请稍后重试。")); }
+        @catch (__unused NSException *exception) { reply(nil, DY778RadarError(502, @"抖音資料服務未能完成操作，請稍後重試。")); }
         r.start = nil;
         return;
     }
@@ -114,18 +114,18 @@ NSString *DY778RadarCurrentAccount(void) {
             for (id envelope in @[value ?: @{}, DY778RadarRead(value, @"data") ?: @{}]) {
                 id rawStatus = DY778RadarFirst(envelope, @[@"status_code", @"statusCode"]);
                 NSNumber *status = [rawStatus isKindOfClass:NSNumber.class] ? rawStatus : DY778RadarCount(rawStatus);
-                if (!error && rawStatus && !status) error = DY778RadarError(502, @"响应状态不可识别，本次结果已忽略。");
+                if (!error && rawStatus && !status) error = DY778RadarError(502, @"回應狀態不可識別，本次結果已忽略。");
                 if (!error && status.longLongValue != 0) error = DY778RadarError(status.integerValue,
-                    DY778RadarString(DY778RadarFirst(envelope, @[@"status_msg", @"statusMsg"])).length ? DY778RadarString(DY778RadarFirst(envelope, @[@"status_msg", @"statusMsg"])) : @"抖音暂时未返回数据。");
+                    DY778RadarString(DY778RadarFirst(envelope, @[@"status_msg", @"statusMsg"])).length ? DY778RadarString(DY778RadarFirst(envelope, @[@"status_msg", @"statusMsg"])) : @"抖音暫時未返回資料。");
             }
-            if (!error && !value) error = DY778RadarError(502, @"请求返回了空数据。");
+            if (!error && !value) error = DY778RadarError(502, @"請求返回了空資料。");
             [weakSelf finish:request value:value error:error];
         });
     } copy];
     // 宿主 GET 提供登录上下文与公共参数；TTNet 需要绝对 URL。
     NSURL *url = [NSURL URLWithString:r.url];
     if (![url.scheme isEqualToString:@"https"] || !url.host.length) {
-        [self finish:r value:nil error:DY778RadarError(400, @"请求地址不完整，请重新打开页面。")]; return;
+        [self finish:r value:nil error:DY778RadarError(400, @"請求地址不完整，請重新開啟頁面。")]; return;
     }
     Class service = NSClassFromString(@"AWENetworkService");
     if (DY778RadarHasMethod(service, @"getWithURLString:params:timeout:completion:", "@", "@@d@")) {
@@ -133,7 +133,7 @@ NSString *DY778RadarCurrentAccount(void) {
     } else if (DY778RadarHasMethod(service, @"getWithURLString:params:completion:", "@", "@@@")) {
         r.task = DY778RadarCall(service, @"getWithURLString:params:completion:", @[r.url, r.params, callback]);
     } else {
-        [self finish:r value:nil error:DY778RadarError(503, @"当前抖音版本的网络入口不可用。")]; return;
+        [self finish:r value:nil error:DY778RadarError(503, @"目前抖音版本的網路入口不可用。")]; return;
     }
     if (r.finished) { DY778RadarCall(r.task, @"cancel", @[]); r.task = nil; }
     // 任务为 nil 时仍可能同步完成；缺失回调交给看门狗处理。
@@ -142,15 +142,15 @@ NSString *DY778RadarCurrentAccount(void) {
     if (request.finished) return;
     request.finished = YES; [request.deadline invalidate]; request.deadline = nil; request.task = nil;
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive || !DY778AccountScopeMatches(request.account,request.accountGeneration)) {
-        value = nil; error = DY778RadarError(-999, @"已暂停请求。");
+        value = nil; error = DY778RadarError(-999, @"已暫停請求。");
     }
     if (error) {
         NSMutableDictionary *info = [error.userInfo mutableCopy];
         NSString *message = error.localizedDescription;
         if ([error.domain isEqual:NSURLErrorDomain]) {
-            if (error.code == NSURLErrorCancelled) message = @"请求已暂停。";
-            else if (error.code == NSURLErrorTimedOut) message = @"连接超时，请稍后重试。";
-            else if (error.code == NSURLErrorNotConnectedToInternet) message = @"网络未连接，请检查抖音联网后重试。";
+            if (error.code == NSURLErrorCancelled) message = @"請求已暫停。";
+            else if (error.code == NSURLErrorTimedOut) message = @"連線超時，請稍後重試。";
+            else if (error.code == NSURLErrorNotConnectedToInternet) message = @"網路未連線，請檢查抖音聯網後重試。";
         }
         // 宿主业务错误（如 code 5）不一定是网络错误。
         if (![error.domain isEqual:@"DY778Radar"]) {
@@ -171,15 +171,15 @@ NSString *DY778RadarCurrentAccount(void) {
     NSMutableArray *cancelled = [NSMutableArray array];
     for (DY778RadarRequest *r in self.queue.copy) if ([r.owner isEqual:owner]) { [self.queue removeObject:r]; [cancelled addObject:r]; }
     if ([self.active.owner isEqual:owner]) { [self cancelRequest:self.active]; [cancelled addObject:self.active]; }
-    for (DY778RadarRequest *r in cancelled) [self finish:r value:nil error:DY778RadarError(-999, @"请求已取消。")];
+    for (DY778RadarRequest *r in cancelled) [self finish:r value:nil error:DY778RadarError(-999, @"請求已取消。")];
     if (!self.queue.count) { [self.pumpTimer invalidate]; self.pumpTimer = nil; }
 }
 - (void)cancelAll {
     [self.pumpTimer invalidate]; self.pumpTimer = nil;
     NSArray *queued = self.queue.copy; [self.queue removeAllObjects];
     DY778RadarRequest *active = self.active; [self cancelRequest:active];
-    if (active) [self finish:active value:nil error:DY778RadarError(-999, @"已暂停请求。")];
-    for (DY778RadarRequest *r in queued) [self finish:r value:nil error:DY778RadarError(-999, @"已暂停请求。")];
+    if (active) [self finish:active value:nil error:DY778RadarError(-999, @"已暫停請求。")];
+    for (DY778RadarRequest *r in queued) [self finish:r value:nil error:DY778RadarError(-999, @"已暫停請求。")];
 }
 - (void)accountChanged {
 
@@ -192,7 +192,7 @@ NSString *DY778RadarCurrentAccount(void) {
     if (active && !DY778AccountScopeMatches(active.account,active.accountGeneration)) {
         [self cancelRequest:active]; [stale addObject:active];
     }
-    for (DY778RadarRequest *request in stale) [self finish:request value:nil error:DY778RadarError(-999, @"账号已切换，已暂停请求。")];
+    for (DY778RadarRequest *request in stale) [self finish:request value:nil error:DY778RadarError(-999, @"帳號已切換，已暫停請求。")];
     if (!self.queue.count && !self.active) { [self.pumpTimer invalidate]; self.pumpTimer = nil; }
 }
 @end

@@ -225,7 +225,7 @@ static BOOL DY778Signature(Class cls, SEL selector, const char *result, unsigned
         self.titleLabel.font = DY778RecallFont();
         self.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
         [self addTarget:self action:@selector(openArchive) forControlEvents:UIControlEventTouchUpInside];
-        self.accessibilityHint = @"打开当前会话的撤回记录";
+        self.accessibilityHint = @"開啟目前會話的撤回記錄";
     }
     return self;
 }
@@ -254,7 +254,7 @@ static void DY778ConfigureTime(UILabel *label, NSString *text) {
     label.layer.borderColor = [[label.textColor colorWithAlphaComponent:.20] resolvedColorWithTraitCollection:label.traitCollection].CGColor;
     double opacity = DY778Number(@"time.opacity");
     label.alpha = isfinite(opacity) ? MIN(1, MAX(.35, opacity)) : .94;
-    label.accessibilityLabel = [@"消息时间 " stringByAppendingString:text ?: @""];
+    label.accessibilityLabel = [@"訊息時間 " stringByAppendingString:text ?: @""];
 }
 static void DY778ConfigureRecall(DY778RecallBadge *badge, BOOL available) {
     badge.titleLabel.font = DY778RecallFont();
@@ -267,7 +267,7 @@ static void DY778ConfigureRecall(DY778RecallBadge *badge, BOOL available) {
         return traits.userInterfaceStyle == UIUserInterfaceStyleDark ? [UIColor colorWithRed:.20 green:.16 blue:.18 alpha:.9] : [UIColor colorWithRed:.97 green:.93 blue:.94 alpha:.94];
     }];
     badge.layer.borderColor = [[color colorWithAlphaComponent:.27] resolvedColorWithTraitCollection:badge.traitCollection].CGColor;
-    badge.accessibilityLabel = available ? @"对方已撤回，原始内容已保留" : @"对方已撤回，原文未取得";
+    badge.accessibilityLabel = available ? @"對方已撤回，原始內容已保留" : @"對方已撤回，原文未取得";
 }
 
 @interface DY778EditBadge : UIButton
@@ -281,7 +281,7 @@ static void DY778ConfigureRecall(DY778RecallBadge *badge, BOOL available) {
         self.titleLabel.font = DY778RecallFont(); self.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
         self.contentEdgeInsets = UIEdgeInsetsMake(2, 6, 2, 6);
         [self addTarget:self action:@selector(openHistory) forControlEvents:UIControlEventTouchUpInside];
-        self.accessibilityHint = @"查看这条消息的原文、编辑版本和时间";
+        self.accessibilityHint = @"查看這條訊息的原文、編輯版本和時間";
     } return self;
 }
 - (void)openHistory {
@@ -295,7 +295,7 @@ static void DY778ConfigureEdit(UIButton *badge, NSUInteger changes) {
     [badge setTitleColor:UIColor.labelColor forState:UIControlStateNormal];
     badge.backgroundColor = [UIColor.secondarySystemBackgroundColor colorWithAlphaComponent:.96];
     badge.layer.borderColor = [UIColor.separatorColor resolvedColorWithTraitCollection:badge.traitCollection].CGColor;
-    badge.accessibilityLabel = [NSString stringWithFormat:@"对方已编辑，已留存 %lu 次编辑，点按查看历史", (unsigned long)changes];
+    badge.accessibilityLabel = [NSString stringWithFormat:@"對方已編輯，已留存 %lu 次編輯，點按查看歷史", (unsigned long)changes];
 }
 @interface DY778CellDecorationState : NSObject
 @property(nonatomic, weak) UIViewController *controller;
@@ -1311,7 +1311,7 @@ static void DY778InstallLifecycleHook(NSString *name) {
     });
     BOOL installed = DY778Hook(cls, selector, replacement, &original);
     if (installed) [DY778InstalledUIHooks addObject:key]; else imp_removeBlock(replacement);
-    DY778RecordHook([@"消息列表 / " stringByAppendingString:name], installed);
+    DY778RecordHook([@"訊息列表 / " stringByAppendingString:name], installed);
 }
 static void DY778InstallAppearanceHook(void) {
     NSString *key = @"lifecycle:viewDidAppear:";
@@ -1344,7 +1344,7 @@ static void DY778InstallCellHooks(NSString *name) {
         });
         BOOL installed = DY778Hook(cls, layout, replacement, &original);
         if (installed) [DY778InstalledUIHooks addObject:layoutKey]; else imp_removeBlock(replacement);
-        DY778RecordHook([name stringByAppendingString:@" / 异步标签布局"], installed);
+        DY778RecordHook([name stringByAppendingString:@" / 非同步標籤佈局"], installed);
     }
     NSString *reuseKey = [name stringByAppendingString:@":prepareForReuse"]; SEL reuse = @selector(prepareForReuse);
     if (![DY778InstalledUIHooks containsObject:reuseKey] && DY778Signature(cls, reuse, "v", 2)) {
@@ -1397,7 +1397,7 @@ static void DY778InstallOfficialHeaderHook(void) {
     });
     BOOL installed = DY778Hook(cls, selector, replacement, &original);
     if (installed) [DY778InstalledUIHooks addObject:key]; else imp_removeBlock(replacement);
-    DY778RecordHook(@"消息 / 原生时间配置", installed);
+    DY778RecordHook(@"訊息 / 原生時間配置", installed);
 }
 void DY778InstallMessageUIHooks(void) {
     if (!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(), ^{ DY778InstallMessageUIHooks(); }); return; }
@@ -1411,7 +1411,7 @@ void DY778InstallMessageUIHooks(void) {
     if (!DY778OriginalWillDisplay) {
         SEL selector = NSSelectorFromString(@"tableView:willDisplayCell:forRowAtIndexPath:");
         BOOL installed = DY778Signature(cls, selector, "v", 5) && DY778Hook(cls, selector, (IMP)DY778WillDisplay, (IMP *)&DY778OriginalWillDisplay);
-        DY778RecordHook(@"消息 / 绑定消息装饰", installed);
+        DY778RecordHook(@"訊息 / 綁定訊息裝飾", installed);
     }
     DY778InstallLifecycleHook(@"viewDidLoad"); DY778InstallLifecycleHook(@"vm_afterReloadData"); DY778InstallLifecycleHook(@"vm_afterUpdateData"); DY778InstallAppearanceHook();
     for (NSString *name in @[@"AWEIMReusableCommonCell", @"AWEIMMessageBaseTableViewCell", @"AWEIMUserMessageTableViewCell",
@@ -1435,7 +1435,7 @@ void DY778InstallMessageUIHooks(void) {
         self.layer.cornerRadius = 18; self.layer.masksToBounds = YES; self.clipsToBounds = YES; self.opaque = YES;
         self.caption = [UILabel new]; self.caption.font = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium]; self.caption.textColor = UIColor.secondaryLabelColor;
         self.avatar = [UIImageView new]; self.avatar.contentMode = UIViewContentModeScaleAspectFill; self.avatar.image = [UIImage systemImageNamed:@"person.crop.circle.fill"]; self.avatar.layer.cornerRadius = 15; self.avatar.layer.masksToBounds = YES;
-        self.bubble = [UILabel new]; self.bubble.text = @"  每一句，都有迹可循。 "; self.bubble.font = [UIFont systemFontOfSize:13]; self.bubble.textColor = UIColor.labelColor; self.bubble.numberOfLines = 2; self.bubble.layer.cornerRadius = 12; self.bubble.layer.masksToBounds = YES;
+        self.bubble = [UILabel new]; self.bubble.text = @"  每一句，都有跡可循。 "; self.bubble.font = [UIFont systemFontOfSize:13]; self.bubble.textColor = UIColor.labelColor; self.bubble.numberOfLines = 2; self.bubble.layer.cornerRadius = 12; self.bubble.layer.masksToBounds = YES;
         self.hint = [UILabel new]; self.hint.font = [UIFont systemFontOfSize:10]; self.hint.textColor = UIColor.tertiaryLabelColor; self.hint.numberOfLines = 2; self.hint.text = nil;
         self.timeLabel = [UILabel new]; self.recallBadge = [DY778RecallBadge new]; self.recallBadge.userInteractionEnabled = NO;
         for (UIView *view in @[self.caption, self.avatar, self.bubble, self.hint, self.timeLabel, self.recallBadge]) [self addSubview:view];
@@ -1454,10 +1454,10 @@ void DY778InstallMessageUIHooks(void) {
     UIUserInterfaceStyle style = DY778InterfaceStyle();
     if (self.overrideUserInterfaceStyle != style) self.overrideUserInterfaceStyle = style;
     self.backgroundColor = DY778CardBackground();
-    self.caption.text = DY778Bool(self.editPreview ? @"edit.enabled" : @"recall.enabled") || DY778Bool(@"time.enabled") ? @"样式预览" : @"样式预览 · 尚未启用";
+    self.caption.text = DY778Bool(self.editPreview ? @"edit.enabled" : @"recall.enabled") || DY778Bool(@"time.enabled") ? @"樣式預覽" : @"樣式預覽 · 尚未啟用";
     self.avatar.tintColor = DY778Accent(); self.avatar.backgroundColor = [DY778Accent() colorWithAlphaComponent:.12]; DY778LoadCurrentAccountAvatar(self.avatar);
     DY778LayoutPosition pos=DY778PreferredPosition(@"time.position");
-    self.hint.text=pos==DY778LayoutAbove ? @"消息上方预留时间行" : pos==DY778LayoutBelow ? @"消息下方预留时间行" : @"收右发左，长消息空间不足时下移一行";
+    self.hint.text=pos==DY778LayoutAbove ? @"訊息上方預留時間行" : pos==DY778LayoutBelow ? @"訊息下方預留時間行" : @"收右發左，長訊息空間不足時下移一行";
     BOOL recallPlain=DY778Bool(@"recall.plainBubbleOnSkin");
     BOOL recallTint=DY778Bool(@"recall.tintBubble");
     if (self.editPreview) self.bubble.backgroundColor=DY778Bool(@"edit.tintBubble") ? DY778TintColor(@"edit.bubbleColor") : [DY778Accent() colorWithAlphaComponent:.11];

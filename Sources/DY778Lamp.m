@@ -85,7 +85,7 @@ static char LPVisitKey;
     if (completed) {
         DY778LampRun *run=self;
         NSString *key=[NSString stringWithFormat:@"lamp/%@/%@/%@",self.account,self.anchor,self.day];
-        DY778EnqueueLiveToast(key,@"lamp",@"续灯任务已完成，已消费 1 钻",YES,self.owner.viewIfLoaded.window,
+        DY778EnqueueLiveToast(key,@"lamp",@"續燈任務已完成，已消費 1 鑽",YES,self.owner.viewIfLoaded.window,
             ^BOOL { return [run scopeValid]; },nil);
     }
 }
@@ -95,7 +95,7 @@ static char LPVisitKey;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,15*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         DY778LampRun *run=weak; if (!run || run.finished || run.serial!=token) return;
         if (![run current]) { [run cancel]; return; }
-        [run finish:run.submitted ? @"结果暂未确认，请到官方灯牌页核对，本日不重复提交" : @"读取超时，本次未操作"];
+        [run finish:run.submitted ? @"結果暫未確認，請到官方燈牌頁核對，本日不重複提交" : @"讀取超時，本次未操作"];
     }); return token;
 }
 
@@ -108,7 +108,7 @@ static char LPVisitKey;
         DY778LampRun *run=weak;
         if (![run current]) { [run cancel]; return; }
         NSDictionary *context=DY778LampNativeContext(run.owner,run.room);
-        if (![context[@"anchor"] isEqual:run.anchor]) { [run finish:@"主播信息已变化，未继续操作"]; return; }
+        if (![context[@"anchor"] isEqual:run.anchor]) { [run finish:@"主播資訊已變化，未繼續操作"]; return; }
         run.context=context;
         [run readSnapshot:NO];
     });
@@ -126,7 +126,7 @@ static char LPVisitKey;
     self.context=DY778LampNativeContext(self.owner,self.room);
     if (!self.context || !DY778LampNativeFollowed(self.context)) {
         if (self.contextTries>=8) {
-            [self finish:self.context ? @"not_followed" : @"当前主播信息尚未就绪，本次未操作"];
+            [self finish:self.context ? @"not_followed" : @"目前主播資訊尚未就緒，本次未操作"];
             return;
         }
         __weak typeof(self) weak=self;
@@ -152,7 +152,7 @@ static char LPVisitKey;
             if (verification && !confirmed) {
                 if (run.reads<4) {
                     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(run.reads*NSEC_PER_SEC)),dispatch_get_main_queue(),^{ [weak readSnapshot:YES]; });
-                } else [run finish:@"任务结果尚未确认，请到官方灯牌页核对，本日不重复提交"];
+                } else [run finish:@"任務結果尚未確認，請到官方燈牌頁核對，本日不重複提交"];
                 return;
             }
             BOOL missingTask=[snapshot[@"status"] isEqual:@"1"] && !snapshot[@"tasks"][@"1"];
@@ -163,7 +163,7 @@ static char LPVisitKey;
                 return;
             }
             if (!snapshot) {
-                if (![run retryDailyReset]) [run finish:@"未取得可确认的灯牌任务，本次未操作"];
+                if (![run retryDailyReset]) [run finish:@"未取得可確認的燈牌任務，本次未操作"];
                 return;
             }
             run.snapshot=snapshot;
@@ -175,7 +175,7 @@ static char LPVisitKey;
     } copy];
     __block BOOL started=NO;
     DY778LiveIdentityPerformForRoom(self.room,NO,^{ started=DY778LANativeGet(@"/webcast/fansclub/homepage/",params,12,reply,&nativeTask); });
-    if (!started) { if ([self accept:token]) [self finish:@"灯牌任务读取暂不可用，本次未操作"]; }
+    if (!started) { if ([self accept:token]) [self finish:@"燈牌任務讀取暫不可用，本次未操作"]; }
     else if (!callbackArrived && !self.finished && self.serial==token) self.readTask=nativeTask;
 }
 - (void)chooseStep {
@@ -200,18 +200,18 @@ static char LPVisitKey;
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC),dispatch_get_main_queue(),^{
                 DY778LampRun *run=weak; if (![run current]) { [run cancel]; return; }
                 run.context=DY778LampNativeContext(run.owner,run.room);
-                if (run.context && ![run.context[@"anchor"] isEqual:run.anchor]) { [run finish:@"主播信息已变化，未继续操作"]; return; }
+                if (run.context && ![run.context[@"anchor"] isEqual:run.anchor]) { [run finish:@"主播資訊已變化，未繼續操作"]; return; }
                 [run chooseStep];
             }); return;
         }
-        [self finish:[NSString stringWithFormat:@"%@，本次未操作",observed ? DY778LampNativeLastIssue() : @"赠礼或余额回执观察未就绪"]]; return;
+        [self finish:[NSString stringWithFormat:@"%@，本次未操作",observed ? DY778LampNativeLastIssue() : @"贈禮或餘額回執觀察未就緒"]]; return;
     }
     self.prepareTries=0; [self readBefore];
 }
 - (void)readBefore {
     if (![self current]) { [self cancel]; return; }
     if (DY778LampNativeBusy()) {
-        if (![self retryDailyReset]) [self finish:@"另有赠礼正在处理，本次自动任务已暂停"];
+        if (![self retryDailyReset]) [self finish:@"另有贈禮正在處理，本次自動任務已暫停"];
         return;
     }
     self.mutation=DY778LampNativeMutation();
@@ -220,12 +220,12 @@ static char LPVisitKey;
         LPMain(^{
             DY778LampRun *run=weak; if (![run accept:token]) return;
             run.before=error ? nil : DY778LampWalletBalance(response,run.account);
-            if (!run.before || run.mutation!=DY778LampNativeMutation() || DY778LampNativeBusy()) { [run finish:@"余额尚未确认或正在变化，本次自动任务已暂停"]; return; }
-            if (run.before.longLongValue<[run.task[@"price"] longLongValue]*10) { [run finish:@"钻石余额不足，未继续操作"]; return; }
+            if (!run.before || run.mutation!=DY778LampNativeMutation() || DY778LampNativeBusy()) { [run finish:@"餘額尚未確認或正在變化，本次自動任務已暫停"]; return; }
+            if (run.before.longLongValue<[run.task[@"price"] longLongValue]*10) { [run finish:@"鑽石餘額不足，未繼續操作"]; return; }
             [run reserveAndSend];
         });
     });
-    if (!started && [self accept:token]) [self finish:@"余额读取暂不可用，未继续操作"];
+    if (!started && [self accept:token]) [self finish:@"餘額讀取暫不可用，未繼續操作"];
 }
 - (void)reserveAndSend {
     if (![self current]) { [self cancel]; return; }
@@ -234,9 +234,9 @@ static char LPVisitKey;
     DY778LampReserve(self.account,self.anchor,self.day,self.taskType,^(NSInteger reserved,dispatch_block_t undoUnsent) {
         DY778LampRun *run=weak;
         if (![run accept:token]) { if (undoUnsent) undoUnsent(); return; }
-        if (reserved<=0) { [run finish:reserved==0 ? @"本日已保留该任务记录，为避免重复消费，请到官方灯牌页核对" : @"无法保存任务记录，未继续操作"]; return; }
+        if (reserved<=0) { [run finish:reserved==0 ? @"本日已保留該任務記錄，為避免重複消費，請到官方燈牌頁核對" : @"無法儲存任務記錄，未繼續操作"]; return; }
         if (run.mutation!=DY778LampNativeMutation() || DY778LampNativeBusy()) {
-            undoUnsent(); [run finish:@"余额正在变化，已停止自动操作"]; return;
+            undoUnsent(); [run finish:@"餘額正在變化，已停止自動操作"]; return;
         }
 
         NSUInteger receiptToken=[run waitForReply];
@@ -247,7 +247,7 @@ static char LPVisitKey;
             sent=DY778LampNativeSend(run.context,run.prepared,^(BOOL success,id data,NSError *error) {
                 LPMain(^{
                     DY778LampRun *current=weak; if (![current accept:receiptToken]) return;
-                    if (!success || error) { [current finish:@"未收到成功回执，请到官方灯牌页核对，本日不重复提交"]; return; }
+                    if (!success || error) { [current finish:@"未收到成功回執，請到官方燈牌頁核對，本日不重複提交"]; return; }
                     current.receipt=DY778LampReceiptBalance(data,current.task[@"gift"]);
                     current.reads=0;
                     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,400*NSEC_PER_MSEC),dispatch_get_main_queue(),^{ [weak readSnapshot:YES]; });
@@ -258,7 +258,7 @@ static char LPVisitKey;
             run.submitted=NO;
             undoUnsent();
             if ([run accept:receiptToken])
-                [run finish:@"送礼条件已变化，本次未提交"];
+                [run finish:@"送禮條件已變化，本次未提交"];
         }
     });
 }
@@ -271,13 +271,13 @@ static char LPVisitKey;
             NSNumber *after=error ? nil : DY778LampWalletBalance(response,run.account);
             NSNumber *cost=DY778LampActualCost(run.before,run.receipt,after,[run.task[@"price"] longLongValue],
                 run.mutation==DY778LampNativeMutation() && !DY778LampNativeBusy());
-            if (!cost) { run.allCostsKnown=NO; [run finish:@"请核对官方消费记录"]; return; }
+            if (!cost) { run.allCostsKnown=NO; [run finish:@"請核對官方消費記錄"]; return; }
             run.totalCost+=cost.longLongValue; run.allCostsKnown=YES;
             run.before=nil; run.receipt=nil; run.prepared=nil; run.task=nil;
             [run chooseStep];
         });
     });
-    if (!started && [self accept:token]) { self.allCostsKnown=NO; [self finish:@"请核对官方消费记录"]; }
+    if (!started && [self accept:token]) { self.allCostsKnown=NO; [self finish:@"請核對官方消費記錄"]; }
 }
 @end
 void DY778LampDeactivate(UIViewController *owner) {

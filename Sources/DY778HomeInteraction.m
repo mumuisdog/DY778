@@ -143,7 +143,7 @@ static IMP DY778HomeReplacement(DY778HomeMethod *spec, SEL selector, Method meth
                 if ((window && DY778QuickCardIsOpen(window)) ||
                     (DY778Bool(DY778HomePullRefresh) &&
                      [DY778HomeObject(owner, "hpTopTabGetCurrentChannelID") isEqual:@"homepage_hot"])) {
-                    if (reason) *reason = @"DY778 已暂停下拉刷新";
+                    if (reason) *reason = @"DY778 已暫停下拉重新整理";
                     return NO;
                 }
                 return ((BOOL (*)(id, SEL, id, id __autoreleasing *))spec->original)(owner, selector, pan, reason);

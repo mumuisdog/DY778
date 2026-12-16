@@ -7,10 +7,10 @@ NSNotificationName const DY778FansQuerySessionChanged=@"DY778FansQuerySessionCha
 static NSMutableDictionary<NSString *,DY778FansQuerySession *> *DY778FansSessions;
 static dispatch_queue_t DY778FansHistoryQueue;
 NSString *DY778FansBeijingTime(NSDate *date) {
-    if (!date) return @"尚未开始";
+    if (!date) return @"尚未開始";
     NSDateFormatter *formatter=[NSDateFormatter new]; formatter.locale=[NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
     formatter.timeZone=[NSTimeZone timeZoneForSecondsFromGMT:8*3600]; formatter.dateFormat=@"yyyy-MM-dd HH:mm:ss";
-    return [[formatter stringFromDate:date] stringByAppendingString:@"（北京时间）"];
+    return [[formatter stringFromDate:date] stringByAppendingString:@"（北京時間）"];
 }
 static NSString *DY778FansHistoryDirectory(NSString *account) {
     if (!DY778FansUID(account)) return nil;
@@ -37,7 +37,7 @@ static NSArray *DY778FansResultKeys(void) {
 }
 - (instancetype)init {
     if (!(self=[super init])) return nil;
-    self.service=[DY778FansService new]; self.status=@"等待查询";
+    self.service=[DY778FansService new]; self.status=@"等待查詢";
     NSNotificationCenter *center=NSNotificationCenter.defaultCenter;
     [center addObserver:self selector:@selector(scopeChanged) name:DY778AccountScopeChangedNotification object:nil];
     [center addObserver:self selector:@selector(scopeChanged) name:DY778PreferencesChangedNotification object:nil];
@@ -80,7 +80,7 @@ static NSArray *DY778FansResultKeys(void) {
     session.anchor=[record[@"anchor"] isKindOfClass:NSDictionary.class] ? record[@"anchor"] : nil;
     session.entries=DY778FansLibraryNormalize(record[@"entries"],nil); if (!session.entries) return nil;
     session.startedAt=record[@"started"]; session.updatedAt=record[@"updated"]; session.complete=[record[@"complete"] boolValue];
-    session.status=session.complete ? @"已保存的查询结果" : @"查询已暂停，可继续上次进度";
+    session.status=session.complete ? @"已儲存的查詢結果" : @"查詢已暫停，可繼續上次進度";
     NSDictionary *result=record[@"result"];
     if ([result isKindOfClass:NSDictionary.class] && [result[@"person"] isKindOfClass:NSDictionary.class] && [result[@"libraryRows"] isKindOfClass:NSArray.class]) {
         session.result=[DY778FansResult new];
@@ -120,11 +120,11 @@ static NSArray *DY778FansResultKeys(void) {
 - (void)pause {
     if (!self.busy) return;
     self.resumeWhenActive=NO; self.generation++; [self.service cancel]; self.busy=NO;
-    self.status=@"查询已暂停，点击继续从未完成的主播开始"; [self publish:YES];
+    self.status=@"查詢已暫停，點擊繼續從未完成的主播開始"; [self publish:YES];
 }
 - (void)scopeChanged {
     if (self.busy && (!DY778AccountScopeMatches(self.account,self.accountGeneration) || !DY778Bool(@"fans.enabled"))) {
-        [self pause]; self.status=@"账号或设置已变化，进度已保存"; [self publish:YES];
+        [self pause]; self.status=@"帳號或設定已變化，進度已儲存"; [self publish:YES];
     }
     if (!DY778Bool(@"fans.enabled") || ![self.account isEqual:DY778AccountScopeCurrentID()]) self.resumeWhenActive=NO;
 }
@@ -138,7 +138,7 @@ static NSArray *DY778FansResultKeys(void) {
 - (void)resume {
     if (self.busy || self.complete || !DY778Bool(@"fans.enabled") || ![self.account isEqual:DY778AccountScopeCurrentID()] || UIApplication.sharedApplication.applicationState!=UIApplicationStateActive) return;
     self.accountGeneration=DY778AccountScopeGeneration(); NSUInteger token=++self.generation;
-    self.busy=YES; self.status=self.startedAt ? @"正在继续上次查询…" : @"正在查询主播库…";
+    self.busy=YES; self.status=self.startedAt ? @"正在繼續上次查詢…" : @"正在查詢主播庫…";
     if (!self.startedAt) self.startedAt=NSDate.date;
     __weak typeof(self) weakSelf=self;
     BOOL (^valid)(void)=^BOOL { return weakSelf && weakSelf.busy && weakSelf.generation==token && DY778AccountScopeMatches(weakSelf.account,weakSelf.accountGeneration); };
@@ -150,7 +150,7 @@ static NSArray *DY778FansResultKeys(void) {
         DY778FansQuerySession *self=weakSelf; self.busy=NO;
         if (result) { self.result=result; self.person=result.person ?: self.person; }
         self.complete=result.libraryComplete;
-        self.status=error.localizedDescription ?: (self.complete ? @"查询完成" : @"查询已暂停，可继续");
+        self.status=error.localizedDescription ?: (self.complete ? @"查詢完成" : @"查詢已暫停，可繼續");
         if (!self.complete && UIApplication.sharedApplication.applicationState!=UIApplicationStateActive) self.resumeWhenActive=YES;
         [self publish:YES];
     }];

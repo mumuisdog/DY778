@@ -176,7 +176,7 @@ void DY778InstallNowPlayingHooks(void) {
             if (DY778NowPlayingHookInstalled) DY778NowPlayingOriginalSetter = original;
             else imp_removeBlock(replacement);
         }
-        DY778RecordHook(@"DY778 播放 / 隐藏系统播放信息", DY778NowPlayingHookInstalled);
+        DY778RecordHook(@"DY778 播放 / 隱藏系統播放資訊", DY778NowPlayingHookInstalled);
 
         [NSNotificationCenter.defaultCenter addObserverForName:DY778PreferencesChangedNotification
             object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {

@@ -296,8 +296,8 @@ static BOOL DY778PresentationCallbackMatches(id callback) {
 static NSString *DY778PresentationFollowBlockReason(NSString *room) {
 
     if (![room isKindOfClass:NSString.class] || !room.length || !DY778LiveIdentityHasRoom(room)) return nil;
-    if (DY778LiveIdentityGuestForRoom(room)) return @"游客身份不能关注或取消关注，请切换为账号身份";
-    if (DY778LiveIdentityBlocksAutomationForRoom(room)) return @"身份切换中，请稍后再试";
+    if (DY778LiveIdentityGuestForRoom(room)) return @"遊客身份不能關注或取消關注，請切換為帳號身份";
+    if (DY778LiveIdentityBlocksAutomationForRoom(room)) return @"身份切換中，請稍後再試";
     return nil;
 }
 static NSError *DY778PresentationFollowError(NSString *reason) {

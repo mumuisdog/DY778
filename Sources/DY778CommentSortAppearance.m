@@ -86,7 +86,7 @@ BOOL DY778CommentSortSaveIconDataForStyle(NSData *data,UIUserInterfaceStyle styl
     NSData *png=image ? UIImagePNGRepresentation(image) : nil;
     if (!png.length || png.length>768*1024) {
         if (error) *error=[NSError errorWithDomain:@"DY778.CommentSortIcon" code:1 userInfo:@{
-            NSLocalizedDescriptionKey:@"无法读取图片：请选择不超过12MB的有效图片（最长边不超过16384像素）"}];
+            NSLocalizedDescriptionKey:@"無法讀取圖片：請選擇不超過12MB的有效圖片（最長邊不超過16384像素）"}];
         return NO;
     }
     DY778CommentSortInvalidateAppearance();
@@ -119,7 +119,7 @@ void DY778CommentSortResetAllAppearance(void) {
 UIButton *DY778CreateCommentSortButton(void) {
     UIButton *button=[UIButton buttonWithType:UIButtonTypeCustom];
     button.accessibilityIdentifier=@"DY778CommentSortButton";
-    button.accessibilityLabel=@"评论排序";
+    button.accessibilityLabel=@"評論排序";
     button.opaque=NO;
     button.adjustsImageWhenHighlighted=NO; button.adjustsImageWhenDisabled=NO;
     button.imageView.contentMode=UIViewContentModeScaleAspectFit;

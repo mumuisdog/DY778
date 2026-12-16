@@ -21,7 +21,7 @@ typedef NS_ENUM(NSUInteger, DY778ListKind) { DY778ListRecommendations, DY778List
 - (instancetype)initWithCollectsId:(NSNumber *)identifier withCollectsName:(NSString *)name;
 @end
 
-static NSString *DY778ListClearName(DY778ListKind kind) { return @[@"推荐", @"收藏", @"喜欢"][kind]; }
+static NSString *DY778ListClearName(DY778ListKind kind) { return @[@"推薦", @"收藏", @"喜歡"][kind]; }
 static NSString *DY778ListClearResponseClass(DY778ListKind kind) {
     return @[@"AWEFamiliarRecommendBatchDeleteResponseModel", @"AWEFavoriteCancelMultiFavoriteResponseModel", @"AWEUserLikesCancelMultiLikeResponseModel"][kind];
 }
@@ -92,7 +92,7 @@ static id DY778ListClearNetwork(DY778ListClearNetworkIMP original, id object, SE
     if (![receipt isKindOfClass:DY778ListClearReceipt.class]) return original(object, command, URL, parameters, modelClass, completion);
     if (receipt.intercepted) return nil;
     receipt.intercepted = YES;
-    if (!completion) { receipt.failureReason = @"取消回调不可用，尚未提交"; return nil; }
+    if (!completion) { receipt.failureReason = @"取消回呼不可用，尚未提交"; return nil; }
     NSString *urlText = [URL isKindOfClass:NSString.class] ? URL : ([URL isKindOfClass:NSURL.class] ? [URL absoluteString] : nil);
     NSString *path = urlText ? [NSURLComponents componentsWithString:urlText].percentEncodedPath : nil;
     BOOL methodMatches = command == NSSelectorFromString(receipt.kind == DY778ListRecommendations ?
@@ -121,7 +121,7 @@ static id DY778ListClearNetwork(DY778ListClearNetworkIMP original, id object, SE
         });
     };
     if (!requestMatches || !receipt.current || !receipt.current()) {
-        receipt.failureReason = @"请求核对未通过，尚未提交本批";
+        receipt.failureReason = @"請求核對未通過，尚未提交本批";
         wrapped(nil, [NSError errorWithDomain:@"DY778.ListClear" code:1 userInfo:nil]); return nil;
     }
     receipt.submitted = YES;
@@ -463,16 +463,16 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     }); return job;
 }
 - (BOOL)active { return _state.active; }
-- (void)background { [self stop:@"已切到后台，清理已停止"]; }
+- (void)background { [self stop:@"已切到背景，清理已停止"]; }
 - (void)settingsChanged {
     if (!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(), ^{ [self settingsChanged]; }); return; }
-    if (!DY778Bool(DY778ListClearEnabledKey)) [self stop:@"功能已关闭，清理已停止"];
+    if (!DY778Bool(DY778ListClearEnabledKey)) [self stop:@"功能已關閉，清理已停止"];
 }
 - (BOOL)current {
     if (!_state.active) return NO;
-    if (!DY778Bool(DY778ListClearEnabledKey)) { [self stop:@"功能已关闭，清理已停止"]; return NO; }
+    if (!DY778Bool(DY778ListClearEnabledKey)) { [self stop:@"功能已關閉，清理已停止"]; return NO; }
     if (![self.account isEqualToString:DY778CurrentAccountID()] || ![DY778Identifier(DY778Read(self.user,@"userID")) isEqualToString:self.account]) {
-        [self stop:@"账号已变化，清理已停止"]; return NO;
+        [self stop:@"帳號已變化，清理已停止"]; return NO;
     }
     if (UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) { [self background]; return NO; }
     return YES;
@@ -484,15 +484,15 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     if (!_state.active || !self.toastToken.length) return;
     NSString *name = DY778ListClearName(self.kind);
     NSString *text = _state.removing ? [NSString stringWithFormat:@"取消%@中 %lu/%lu", name, (unsigned long)_state.confirmed, (unsigned long)_state.total] :
-        [NSString stringWithFormat:@"读取%@中 · %lu 项", name, (unsigned long)_state.total];
-    if (self.verificationVisible) text = [NSString stringWithFormat:@"请完成抖音验证 · 已读取 %lu 项，进度保留",(unsigned long)_state.total];
-    else if (self.pauseReason.length) text = [NSString stringWithFormat:@"%@\n长按原列表或到列表清理设置查看",self.pauseReason];
+        [NSString stringWithFormat:@"讀取%@中 · %lu 項", name, (unsigned long)_state.total];
+    if (self.verificationVisible) text = [NSString stringWithFormat:@"請完成抖音驗證 · 已讀取 %lu 項，進度保留",(unsigned long)_state.total];
+    else if (self.pauseReason.length) text = [NSString stringWithFormat:@"%@\n長按原列表或到列表清理設定查看",self.pauseReason];
     if (self.collectionSelection && self.folder && !_state.removing && !self.pauseReason.length && !self.verificationVisible)
-        text = [NSString stringWithFormat:@"读取收藏夹 %lu/%lu · %@\n已读取 %lu 项作品",(unsigned long)self.folderIndex+1,(unsigned long)self.folders.count,
+        text = [NSString stringWithFormat:@"讀取收藏夾 %lu/%lu · %@\n已讀取 %lu 項作品",(unsigned long)self.folderIndex+1,(unsigned long)self.folders.count,
             DY778Read(self.folder,@"favoriteFolderName") ?: @"未命名",(unsigned long)_state.total];
     if (self.collectionSelection && self.collectionScope==DY778ListCollectionUnclassified && !_state.removing && !self.pauseReason.length && !self.verificationVisible)
-        text=self.classificationReady ? [NSString stringWithFormat:@"筛选未分类收藏中 · %lu 项",(unsigned long)self.snapshot.count] :
-            [NSString stringWithFormat:@"核对分类归属 %lu/%lu · %@\n已核对 %lu 项，尚未执行清理",(unsigned long)self.folderIndex+1,(unsigned long)self.folders.count,DY778Read(self.folder,@"favoriteFolderName") ?: @"未命名",(unsigned long)self.classifiedIDs.count];
+        text=self.classificationReady ? [NSString stringWithFormat:@"篩選未分類收藏中 · %lu 項",(unsigned long)self.snapshot.count] :
+            [NSString stringWithFormat:@"核對分類歸屬 %lu/%lu · %@\n已核對 %lu 項，尚未執行清理",(unsigned long)self.folderIndex+1,(unsigned long)self.folders.count,DY778Read(self.folder,@"favoriteFolderName") ?: @"未命名",(unsigned long)self.classifiedIDs.count];
     self.progressMessage = text;
     [NSNotificationCenter.defaultCenter postNotificationName:DY778ListClearChangedNotification object:self];
     NSString *token = self.toastToken; uint64_t generation = _state.generation;
@@ -500,7 +500,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     dispatch_block_t stopAction = ^{
         DY778ListClearJob *job = weakSelf;
         if (job && job->_state.active && job->_state.generation == generation && [job.toastToken isEqualToString:token])
-            [job stop:@"已停止后续清理"];
+            [job stop:@"已停止後續清理"];
     };
     if (beginning) DY778BeginProgressToast(@"listClear", token, text, stopAction);
     else DY778ShowProgressToast(@"listClear", token, text, stopAction);
@@ -520,8 +520,8 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     self.receipt.current = nil; self.receipt = nil; self.dataController = nil;
     self.pauseReason = nil; self.readCheckpoint = nil; self.verificationVisible = NO;
     self.snapshot = nil; self.seenIDs = nil; self.seenCursors = nil;
-    NSString *text = success ? message : [NSString stringWithFormat:@"%@\n已确认取消 %lu 项%@", message,
-        (unsigned long)_state.confirmed, uncertain ? @"，请刷新核对" : @""];
+    NSString *text = success ? message : [NSString stringWithFormat:@"%@\n已確認取消 %lu 項%@", message,
+        (unsigned long)_state.confirmed, uncertain ? @"，請重新整理核對" : @""];
     self.progressMessage = text;
     [NSNotificationCenter.defaultCenter postNotificationName:DY778ListClearChangedNotification object:self];
     DY778FinishProgressToast(@"listClear", token, text, success);
@@ -555,7 +555,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
         self.timeoutAt = CACurrentMediaTime() + 30; [self updateProgress];
     }
     if (_state.waiting && !self.pauseReason.length && CACurrentMediaTime() >= self.timeoutAt) {
-        self.pauseReason = _state.removing ? @"本批结果尚未返回，等待官方回执；不会重复提交" : @"本页尚未返回，进度已保留；完成验证后等待返回";
+        self.pauseReason = _state.removing ? @"本批結果尚未返回，等待官方回執；不會重複提交" : @"本頁尚未返回，進度已保留；完成驗證後等待返回";
         [self updateProgress];
     }
     if (!DY778ListClearMayAdvance(_state.active,_state.waiting,self.pauseReason.length,foreground,verifying,CACurrentMediaTime(),self.nextStepAt)) return;
@@ -563,7 +563,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
 }
 - (void)resumeReading {
     if (![self current] || !self.pauseReason.length || _state.removing || _state.waiting) return;
-    if (DY778ListClearVerificationVisible()) { DY778Toast(@"请先完成抖音验证，再继续读取"); return; }
+    if (DY778ListClearVerificationVisible()) { DY778Toast(@"請先完成抖音驗證，再繼續讀取"); return; }
     id reader=nil;
     if (self.folderReader) {
         [self.folderRequest cancel]; self.folderRequest=nil;
@@ -580,35 +580,35 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
             else reader=cls && [cls instancesRespondToSelector:NSSelectorFromString(@"initWithUserID:")] ? [[cls alloc] initWithUserID:self.account] : nil;
         } @catch (__unused NSException *exception) { reader=nil; }
         BOOL configured=reader && (self.kind==DY778ListCollections ? DY778Write(reader,@"user",self.user) : DY778Write(reader,@"isCurrentUser",@YES));
-        if (!configured) { [self stop:@"列表无法重新初始化，请重新读取"]; return; }
+        if (!configured) { [self stop:@"列表無法重新初始化，請重新讀取"]; return; }
     }
     for (NSString *key in self.readCheckpoint) {
-        if (!DY778Write(reader,key,self.readCheckpoint[key])) { [self stop:@"分页位置无法恢复，请重新读取"]; return; }
+        if (!DY778Write(reader,key,self.readCheckpoint[key])) { [self stop:@"分頁位置無法恢復，請重新讀取"]; return; }
     }
-    if (!DY778Write(reader,@"dataSource",[self.readModelsCheckpoint mutableCopy] ?: [NSMutableArray new])) { [self stop:@"列表状态无法恢复，请重新读取"]; return; }
+    if (!DY778Write(reader,@"dataSource",[self.readModelsCheckpoint mutableCopy] ?: [NSMutableArray new])) { [self stop:@"列表狀態無法恢復，請重新讀取"]; return; }
     if (!self.folderReader) self.dataController=reader;
     NSTimeInterval now=CACurrentMediaTime(); NSTimeInterval retryDelay=MAX(3.0,self.nextStepAt-now);
     self.pauseReason = nil; self.slowed = YES; self.nextStepAt = now+retryDelay; [self updateProgress];
 }
 - (void)showTaskFrom:(UIViewController *)source {
     if (!_state.active || !source || source.presentedViewController) return;
-    NSString *status = self.pauseReason ?: (_state.removing ? @"正在按已读取范围取消记录" : @"正在读取本次选择的范围");
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%@清理进度",DY778ListClearName(self.kind)]
-        message:[NSString stringWithFormat:@"%@\n已读取 %lu 项，已确认取消 %lu 项。\n可在抖音内切换页面；退到后台会停止。",status,(unsigned long)_state.total,(unsigned long)_state.confirmed] preferredStyle:UIAlertControllerStyleAlert];
+    NSString *status = self.pauseReason ?: (_state.removing ? @"正在按已讀取範圍取消記錄" : @"正在讀取本次選擇的範圍");
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%@清理進度",DY778ListClearName(self.kind)]
+        message:[NSString stringWithFormat:@"%@\n已讀取 %lu 項，已確認取消 %lu 項。\n可在抖音內切換頁面；退到背景會停止。",status,(unsigned long)_state.total,(unsigned long)_state.confirmed] preferredStyle:UIAlertControllerStyleAlert];
     uint64_t generation = _state.generation;
     __weak UIAlertController *weakTaskAlert=alert;
-    if (self.pauseReason.length && !_state.waiting && !_state.removing && self.snapshot.count<self.readLimit) [alert addAction:[UIAlertAction actionWithTitle:@"重试当前读取" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    if (self.pauseReason.length && !_state.waiting && !_state.removing && self.snapshot.count<self.readLimit) [alert addAction:[UIAlertAction actionWithTitle:@"重試目前讀取" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         if (self->_state.active && self->_state.generation == generation) [self resumeReading];
     }]];
-    if (self.pauseReason.length && !_state.waiting && !_state.removing && self.snapshot.count && (!self.collectionSelection || self.collectionScope!=DY778ListCollectionUnclassified || self.classificationReady)) [alert addAction:[UIAlertAction actionWithTitle:@"仅清理已读取范围…" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
+    if (self.pauseReason.length && !_state.waiting && !_state.removing && self.snapshot.count && (!self.collectionSelection || self.collectionScope!=DY778ListCollectionUnclassified || self.classificationReady)) [alert addAction:[UIAlertAction actionWithTitle:@"僅清理已讀取範圍…" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
         [weakTaskAlert dismissViewControllerAnimated:YES completion:^{
-            DY778Confirm(source,@"清理已读取的作品？",[NSString stringWithFormat:@"后续列表尚未读取。本次仅取消已读取的 %lu 项%@，其余作品保留。",(unsigned long)self.snapshot.count,DY778ListClearName(self.kind)],@"确认清理已读范围",YES,^{
+            DY778Confirm(source,@"清理已讀取的作品？",[NSString stringWithFormat:@"後續列表尚未讀取。本次僅取消已讀取的 %lu 項%@，其餘作品保留。",(unsigned long)self.snapshot.count,DY778ListClearName(self.kind)],@"確認清理已讀範圍",YES,^{
                 if (self->_state.active && self->_state.generation==generation && !self->_state.waiting && !self->_state.removing) [self beginRemoval];
             });
         }];
     }]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"停止本次任务" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
-        if (self->_state.active && self->_state.generation == generation) [self stop:@"已停止后续清理"];
+    [alert addAction:[UIAlertAction actionWithTitle:@"停止本次任務" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
+        if (self->_state.active && self->_state.generation == generation) [self stop:@"已停止後續清理"];
     }]];
     [alert addAction:[UIAlertAction actionWithTitle:@"返回" style:UIAlertActionStyleCancel handler:nil]];
     DY778StyleController(alert); alert.view.tintColor = DY778Accent(); [source presentViewController:alert animated:YES completion:nil];
@@ -622,7 +622,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     self.nextFirst = first;
     id reader=self.folderReader ?: self.dataController;
     if ([DY778Read(reader,@"isRequestOnAir") boolValue]) {
-        self.pauseReason=@"列表请求仍在进行，暂不重复提交；可稍后重试"; [self updateProgress]; return;
+        self.pauseReason=@"列表請求仍在進行，暫不重複提交；可稍後重試"; [self updateProgress]; return;
     }
     NSMutableDictionary *checkpoint = [NSMutableDictionary new];
     NSMutableArray *checkpointKeys=[NSMutableArray arrayWithArray:@[@"cursor",@"maxCursor",@"minCursor",@"maxRequestCursor",@"minRequestCursor",@"initialMinRequestCursor",@"refreshHasMore",@"loadmoreHasMore",@"refreshHasPrevious",@"loadPreviousHasPrevious",@"hasMore"]];
@@ -639,7 +639,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     uint64_t ticket = DY778ListClearIssue(&_state), generation = _state.generation;
     if (!ticket) return;
     SEL selector = NSSelectorFromString(first ? @"refreshWithCompletion:" : @"loadMoreWithCompletion:");
-    if (!DY778ListClearObjectArguments(reader, selector, 3)) { [self stop:@"当前版本的列表读取接口不可用，尚未执行取消"]; return; }
+    if (!DY778ListClearObjectArguments(reader, selector, 3)) { [self stop:@"目前版本的列表讀取介面不可用，尚未執行取消"]; return; }
     self.requestStartedAt = CACurrentMediaTime(); self.timeoutAt = self.requestStartedAt + 30;
     __weak typeof(self) weakSelf = self;
     __block NSNumber *folderMore = nil;
@@ -653,7 +653,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
             if (error || ![items isKindOfClass:NSArray.class]) {
                 job.readRetryCount=MIN(job.readRetryCount+1,(NSUInteger)3);
                 job.nextStepAt=CACurrentMediaTime()+DY778ListClearReadRetryDelay(job.readRetryCount);
-                job.pauseReason = DY778ListClearVerificationVisible() ? @"检测到抖音验证，读取已暂停；完成验证后可继续" : @"列表读取请求未成功，尚未执行取消；请检查网络后重试";
+                job.pauseReason = DY778ListClearVerificationVisible() ? @"檢測到抖音驗證，讀取已暫停；完成驗證後可繼續" : @"列表讀取請求未成功，尚未執行取消；請檢查網路後重試";
                 job.slowed = YES; [job updateProgress]; return;
             }
             job.pauseReason = nil; job.readRetryCount=0;
@@ -670,18 +670,18 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
                 [job.seenIDs addObject:identifier]; [job.snapshot addObject:model];
             }
             id moreValue = job.folderReader ? folderMore : DY778ListMore(job.dataController);
-            if (![moreValue isKindOfClass:NSNumber.class]) { job->_state.total=job.snapshot.count; job.pauseReason=@"分页状态暂不可用，已保留读取结果"; [job updateProgress]; return; }
+            if (![moreValue isKindOfClass:NSNumber.class]) { job->_state.total=job.snapshot.count; job.pauseReason=@"分頁狀態暫不可用，已保留讀取結果"; [job updateProgress]; return; }
             BOOL more = [moreValue boolValue]; NSString *cursor = job.folderReader ? folderCursor : [job cursor];
             BOOL advanced = cursor.length && ![job.seenCursors containsObject:cursor];
             if (cursor.length) [job.seenCursors addObject:cursor];
             if (job.collectionSelection && (job.folderReader || job.collectionScope==DY778ListCollectionUnclassified) && items.count) job->_state.emptyPages=0;
             DY778ListClearDecision decision = DY778ListClearLimitedPage(&job->_state, job.snapshot.count - before, more, advanced, job.readLimit);
             [job updateProgress];
-            if (decision == DY778ListClearLimit) { [job stop:@"已到本次读取上限，尚未执行取消，请减少读取数量"]; return; }
-            if (decision == DY778ListClearNoProgress || decision == DY778ListClearInvalid) { job.pauseReason=@"本页未返回新的分页位置，已保留读取结果"; job.slowed=YES; [job updateProgress]; return; }
+            if (decision == DY778ListClearLimit) { [job stop:@"已到本次讀取上限，尚未執行取消，請減少讀取數量"]; return; }
+            if (decision == DY778ListClearNoProgress || decision == DY778ListClearInvalid) { job.pauseReason=@"本頁未返回新的分頁位置，已保留讀取結果"; job.slowed=YES; [job updateProgress]; return; }
             if (decision == DY778ListClearComplete) {
                 if (job.collectionSelection && job.snapshot.count>=job.readLimit && (capped || more || (job.folderReader && job.folderIndex+1<job.folders.count))) {
-                    job.pauseReason=@"已达单次读取上限，尚未清理；可在进度中确认仅清理已读范围"; [job updateProgress]; return;
+                    job.pauseReason=@"已達單次讀取上限，尚未清理；可在進度中確認僅清理已讀範圍"; [job updateProgress]; return;
                 }
                 [job completeReadScope]; return;
             }
@@ -707,10 +707,10 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
             }];
         } else ((void (*)(id, SEL, id))objc_msgSend)(reader, selector, completion);
     }
-    @catch (__unused NSException *exception) { [self stop:@"列表读取未能完成，尚未执行任何取消"]; }
+    @catch (__unused NSException *exception) { [self stop:@"列表讀取未能完成，尚未執行任何取消"]; }
 }
 - (void)readClassificationItems:(NSArray *)items disabled:(id)disabled more:(NSNumber *)more cursor:(NSString *)cursor {
-    if (![more isKindOfClass:NSNumber.class]) { self.pauseReason=@"分类分页状态暂不可用，未执行清理；请继续读取"; [self updateProgress]; return; }
+    if (![more isKindOfClass:NSNumber.class]) { self.pauseReason=@"分類分頁狀態暫不可用，未執行清理；請繼續讀取"; [self updateProgress]; return; }
     NSMutableSet *pageIDs=[NSMutableSet new]; BOOL invalid=NO;
     Class awemeClass=NSClassFromString(@"AWEAwemeModel");
     for (id model in items) {
@@ -722,18 +722,18 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     if ([disabled isKindOfClass:NSArray.class]) for (id value in disabled) {
         NSString *identifier=DY778ListClearID(value); if (!identifier) { invalid=YES; break; } [pageIDs addObject:identifier];
     }
-    if (invalid) { self.pauseReason=@"部分作品的分类归属无法确认，未执行清理；请重试或选择明确的文件夹"; [self updateProgress]; return; }
+    if (invalid) { self.pauseReason=@"部分作品的分類歸屬無法確認，未執行清理；請重試或選擇明確的資料夾"; [self updateProgress]; return; }
     [pageIDs minusSet:self.classifiedIDs];
     if (self.classifiedIDs.count+pageIDs.count>DY778_LIST_CLEAR_MAX_ITEMS) {
-        self.pauseReason=@"分类核对已达单次上限，未执行清理；请改为分批选择文件夹"; [self updateProgress]; return;
+        self.pauseReason=@"分類核對已達單次上限，未執行清理；請改為分批選擇資料夾"; [self updateProgress]; return;
     }
     BOOL advanced=cursor.length && ![self.seenCursors containsObject:cursor];
     if (cursor.length) [self.seenCursors addObject:cursor];
     if (items.count || [disabled count]) _state.emptyPages=0;
     DY778ListClearDecision decision=DY778ListClearPage(&_state,pageIDs.count,more.boolValue,advanced);
-    if (decision==DY778ListClearLimit || decision==DY778ListClearInvalid) { [self stop:@"分类核对未能完整完成，尚未执行清理"]; return; }
+    if (decision==DY778ListClearLimit || decision==DY778ListClearInvalid) { [self stop:@"分類核對未能完整完成，尚未執行清理"]; return; }
     [self.classifiedIDs unionSet:pageIDs];
-    if (decision==DY778ListClearNoProgress) { self.pauseReason=@"分类分页未正常推进，未执行清理；可继续读取"; self.slowed=YES; [self updateProgress]; return; }
+    if (decision==DY778ListClearNoProgress) { self.pauseReason=@"分類分頁未正常推進，未執行清理；可繼續讀取"; self.slowed=YES; [self updateProgress]; return; }
     if (decision==DY778ListClearComplete) { [self completeReadScope]; return; }
     self.nextFirst=NO; self.readCheckpoint=nil;
     self.nextStepAt=CACurrentMediaTime()+DY778ListClearDelay(NO,_state.pages,self.slowed); [self updateProgress];
@@ -742,10 +742,10 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     self.folderReader=nil;
     if (!self.folder) return YES;
     id allocated=[NSClassFromString(@"AWEFavoriteFileVideoDataController") alloc];
-    if (!DY778ListMethod(allocated,@"initWithCollectsId:withCollectsName:","@","@@")) { [self stop:@"当前版本的收藏分类接口不可用"]; return NO; }
+    if (!DY778ListMethod(allocated,@"initWithCollectsId:withCollectsName:","@","@@")) { [self stop:@"目前版本的收藏分類介面不可用"]; return NO; }
     @try { self.folderReader=[allocated initWithCollectsId:DY778Read(self.folder,@"favoriteFolderID") withCollectsName:DY778Read(self.folder,@"favoriteFolderName")]; }
     @catch (__unused NSException *exception) { }
-    if (!self.folderReader) { [self stop:@"收藏分类准备失败"]; return NO; }
+    if (!self.folderReader) { [self stop:@"收藏分類準備失敗"]; return NO; }
     return YES;
 }
 - (void)completeReadScope {
@@ -763,14 +763,14 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
         self.nextStepAt=CACurrentMediaTime()+1.5; [self updateProgress]; return;
     }
     if (!self.snapshot.count) {
-        [self finish:self.hasUnavailableItems ? @"部分作品无法读取，请手动核对" : @"当前没有可清理的作品" success:!self.hasUnavailableItems uncertain:NO]; return;
+        [self finish:self.hasUnavailableItems ? @"部分作品無法讀取，請手動核對" : @"目前沒有可清理的作品" success:!self.hasUnavailableItems uncertain:NO]; return;
     }
     [self beginRemoval];
 }
 - (void)beginRemoval {
     if (![self current] || _state.waiting || _state.removing || !self.snapshot.count) return;
     if (self.collectionSelection && self.collectionScope==DY778ListCollectionUnclassified && !self.classificationReady) {
-        self.pauseReason=@"分类归属尚未核对完成，不能开始清理"; [self updateProgress]; return;
+        self.pauseReason=@"分類歸屬尚未核對完成，不能開始清理"; [self updateProgress]; return;
     }
     if (self.reverseOrder) self.snapshot=[[[self.snapshot reverseObjectEnumerator] allObjects] mutableCopy];
     _state.total=self.snapshot.count; _state.removing=YES; self.readCheckpoint=nil; self.readModelsCheckpoint=nil; self.pauseReason=nil;
@@ -779,16 +779,16 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
 - (void)removeNextBatch {
     if (![self current]) return;
     NSUInteger offset = _state.confirmed;
-    if (offset >= self.snapshot.count) { [self stop:@"列表状态已变化，请返回原列表核对"]; return; }
+    if (offset >= self.snapshot.count) { [self stop:@"列表狀態已變化，請返回原列表核對"]; return; }
     NSUInteger count = MIN((NSUInteger)DY778_LIST_CLEAR_BATCH, self.snapshot.count - offset);
     NSArray *models = [self.snapshot subarrayWithRange:NSMakeRange(offset, count)];
     NSMutableSet *ids = [NSMutableSet set]; NSMutableArray *paths = [NSMutableArray array];
     for (NSUInteger index = 0; index < models.count; index++) {
         NSString *identifier = DY778ListClearID(DY778Read(models[index], @"itemID"));
-        if (!identifier || [ids containsObject:identifier]) { [self stop:@"作品标识已变化，已停止后续处理"]; return; }
+        if (!identifier || [ids containsObject:identifier]) { [self stop:@"作品標識已變化，已停止後續處理"]; return; }
         [ids addObject:identifier]; [paths addObject:[NSIndexPath indexPathForItem:(NSInteger)index inSection:0]];
     }
-    if (!DY778Write(self.dataController, @"dataSource", [models mutableCopy])) { [self stop:@"当前版本无法准备取消操作，已停止后续处理"]; return; }
+    if (!DY778Write(self.dataController, @"dataSource", [models mutableCopy])) { [self stop:@"目前版本無法準備取消操作，已停止後續處理"]; return; }
     uint64_t ticket = DY778ListClearIssue(&_state), generation = _state.generation;
     if (!ticket) return;
     DY778ListClearReceipt *receipt = [DY778ListClearReceipt new]; receipt.kind = self.kind; receipt.expectedIDs = ids; self.receipt = receipt;
@@ -809,15 +809,15 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
             DY778ListClearDecision result = DY778ListClearBatchResult(&job->_state, count, receipt.failedIDs.count, verified);
             receipt.current = nil;
             if (result == DY778ListClearInvalid) {
-                [job finish:receipt.failureReason ?: @"本批结果未能确认，已停止" success:NO uncertain:receipt.submitted]; return;
+                [job finish:receipt.failureReason ?: @"本批結果未能確認，已停止" success:NO uncertain:receipt.submitted]; return;
             }
             if (result == DY778ListClearPartial) {
-                [job finish:[NSString stringWithFormat:@"本批 %lu 项未能取消，已停止", (unsigned long)receipt.failedIDs.count] success:NO uncertain:NO]; return;
+                [job finish:[NSString stringWithFormat:@"本批 %lu 項未能取消，已停止", (unsigned long)receipt.failedIDs.count] success:NO uncertain:NO]; return;
             }
             [job updateProgress];
             if (result == DY778ListClearComplete) {
-                NSString *message = [NSString stringWithFormat:@"已取消%@ %lu 项%@", DY778ListClearName(job.kind), (unsigned long)job->_state.confirmed,
-                    job.hasUnavailableItems ? @"\n部分条目需手动核对" : @""];
+                NSString *message = [NSString stringWithFormat:@"已取消%@ %lu 項%@", DY778ListClearName(job.kind), (unsigned long)job->_state.confirmed,
+                    job.hasUnavailableItems ? @"\n部分條目需手動核對" : @""];
                 [job finish:message success:YES uncertain:NO]; return;
             }
             job.receipt = nil;
@@ -828,17 +828,17 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     id previous = threadState[DY778ListClearScopeKey]; threadState[DY778ListClearScopeKey] = receipt;
     @try {
         ((void (*)(id, SEL, id, id))objc_msgSend)(self.dataController, NSSelectorFromString(@"removeItemsAtIndexPaths:completion:"), paths, completion);
-    } @catch (__unused NSException *exception) { [self stop:@"取消操作未能正常完成，已停止后续处理"]; }
+    } @catch (__unused NSException *exception) { [self stop:@"取消操作未能正常完成，已停止後續處理"]; }
     @finally {
         if (previous) threadState[DY778ListClearScopeKey] = previous; else [threadState removeObjectForKey:DY778ListClearScopeKey];
     }
     if (_state.active && _state.generation == generation) {
-        if (!receipt.intercepted) [self finish:@"未捕获本批请求，已停止" success:NO uncertain:YES];
+        if (!receipt.intercepted) [self finish:@"未捕獲本批請求，已停止" success:NO uncertain:YES];
         else if (!receipt.submitted && receipt.failureReason.length) [self stop:receipt.failureReason];
     }
 }
 - (void)startKind:(DY778ListKind)kind user:(id)user owner:(UIViewController *)owner mergedContainer:(UIViewController *)mergedContainer {
-    if (_state.active || !DY778ListAcquire(self)) { DY778Toast(@"已有清理任务正在进行，请先完成或停止"); return; }
+    if (_state.active || !DY778ListAcquire(self)) { DY778Toast(@"已有清理任務正在進行，請先完成或停止"); return; }
     self.kind = kind; self.account = DY778CurrentAccountID(); self.user = user; self.owner = owner;
     self.mergedContainer = mergedContainer;
     self.classificationReady=!self.collectionSelection || self.collectionScope!=DY778ListCollectionUnclassified || !self.folders.count;
@@ -848,25 +848,25 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     self.nextFirst = YES; self.nextStepAt = CACurrentMediaTime();
     if (!self.readLimit) self.readLimit = DY778_LIST_CLEAR_DEFAULT_ITEMS;
     DY778ListClearBegin(&_state); [self updateProgressBeginning:YES];
-    if (![self current] || (!self.fromSettings && (!DY778ListClearOwnProfile(owner,self.account,NULL) || !DY778ListClearProfileVisible(owner))) || ![DY778Identifier(DY778Read(user, @"userID")) isEqualToString:self.account]) { [self stop:@"账号资料已变化，请返回自己的主页重试"]; return; }
+    if (![self current] || (!self.fromSettings && (!DY778ListClearOwnProfile(owner,self.account,NULL) || !DY778ListClearProfileVisible(owner))) || ![DY778Identifier(DY778Read(user, @"userID")) isEqualToString:self.account]) { [self stop:@"帳號資料已變化，請返回自己的主頁重試"]; return; }
     if ((kind == DY778ListRecommendations && !DY778ListClearPostReady) || (kind != DY778ListRecommendations && !DY778ListClearGetReady)) {
-        [self stop:@"当前版本的结果校验接口不可用，尚未执行取消"]; return;
+        [self stop:@"目前版本的結果校驗介面不可用，尚未執行取消"]; return;
     }
     NSString *className = @[@"AWEFamiliarRecommendWorkDataController", @"AWEFavoriteAwemeDataController", @"AWEUserLikesDataManager"][kind];
     Class cls = NSClassFromString(className);
     @try {
         if (kind == DY778ListRecommendations) {
             NSString *secID = DY778Identifier(DY778Read(user, @"secUserID"));
-            if (!secID.length || ![cls instancesRespondToSelector:@selector(initWithSecUserID:)]) { [self stop:@"未能读取当前账号的完整资料，尚未执行取消"]; return; }
+            if (!secID.length || ![cls instancesRespondToSelector:@selector(initWithSecUserID:)]) { [self stop:@"未能讀取目前帳號的完整資料，尚未執行取消"]; return; }
             self.dataController = [[cls alloc] initWithSecUserID:secID];
         } else if (kind == DY778ListLikes) {
-            if (![cls instancesRespondToSelector:@selector(initWithUserID:)]) { [self stop:@"当前版本的喜欢列表接口不可用"]; return; }
+            if (![cls instancesRespondToSelector:@selector(initWithUserID:)]) { [self stop:@"目前版本的喜歡列表介面不可用"]; return; }
             self.dataController = [[cls alloc] initWithUserID:self.account];
         } else { self.dataController = [[cls alloc] init]; }
-    } @catch (__unused NSException *exception) { [self stop:@"列表准备失败，尚未执行取消"]; return; }
+    } @catch (__unused NSException *exception) { [self stop:@"列表準備失敗，尚未執行取消"]; return; }
     BOOL configured = kind == DY778ListCollections ? DY778Write(self.dataController, @"user", user) : DY778Write(self.dataController, @"isCurrentUser", @YES);
     if (!configured || !DY778ListClearObjectArguments(self.dataController, NSSelectorFromString(@"removeItemsAtIndexPaths:completion:"), 4)) {
-        [self stop:@"当前版本的批量取消接口不可用，尚未执行取消"]; return;
+        [self stop:@"目前版本的批次取消介面不可用，尚未執行取消"]; return;
     }
     if (![self prepareFolderReader]) return;
     self.snapshot = [NSMutableArray array]; self.seenIDs = [NSMutableSet set]; self.seenCursors = [NSMutableSet set];
@@ -883,23 +883,23 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
     if (!owner || owner.presentedViewController || _state.active) return;
     NSString *name = DY778ListClearName(kind), *account = DY778CurrentAccountID();
     BOOL settings=self.fromSettings; id folder=self.folder;
-    NSString *scope = limit == DY778_LIST_CLEAR_MAX_ITEMS ? @"全部可读取作品（最多30000项）" : [NSString stringWithFormat:@"列表前 %lu 项可读取作品",(unsigned long)limit];
-    NSString *message = [NSString stringWithFormat:@"将读取%@，然后取消对应%@。不会删除作品，无法一键撤销。%@\n\n按抖音返回的列表顺序读取，通常为最近记录在前；倒序只改变本次已读取范围内的清理顺序，不代表全列表最旧记录。\n\n可返回首页正常浏览。遇到验证时保留进度，请完成官方验证；退到后台、切换账号或关闭功能会停止。",scope,name,kind == DY778ListCollections ? @"仅处理作品收藏。" : @""];
-    if (self.folder) message=[NSString stringWithFormat:@"收藏夹：%@\n将取消该夹内选定作品的收藏，作品也会从其他收藏位置移除；收藏夹本身保留。\n\n%@",DY778Read(self.folder,@"favoriteFolderName") ?: @"未命名",message];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"确认清理%@",name] message:message preferredStyle:UIAlertControllerStyleAlert];
+    NSString *scope = limit == DY778_LIST_CLEAR_MAX_ITEMS ? @"全部可讀取作品（最多30000項）" : [NSString stringWithFormat:@"列表前 %lu 項可讀取作品",(unsigned long)limit];
+    NSString *message = [NSString stringWithFormat:@"將讀取%@，然後取消對應%@。不會刪除作品，無法一鍵撤銷。%@\n\n按抖音返回的列表順序讀取，通常為最近記錄在前；倒序只改變本次已讀取範圍內的清理順序，不代表全列表最舊記錄。\n\n可返回首頁正常瀏覽。遇到驗證時保留進度，請完成官方驗證；退到背景、切換帳號或關閉功能會停止。",scope,name,kind == DY778ListCollections ? @"僅處理作品收藏。" : @""];
+    if (self.folder) message=[NSString stringWithFormat:@"收藏夾：%@\n將取消該夾內選定作品的收藏，作品也會從其他收藏位置移除；收藏夾本身保留。\n\n%@",DY778Read(self.folder,@"favoriteFolderName") ?: @"未命名",message];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"確認清理%@",name] message:message preferredStyle:UIAlertControllerStyleAlert];
     __weak UIViewController *weakOwner = owner, *weakMerged = merged;
     __weak UIAlertController *weakConfirmation=alert;
     for (NSNumber *reverse in @[@NO,@YES]) {
-        [alert addAction:[UIAlertAction actionWithTitle:reverse.boolValue ? @"倒序清理已读取范围" : @"按列表顺序清理" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
+        [alert addAction:[UIAlertAction actionWithTitle:reverse.boolValue ? @"倒序清理已讀取範圍" : @"按列表順序清理" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
             [weakConfirmation dismissViewControllerAnimated:YES completion:^{
-                if (!DY778Bool(DY778ListClearEnabledKey) || ![account isEqual:DY778CurrentAccountID()] || (!settings && !DY778ListClearOwnProfile(weakOwner,account,NULL)) || self->_state.active) { DY778Toast(@"账号或任务已变化，请重新操作"); return; }
+                if (!DY778Bool(DY778ListClearEnabledKey) || ![account isEqual:DY778CurrentAccountID()] || (!settings && !DY778ListClearOwnProfile(weakOwner,account,NULL)) || self->_state.active) { DY778Toast(@"帳號或任務已變化，請重新操作"); return; }
                 self.fromSettings=settings; self.folder=folder; self.collectionSelection=NO; self.folders=nil; self.selectedFolderIDs=nil; self.collectionScope=folder ? DY778ListCollectionFolders : DY778ListCollectionAll;
                 self.readLimit = limit; self.reverseOrder = reverse.boolValue;
                 [self startKind:kind user:user owner:weakOwner mergedContainer:weakMerged];
             }];
         }]];
     }
-    [alert addAction:[UIAlertAction actionWithTitle:@"暂不操作" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"暫不操作" style:UIAlertActionStyleCancel handler:nil]];
     DY778StyleController(alert); alert.view.tintColor = DY778Accent(); [owner presentViewController:alert animated:YES completion:nil];
 }
 - (void)longPress:(UILongPressGestureRecognizer *)gesture {
@@ -910,11 +910,11 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
 }
 - (void)chooseKind:(DY778ListKind)kind user:(id)user owner:(UIViewController *)owner merged:(UIViewController *)mergedContainer settings:(BOOL)settings folder:(id)folder {
     if (_state.active) { [self showTaskFrom:owner]; return; }
-    if (!owner || owner.presentedViewController || ![DY778ListID(DY778Read(user,@"userID")) isEqual:DY778CurrentAccountID()]) { DY778Toast(@"请先登录当前账号并刷新账号资料"); return; }
+    if (!owner || owner.presentedViewController || ![DY778ListID(DY778Read(user,@"userID")) isEqual:DY778CurrentAccountID()]) { DY778Toast(@"請先登入目前帳號並重新整理帳號資料"); return; }
     NSString *account=DY778CurrentAccountID();
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"本次读取多少%@？",DY778ListClearName(kind)]
-        message:@"建议分批处理，默认200项。输入1–30000，或选择全部；先读取所选范围，再进行清理。减少单次读取量可减少连续请求，平台仍可能要求验证。" preferredStyle:UIAlertControllerStyleAlert];
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.text = @"200"; field.placeholder = @"本次读取数量"; field.keyboardType = UIKeyboardTypeNumberPad; field.accessibilityLabel = @"本次读取数量"; }];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"本次讀取多少%@？",DY778ListClearName(kind)]
+        message:@"建議分批處理，預設200項。輸入1–30000，或選擇全部；先讀取所選範圍，再進行清理。減少單次讀取量可減少連續請求，平台仍可能要求驗證。" preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.text = @"200"; field.placeholder = @"本次讀取數量"; field.keyboardType = UIKeyboardTypeNumberPad; field.accessibilityLabel = @"本次讀取數量"; }];
     __weak UIAlertController *weakAlert = alert; __weak UIViewController *weakOwner = owner, *weakMerged = mergedContainer;
     void (^choose)(NSUInteger) = ^(NSUInteger count) {
         [weakAlert dismissViewControllerAnimated:YES completion:^{
@@ -924,10 +924,10 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
             [self confirmKind:kind user:user owner:weakOwner merged:weakMerged limit:count];
         }];
     };
-    [alert addAction:[UIAlertAction actionWithTitle:@"读取指定数量" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:@"讀取指定數量" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         NSString *text = [weakAlert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         size_t count = 0;
-        if (!DY778ListClearParseLimit(text.UTF8String,&count)) { DY778Toast(@"请输入1–30000之间的整数"); return; }
+        if (!DY778ListClearParseLimit(text.UTF8String,&count)) { DY778Toast(@"請輸入1–30000之間的整數"); return; }
         choose(count);
     }]];
     [alert addAction:[UIAlertAction actionWithTitle:@"全部" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { choose(DY778_LIST_CLEAR_MAX_ITEMS); }]];
@@ -947,7 +947,7 @@ static BOOL DY778ListClearTargetForView(UIView *view, UIViewController **ownerOu
 NSDictionary *DY778ListCollectionTaskState(void) { return [DY778ListClearJob.shared collectionState]; }
 BOOL DY778ListStartCollectionClear(NSArray *folders, DY778ListCollectionScope scope, UIViewController *source) {
     DY778ListClearJob *job=DY778ListClearJob.shared; NSString *account=DY778CurrentAccountID(); id user=DY778ListCurrentUser();
-    if (!source || !account.length || !user) { DY778Toast(@"账号资料已变化，请重新进入"); return NO; }
+    if (!source || !account.length || !user) { DY778Toast(@"帳號資料已變化，請重新進入"); return NO; }
     if (![folders isKindOfClass:NSArray.class] || folders.count>2000 || scope>DY778ListCollectionFolders || (scope==DY778ListCollectionFolders && !folders.count)) return NO;
     NSMutableArray *scopes=[NSMutableArray new], *ids=[NSMutableArray new];
     if (scope!=DY778ListCollectionAll) for (id folder in folders) {
@@ -956,17 +956,17 @@ BOOL DY778ListStartCollectionClear(NSArray *folders, DY778ListCollectionScope sc
         if (!countKnown && [countValue isKindOfClass:NSString.class] && [[countValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] isEqual:@"0"]) { countKnown=YES; itemCount=0; }
         if (scope==DY778ListCollectionUnclassified && DY778ListClearSkipEmptyFolder(countKnown,itemCount)) continue;
         NSString *fid=DY778ListID(DY778Read(folder,@"favoriteFolderID")), *author=DY778ListID(DY778Read(folder,@"authorID"));
-        if (!fid || (author && ![author isEqual:account])) { DY778Toast(@"收藏夹信息已变化，请重新读取"); return NO; }
+        if (!fid || (author && ![author isEqual:account])) { DY778Toast(@"收藏夾資訊已變化，請重新讀取"); return NO; }
         if ([ids containsObject:fid]) continue;
         id name=DY778Read(folder,@"favoriteFolderName");
         [ids addObject:fid]; NSMutableDictionary *info=[@{@"favoriteFolderID":[NSDecimalNumber decimalNumberWithString:fid],
-            @"favoriteFolderName":[name isKindOfClass:NSString.class] ? name : @"未命名收藏夹"} mutableCopy];
+            @"favoriteFolderName":[name isKindOfClass:NSString.class] ? name : @"未命名收藏夾"} mutableCopy];
         id privacy=DY778Read(folder,@"isSecret"), count=DY778Read(folder,@"totalItemsNumber");
         if ([privacy isKindOfClass:NSNumber.class]) info[@"isSecret"]=privacy;
         if ([count isKindOfClass:NSNumber.class] || [count isKindOfClass:NSString.class]) info[@"totalItemsNumber"]=count;
         [scopes addObject:info];
     }
-    if (job.active || !DY778ListAcquire(job)) { DY778Toast(@"已有清理任务正在进行，请先完成或停止"); return NO; }
+    if (job.active || !DY778ListAcquire(job)) { DY778Toast(@"已有清理任務正在進行，請先完成或停止"); return NO; }
     DY778Set(DY778ListClearEnabledKey,@YES);
     job.fromSettings=YES; job.collectionSelection=YES; job.collectionScope=scope; job.folders=scopes; job.selectedFolderIDs=scope==DY778ListCollectionFolders ? ids : @[];
     job.folderIndex=0; job.folder=scopes.firstObject; job.readLimit=DY778_LIST_CLEAR_MAX_ITEMS; job.reverseOrder=NO;
@@ -975,7 +975,7 @@ BOOL DY778ListStartCollectionClear(NSArray *folders, DY778ListCollectionScope sc
 void DY778ListShowClearTask(UIViewController *source) { [DY778ListClearJob.shared showTaskFrom:source]; }
 void DY778ListStopCollectionClear(void) {
     DY778ListClearJob *job=DY778ListClearJob.shared;
-    if (job.active && job.kind==DY778ListCollections) [job stop:@"已停止后续收藏清理"];
+    if (job.active && job.kind==DY778ListCollections) [job stop:@"已停止後續收藏清理"];
 }
 
 @interface DY778ListClearSettingsViewController : UITableViewController
@@ -996,11 +996,11 @@ void DY778ListStopCollectionClear(void) {
 - (void)refresh { DY778StyleController(self); self.tableView.backgroundColor = DY778Background(); [self.tableView reloadData]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 3; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return section == 0 ? 2 : section == 1 ? 3 : 1; }
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return section == 0 ? @"清理设置" : section == 1 ? @"作品清理" : @"关注管理"; }
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return section == 0 ? @"清理設定" : section == 1 ? @"作品清理" : @"關注管理"; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section == 0) return @"长按本人主页的“推荐”“收藏”“喜欢”，或“喜欢”里的“点赞”“推荐”小标题。可输入本次读取数量或选择全部，默认200项；先读完所选范围再清理。普通点击保持原用法。";
-    if (section==2) return @"进入全屏关注列表后搜索、筛选和选择。“特别关注”包含抖音及DY778名单，默认保护；也可排除互关、密友及有备注用户。手动排除按账号保留，确认后才取消关注。";
-    return @"会实际取消当前账号的推荐、作品收藏或喜欢，无法一键撤销；不删除作品。失效、不可见作品及音乐、商品等非作品收藏需手动处理。\n\n按官方列表顺序读取，可选择倒序清理已读取范围；倒序不等于选中全列表最旧作品。全部最多读取30000项，建议分批。\n\n可返回首页正常浏览，保持抖音前台。遇到官方验证先完成验证；请求仍在等待时保留进度，读取报错后可从当前任务继续。未知清理结果不会重复提交。切账号、退后台或关闭功能会停止。无法保证平台不弹验证。";
+    if (section == 0) return @"長按本人主頁的「推薦」「收藏」「喜歡」，或「喜歡」裡的「點讚」「推薦」小標題。可輸入本次讀取數量或選擇全部，預設200項；先讀完所選範圍再清理。普通點擊保持原用法。";
+    if (section==2) return @"進入全螢幕關注列表後搜尋、篩選和選擇。「特別關注」包含抖音及DY778名單，預設保護；也可排除互關、密友及有備註使用者。手動排除按帳號保留，確認後才取消關注。";
+    return @"會實際取消目前帳號的推薦、作品收藏或喜歡，無法一鍵撤銷；不刪除作品。失效、不可見作品及音樂、商品等非作品收藏需手動處理。\n\n按官方列表順序讀取，可選擇倒序清理已讀取範圍；倒序不等於選中全列表最舊作品。全部最多讀取30000項，建議分批。\n\n可返回首頁正常瀏覽，保持抖音前景。遇到官方驗證先完成驗證；請求仍在等待時保留進度，讀取報錯後可從目前任務繼續。未知清理結果不會重複提交。切帳號、退背景或關閉功能會停止。無法保證平台不彈驗證。";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
@@ -1008,17 +1008,17 @@ void DY778ListStopCollectionClear(void) {
     cell.detailTextLabel.font = [UIFont systemFontOfSize:12]; cell.detailTextLabel.textColor = UIColor.secondaryLabelColor; cell.detailTextLabel.numberOfLines = 0;
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
     if (path.section == 0 && path.row == 1) {
-        cell.textLabel.text = @"当前清理任务"; cell.detailTextLabel.text = DY778ListClearJob.shared.active ? @"查看进度、继续暂停的读取或停止任务" : DY778FollowClearActive() ? @"关注清理进行中，点击查看" : @"当前没有进行中的任务";
+        cell.textLabel.text = @"目前清理任務"; cell.detailTextLabel.text = DY778ListClearJob.shared.active ? @"查看進度、繼續暫停的讀取或停止任務" : DY778FollowClearActive() ? @"關注清理進行中，點擊查看" : @"目前沒有進行中的任務";
         cell.imageView.image = DY778MenuIcon(@"list.bullet.rectangle"); cell.imageView.tintColor = DY778Accent();
         cell.selectionStyle = UITableViewCellSelectionStyleDefault; cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     } else if (path.section == 0) {
-        cell.textLabel.text = @"启用列表清理"; cell.detailTextLabel.text = @"支持设置页和主页长按入口，关闭会停止当前清理";
+        cell.textLabel.text = @"啟用列表清理"; cell.detailTextLabel.text = @"支援設定頁和主頁長按入口，關閉會停止目前清理";
         cell.imageView.image = DY778MenuIcon(@"hand.tap"); cell.imageView.tintColor = DY778Accent();
         UISwitch *toggle = [UISwitch new]; toggle.on = DY778Bool(DY778ListClearEnabledKey); toggle.onTintColor = DY778Accent();
         toggle.accessibilityLabel = cell.textLabel.text; [toggle addTarget:self action:@selector(toggle:) forControlEvents:UIControlEventValueChanged]; cell.accessoryView = toggle;
     } else {
-        cell.textLabel.text = path.section==2 ? @"清理关注用户" : @[@"清理推荐", @"清理收藏作品", @"清理喜欢"][path.row];
-        cell.detailTextLabel.text = path.section==2 ? @"全屏列表 · 搜索筛选 · 排除互关 · 选择后清理" : @[@"直接选择读取数量，再清理作品推荐", @"多选收藏夹、全选文件夹或全部作品收藏", @"直接选择读取数量，再取消作品点赞"][path.row];
+        cell.textLabel.text = path.section==2 ? @"清理關注使用者" : @[@"清理推薦", @"清理收藏作品", @"清理喜歡"][path.row];
+        cell.detailTextLabel.text = path.section==2 ? @"全螢幕列表 · 搜尋篩選 · 排除互關 · 選擇後清理" : @[@"直接選擇讀取數量，再清理作品推薦", @"多選收藏夾、全選資料夾或全部作品收藏", @"直接選擇讀取數量，再取消作品點讚"][path.row];
         cell.imageView.image = DY778MenuIcon(path.section==2 ? @"person.2" : @[@"arrowshape.turn.up.right", @"bookmark", @"heart"][path.row]); cell.imageView.tintColor = DY778Accent();
         cell.selectionStyle=UITableViewCellSelectionStyleDefault; cell.accessoryType=UITableViewCellAccessoryDisclosureIndicator;
     }
@@ -1030,7 +1030,7 @@ void DY778ListStopCollectionClear(void) {
     if (indexPath.section==1) {
         if (DY778ListClearJob.shared.active && (indexPath.row!=DY778ListCollections || DY778ListClearJob.shared.kind!=DY778ListCollections)) { [DY778ListClearJob.shared showTaskFrom:self]; return; }
         id user=DY778ListCurrentUser();
-        if (!user) { DY778Toast(@"当前账号资料未就绪，请先回到主页刷新"); return; }
+        if (!user) { DY778Toast(@"目前帳號資料未就緒，請先回到主頁重新整理"); return; }
         if (indexPath.row==DY778ListCollections) {
             DY778PresentController(self,DY778ListFoldersController());
         } else [DY778ListClearJob.shared chooseKind:(DY778ListKind)indexPath.row user:user owner:self merged:nil settings:YES folder:nil];
@@ -1039,7 +1039,7 @@ void DY778ListStopCollectionClear(void) {
     if (indexPath.section == 0 && indexPath.row == 1) {
         if (DY778ListClearJob.shared.active) [DY778ListClearJob.shared showTaskFrom:self];
         else if (DY778FollowClearActive()) DY778PresentController(self,DY778FollowClearController());
-        else DY778Toast(@"当前没有进行中的清理任务");
+        else DY778Toast(@"目前沒有進行中的清理任務");
     }
 }
 - (void)toggle:(UISwitch *)toggle { DY778Set(DY778ListClearEnabledKey, @(toggle.on)); if (!toggle.on) DY778FollowClearStop(); }
@@ -1114,14 +1114,14 @@ void DY778InstallListClear(void) {
                 DY778ListClearReloadReady = DY778Hook(segmentClass, reload, (IMP)DY778ListClearReload, (IMP *)&DY778ListClearOriginalReload);
         }
     }
-    DY778RecordHook(@"列表清理 · 主页长按", DY778ListClearCellReady);
-    DY778RecordHook(@"列表清理 · 另一主页布局", DY778ListClearLegacyReady);
-    DY778RecordHook(@"列表清理 · 主标签刷新", DY778ListClearReloadReady);
-    DY778RecordHook(@"列表清理 · 喜欢与收藏回执", DY778ListClearGetReady);
-    DY778RecordHook(@"列表清理 · 推荐回执", DY778ListClearPostReady);
+    DY778RecordHook(@"列表清理 · 主頁長按", DY778ListClearCellReady);
+    DY778RecordHook(@"列表清理 · 另一主頁佈局", DY778ListClearLegacyReady);
+    DY778RecordHook(@"列表清理 · 主標籤重新整理", DY778ListClearReloadReady);
+    DY778RecordHook(@"列表清理 · 喜歡與收藏回執", DY778ListClearGetReady);
+    DY778RecordHook(@"列表清理 · 推薦回執", DY778ListClearPostReady);
 }
 UIViewController *DY778ListClearSettingsController(void) { return [DY778ListClearSettingsViewController new]; }
 void DY778ResetListClear(void) {
     DY778Set(DY778ListClearEnabledKey, @NO); DY778FollowClearStop();
-    [DY778ListClearJob.shared stop:@"已恢复默认设置，后续操作已停止"];
+    [DY778ListClearJob.shared stop:@"已恢復預設設定，後續操作已停止"];
 }

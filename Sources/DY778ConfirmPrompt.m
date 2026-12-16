@@ -83,20 +83,20 @@ static __weak DY778ConfirmPrompt *DY778ConfirmVisiblePrompt;
     [self addSubview:scrim];
 
     BOOL isLike = action == DY778ConfirmActionLike || action == DY778ConfirmActionCommentLike;
-    NSString *verb = isLike ? @"点赞" : action == DY778ConfirmActionCommentDislike ? @"点踩" :
-                     action == DY778ConfirmActionFavorite ? @"收藏" : @"关注";
+    NSString *verb = isLike ? @"點讚" : action == DY778ConfirmActionCommentDislike ? @"點踩" :
+                     action == DY778ConfirmActionFavorite ? @"收藏" : @"關注";
     NSString *symbol = isLike ? @"heart.fill" : action == DY778ConfirmActionCommentDislike ? @"hand.thumbsdown.fill" :
                        action == DY778ConfirmActionFavorite ? @"bookmark.fill" : @"person.badge.plus";
-    NSString *object = action == DY778ConfirmActionFollow ? @"这位用户" : isComment ? @"这条评论" : @"当前内容";
-    NSString *title = [NSString stringWithFormat:@"确认%@%@？", verb, object];
-    NSString *message = isLike ? (isComment ? @"确认后将为这条评论点赞。" : @"喜欢这条内容，就留下你的赞。") :
-                        action == DY778ConfirmActionCommentDislike ? @"确认后将对这条评论点踩。" :
-                        action == DY778ConfirmActionFavorite ? @"保存到收藏，留待以后回看。" : @"关注后，更方便找到对方的动态。";
-    NSString *confirmTitle = [@"确认" stringByAppendingString:verb];
+    NSString *object = action == DY778ConfirmActionFollow ? @"這位使用者" : isComment ? @"這條評論" : @"目前內容";
+    NSString *title = [NSString stringWithFormat:@"確認%@%@？", verb, object];
+    NSString *message = isLike ? (isComment ? @"確認後將為這條評論點讚。" : @"喜歡這條內容，就留下你的讚。") :
+                        action == DY778ConfirmActionCommentDislike ? @"確認後將對這條評論點踩。" :
+                        action == DY778ConfirmActionFavorite ? @"儲存到收藏，留待以後回看。" : @"關注後，更方便找到對方的動態。";
+    NSString *confirmTitle = [@"確認" stringByAppendingString:verb];
     if (intent == DY778ConfirmIntentRemove) {
-        title = [NSString stringWithFormat:@"取消对%@的%@？", object, verb];
-        message = [NSString stringWithFormat:@"确认后将取消对%@的%@。", object, verb];
-        confirmTitle = @"确认取消";
+        title = [NSString stringWithFormat:@"取消對%@的%@？", object, verb];
+        message = [NSString stringWithFormat:@"確認後將取消對%@的%@。", object, verb];
+        confirmTitle = @"確認取消";
         if (action == DY778ConfirmActionFollow) symbol = @"person.badge.minus";
 
     }
@@ -141,7 +141,7 @@ static __weak DY778ConfirmPrompt *DY778ConfirmVisiblePrompt;
     [content addArrangedSubview:body];
 
     self.buttons = [[UIStackView alloc] initWithArrangedSubviews:@[
-        [self buttonWithTitle:@"暂不操作" primary:NO accent:DY778ConfirmAccent(action)],
+        [self buttonWithTitle:@"暫不操作" primary:NO accent:DY778ConfirmAccent(action)],
         [self buttonWithTitle:confirmTitle primary:YES accent:DY778ConfirmAccent(action)]
     ]];
     self.buttons.translatesAutoresizingMaskIntoConstraints = NO;
@@ -226,5 +226,5 @@ static __weak DY778ConfirmPrompt *DY778ConfirmVisiblePrompt;
     }];
 }
 
-+ (void)showStaleNotice { DY778Toast(@"内容已变化，本次操作已取消"); }
++ (void)showStaleNotice { DY778Toast(@"內容已變化，本次操作已取消"); }
 @end

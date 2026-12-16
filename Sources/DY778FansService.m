@@ -52,7 +52,7 @@ static NSError *DY778FansSearchFailure(id response, NSError *error) {
         if (![envelope isKindOfClass:NSDictionary.class]) continue;
         NSInteger status = DY778FansSearchStatus(DY778FansFirst(envelope,@[@"status_code",@"statusCode",@"httpStatus"]));
         if (!status) continue;
-        if (!failure) failure = DY778FansError(status,@"搜索暂未完成，请稍后重试。");
+        if (!failure) failure = DY778FansError(status,@"搜尋暫未完成，請稍後重試。");
         if (status == 429) limited = YES;
         if (status == 401 || status == 403 || status == 20003 || status == -999) blocking = status;
         for (NSString *key in @[@"status_msg",@"statusMsg",@"message",@"error_msg",@"description"])
@@ -72,7 +72,7 @@ static NSError *DY778FansSearchFailure(id response, NSError *error) {
     }
     if (limited || blocking) {
         NSInteger code = limited ? 429 : blocking;
-        NSMutableDictionary *info = [@{NSLocalizedDescriptionKey:limited ? @"搜索频率受限，请等待 30 秒后重试，或使用 UID / 主页链接。" : @"搜索未获通过，请确认登录状态后重试。"} mutableCopy];
+        NSMutableDictionary *info = [@{NSLocalizedDescriptionKey:limited ? @"搜尋頻率受限，請等待 30 秒後重試，或使用 UID / 主頁連結。" : @"搜尋未獲通過，請確認登入狀態後重試。"} mutableCopy];
         if (limited) info[@"DY778FansSearchBackoff"] = @YES;
         if (error) info[NSUnderlyingErrorKey] = error;
         return [NSError errorWithDomain:@"DY778Fans" code:code userInfo:info];
@@ -92,7 +92,7 @@ static NSError *DY778FansSearchBackoff(NSString *account, NSUInteger generation,
         NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
         if (error.code == 429) DY778FansSearchBackoffUntil = now + 30.0;
         if (error.code == -999 || error.code == 401 || error.code == 403 || error.code == 20003) return error;
-        if (DY778FansSearchBackoffUntil > now) return error.code == 429 ? error : [NSError errorWithDomain:@"DY778Fans" code:429 userInfo:@{NSLocalizedDescriptionKey:@"搜索正在短暂退避，请稍后重试，或使用 UID / 主页链接。",@"DY778FansSearchBackoff":@YES}];
+        if (DY778FansSearchBackoffUntil > now) return error.code == 429 ? error : [NSError errorWithDomain:@"DY778Fans" code:429 userInfo:@{NSLocalizedDescriptionKey:@"搜尋正在短暫退避，請稍後重試，或使用 UID / 主頁連結。",@"DY778FansSearchBackoff":@YES}];
     }
     return nil;
 }
@@ -187,7 +187,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 - (void)cancel { self.completion = nil; [self.session invalidateAndCancel]; self.session = nil; self.task = nil; }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request completionHandler:(void (^)(NSURLRequest *))completionHandler {
     if (!DY778FansShareURL(request.URL) || ++self.redirects > 8) {
-        completionHandler(nil); [self finish:nil error:DY778FansError(400, @"分享链接跳转异常，请重新复制链接。")]; return;
+        completionHandler(nil); [self finish:nil error:DY778FansError(400, @"分享連結跳轉異常，請重新複製連結。")]; return;
     }
     NSDictionary *parsed = DY778FansParseInput(request.URL.absoluteString, DY778FansInputAutomatic, nil);
     if (parsed && ![parsed[@"kind"] isEqual:@"url"]) { completionHandler(nil); [self finish:request.URL error:nil]; return; }
@@ -196,11 +196,11 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))completionHandler {
     completionHandler(NSURLSessionResponseCancel);
     NSInteger code = [response isKindOfClass:NSHTTPURLResponse.class] ? [(NSHTTPURLResponse *)response statusCode] : 0;
-    if (code >= 400) [self finish:nil error:DY778FansError(code, @"分享链接暂不可用，请检查链接后重试。")];
+    if (code >= 400) [self finish:nil error:DY778FansError(code, @"分享連結暫不可用，請檢查連結後重試。")];
     else [self finish:response.URL error:nil];
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
-    if (self.completion) [self finish:nil error:error ?: DY778FansError(502, @"无法展开分享链接。")];
+    if (self.completion) [self finish:nil error:error ?: DY778FansError(502, @"無法展開分享連結。")];
 }
 @end
 
@@ -232,8 +232,8 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     return self;
 }
 - (void)dealloc { [NSNotificationCenter.defaultCenter removeObserver:self]; [self.web cancel]; [self.deadline invalidate]; [self.redirector cancel]; DY778FansCall(self.task, @"cancel", @[]); DY778FansCancelNative(self.native); DY778FansCall(DY778FansRead(self.search,@"task"),@"cancel",@[]); }
-- (void)background { if (self.terminal) [self finish:nil error:DY778FansError(-999, @"查询已暂停，返回后可重新查询。")]; }
-- (void)accountChanged { if (self.terminal && !DY778AccountScopeMatches(self.account,self.accountGeneration)) [self finish:nil error:DY778FansError(-999,@"账号已变化，请重新查询。")]; }
+- (void)background { if (self.terminal) [self finish:nil error:DY778FansError(-999, @"查詢已暫停，返回後可重新查詢。")]; }
+- (void)accountChanged { if (self.terminal && !DY778AccountScopeMatches(self.account,self.accountGeneration)) [self finish:nil error:DY778FansError(-999,@"帳號已變化，請重新查詢。")]; }
 - (void)cancel {
     self.generation++; self.operation++; [self.web cancel]; self.web = nil;
     [self.deadline invalidate]; self.deadline = nil; [self.redirector cancel]; self.redirector = nil;
@@ -253,16 +253,16 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     if (!self.backgroundWork) [NSNotificationCenter.defaultCenter postNotificationName:@"DY778FansInteractiveWork" object:self];
     [self cancel]; self.terminal = completion; self.account = DY778FansAccount(); self.enabledCheck = enabled;
     self.accountGeneration = DY778AccountScopeGeneration();
-    if (!enabled || !enabled()) { [self finish:nil error:DY778FansError(403, @"请先在 DY778 设置中开启星牌查询。")]; return NO; }
-    if (!DY778FansUID(self.account)) { [self finish:nil error:DY778FansError(401, @"请先登录抖音，再进行查询。")]; return NO; }
-    if (!DY778AccountScopeMatches(self.account,self.accountGeneration)) { [self finish:nil error:DY778FansError(401,@"请等待账号登录完成后重试。")]; return NO; }
+    if (!enabled || !enabled()) { [self finish:nil error:DY778FansError(403, @"請先在 DY778 設定中開啟星牌查詢。")]; return NO; }
+    if (!DY778FansUID(self.account)) { [self finish:nil error:DY778FansError(401, @"請先登入抖音，再進行查詢。")]; return NO; }
+    if (!DY778AccountScopeMatches(self.account,self.accountGeneration)) { [self finish:nil error:DY778FansError(401,@"請等待帳號登入完成後重試。")]; return NO; }
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) { [self background]; return NO; }
     return YES;
 }
 - (void)stage:(NSString *)name start:(void (^)(DY778FansReply))start reply:(DY778FansReply)reply {
     if (!self.terminal) return;
     if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) { [self background]; return; }
-    if (!DY778AccountScopeMatches(self.account,self.accountGeneration) || !self.enabledCheck || !self.enabledCheck()) { [self finish:nil error:DY778FansError(-999,@"账号或设置已变化，请重新查询。")]; return; }
+    if (!DY778AccountScopeMatches(self.account,self.accountGeneration) || !self.enabledCheck || !self.enabledCheck()) { [self finish:nil error:DY778FansError(-999,@"帳號或設定已變化，請重新查詢。")]; return; }
     NSUInteger generation = self.generation, operation = ++self.operation;
     [self.deadline invalidate]; self.deadline = nil;
     if (self.progress) self.progress(name);
@@ -273,7 +273,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
             DY778FansService *self = weakSelf;
             if (!self || !DY778FansCallbackCurrent(generation, self.generation, operation, self.operation, self.terminal != nil)) return;
             self.operation++; [self.deadline invalidate]; self.deadline = nil; self.task = nil; self.native = nil;
-            if (!DY778AccountScopeMatches(self.account,self.accountGeneration) || ![self.account isEqual:DY778FansAccount()] || !self.enabledCheck || !self.enabledCheck()) { [self finish:nil error:DY778FansError(-999, @"账号或设置已变化，请重新查询。")]; return; }
+            if (!DY778AccountScopeMatches(self.account,self.accountGeneration) || ![self.account isEqual:DY778FansAccount()] || !self.enabledCheck || !self.enabledCheck()) { [self finish:nil error:DY778FansError(-999, @"帳號或設定已變化，請重新查詢。")]; return; }
             reply(value, error);
         });
     };
@@ -282,24 +282,24 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
         if (!self || !DY778FansCallbackCurrent(generation,self.generation,operation,self.operation,self.terminal!=nil)) return;
         DY778FansCall(self.task, @"cancel", @[]); [self.redirector cancel]; [self.web cancel];
         DY778FansCancelNative(self.native); DY778FansCall(DY778FansRead(self.search,@"task"),@"cancel",@[]);
-        receive(nil, DY778FansError(408, @"请求超时，请稍后重试。"));
+        receive(nil, DY778FansError(408, @"請求超時，請稍後重試。"));
     }];
     [[NSRunLoop mainRunLoop] addTimer:self.deadline forMode:NSRunLoopCommonModes];
     @try { start(receive); }
-    @catch (__unused NSException *exception) { receive(nil, DY778FansError(503, @"当前版本的数据服务暂不可用。")); }
+    @catch (__unused NSException *exception) { receive(nil, DY778FansError(503, @"目前版本的資料服務暫不可用。")); }
 }
 - (void)get:(NSString *)path params:(NSDictionary *)params reply:(DY778FansReply)reply {
-    [self getURL:[DY778FansAPIOrigin() stringByAppendingString:path] params:params progress:@"正在读取用户资料…" reply:reply];
+    [self getURL:[DY778FansAPIOrigin() stringByAppendingString:path] params:params progress:@"正在讀取使用者資料…" reply:reply];
 }
 - (void)getURL:(NSString *)url params:(NSDictionary *)params progress:(NSString *)progress reply:(DY778FansReply)reply {
     [self stage:progress start:^(DY778FansReply receive) {
         Class network = NSClassFromString(@"AWENetworkService");
-        if (!DY778FansHas(network, @"getWithURLString:params:timeout:completion:", "@", "@@d@")) { receive(nil, DY778FansError(503, @"当前抖音版本不支持资料查询。")); return; }
+        if (!DY778FansHas(network, @"getWithURLString:params:timeout:completion:", "@", "@@d@")) { receive(nil, DY778FansError(503, @"目前抖音版本不支援資料查詢。")); return; }
         void (^callback)(id, NSError *) = ^(id value, NSError *error) {
             if (!error) {
                 NSNumber *status = DY778FansInteger(DY778FansFirst(value, @[@"status_code", @"statusCode"]));
-                if (status.longLongValue != 0) error = DY778FansError(status.integerValue, @"抖音暂未返回可用资料，请稍后重试。");
-                if (!value || value == NSNull.null) error = DY778FansError(502, @"抖音返回了空数据。");
+                if (status.longLongValue != 0) error = DY778FansError(status.integerValue, @"抖音暫未返回可用資料，請稍後重試。");
+                if (!value || value == NSNull.null) error = DY778FansError(502, @"抖音返回了空資料。");
             }
             receive(value, error);
         };
@@ -309,12 +309,12 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 - (void)resolveParsed:(NSDictionary *)parsed completion:(DY778FansReply)completion {
     NSString *kind = parsed[@"kind"], *value = parsed[@"value"];
     if ([kind isEqual:@"url"]) {
-        [self stage:@"正在展开分享链接…" start:^(DY778FansReply receive) {
+        [self stage:@"正在展開分享連結…" start:^(DY778FansReply receive) {
             self.redirector = [DY778FansRedirector new]; [self.redirector open:[NSURL URLWithString:value] completion:receive];
         } reply:^(NSURL *url, NSError *error) {
             self.redirector = nil;
             NSDictionary *next = url ? DY778FansParseInput(url.absoluteString, DY778FansInputAutomatic, nil) : nil;
-            if (error || !next || [next[@"kind"] isEqual:@"url"]) { completion(nil, error ?: DY778FansError(404, @"链接中没有可识别的作者或作品，请重新复制分享链接。")); return; }
+            if (error || !next || [next[@"kind"] isEqual:@"url"]) { completion(nil, error ?: DY778FansError(404, @"連結中沒有可識別的作者或作品，請重新複製分享連結。")); return; }
             [self resolveParsed:next completion:completion];
         }]; return;
     }
@@ -335,7 +335,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
         [self get:DY778FansPrivate(DY778FansVideoPath) params:@{@"aweme_id": value} reply:^(id response, NSError *error) {
             id video = DY778FansFirst(response, @[@"aweme_detail", @"awemeDetail"]);
             NSDictionary *person = DY778FansPerson(DY778FansRead(video, @"author"));
-            completion(person, error ?: (person ? nil : DY778FansError(404, @"作品不可用或未返回作者信息。")));
+            completion(person, error ?: (person ? nil : DY778FansError(404, @"作品不可用或未返回作者資訊。")));
         }]; return;
     }
     NSDictionary *expected = @{[kind isEqual:@"uid"] ? @"uid" : @"secUID":value};
@@ -343,7 +343,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 }
 - (BOOL)stopSearchForError:(NSError *)error completion:(DY778FansReply)completion {
     if (self.backgroundWork) {
-        completion(nil,DY778FansError(409,@"自动任务不会搜索抖音号，请在星牌查询中手动确认账号。"));
+        completion(nil,DY778FansError(409,@"自動任務不會搜尋抖音號，請在星牌查詢中手動確認帳號。"));
         return YES;
     }
     NSError *blocked = DY778FansSearchBackoff(self.account,self.accountGeneration,error);
@@ -361,18 +361,18 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
         if (DY778FansHandleMatches(entry[@"raw"],handle)) matches[key] = person;
     }
     if (matches.count == 1) { [self loadAnchor:matches.allValues.firstObject completion:completion]; return YES; }
-    if (matches.count > 1) { completion(nil,[NSError errorWithDomain:@"DY778Fans" code:300 userInfo:@{NSLocalizedDescriptionKey:@"请选择要查询的账号。",@"DY778FansCandidates":matches.allValues}]); return YES; }
+    if (matches.count > 1) { completion(nil,[NSError errorWithDomain:@"DY778Fans" code:300 userInfo:@{NSLocalizedDescriptionKey:@"請選擇要查詢的帳號。",@"DY778FansCandidates":matches.allValues}]); return YES; }
     return NO;
 }
 - (void)finishSearch:(DY778FansReply)completion error:(NSError *)error {
     if (self.searchCandidates.count) {
         NSArray *people = [self.searchCandidates.allValues sortedArrayUsingComparator:^NSComparisonResult(NSDictionary *a,NSDictionary *b) { return [DY778FansPersonName(a) compare:DY778FansPersonName(b)]; }];
-        completion(nil,[NSError errorWithDomain:@"DY778Fans" code:300 userInfo:@{NSLocalizedDescriptionKey:@"请选择对应账号，确认头像与抖音号后继续。",@"DY778FansCandidates":people}]);
-    } else completion(nil,error ?: DY778FansError(404,@"未匹配到该抖音号，请核对后重试；数字 UID 请使用 UID 模式。"));
+        completion(nil,[NSError errorWithDomain:@"DY778Fans" code:300 userInfo:@{NSLocalizedDescriptionKey:@"請選擇對應帳號，確認頭像與抖音號後繼續。",@"DY778FansCandidates":people}]);
+    } else completion(nil,error ?: DY778FansError(404,@"未匹配到該抖音號，請核對後重試；數字 UID 請使用 UID 模式。"));
 }
 - (void)searchHandle:(NSString *)handle cursor:(id)cursor page:(NSUInteger)page completion:(DY778FansReply)completion {
     if ([self stopSearchForError:nil completion:completion]) return;
-    [self stage:@"正在匹配抖音号…" start:^(DY778FansReply receive) {
+    [self stage:@"正在匹配抖音號…" start:^(DY778FansReply receive) {
         void (^callback)(id,NSError *) = ^(id users,NSError *error) { receive(users,error); };
         DY778FansCall(self.search,@"fetchUsersWithKeyword:cursor:isPullToRefresh:completion:",@[handle,cursor,@(page == 0),callback]);
     } reply:^(id value,NSError *error) {
@@ -451,10 +451,10 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     NSMutableDictionary *params = [NSMutableDictionary dictionary];
     if (DY778FansUID(anchor[@"uid"])) params[@"user_id"] = anchor[@"uid"];
     if (DY778FansSecUID(anchor[@"secUID"])) params[@"sec_user_id"] = anchor[@"secUID"];
-    if (!params.count) { completion(nil,DY778FansError(400,@"账号标识无效，请重新复制主页链接。")); return; }
+    if (!params.count) { completion(nil,DY778FansError(400,@"帳號標識無效，請重新複製主頁連結。")); return; }
     DY778FansReply accept = ^(id response,NSError *error) {
         NSDictionary *profile = DY778FansPerson(DY778FansRead(response,@"user") ?: DY778FansRead(DY778FansRead(response,@"data"),@"user") ?: response);
-        if (error || !DY778FansSamePerson(anchor,profile)) { completion(nil,error ?: DY778FansError(409,@"返回资料与账号不一致，请重新选择。")); return; }
+        if (error || !DY778FansSamePerson(anchor,profile)) { completion(nil,error ?: DY778FansError(409,@"返回資料與帳號不一致，請重新選擇。")); return; }
         NSMutableDictionary *complete = [anchor mutableCopy];
         for (NSString *key in profile) if ((![key isEqual:@"uid"] && ![key isEqual:@"secUID"]) || [profile[key] length]) complete[key] = profile[key];
         DY778FansCacheProfile(complete); completion(complete,nil);
@@ -495,7 +495,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 }
 - (void)web:(NSString *)route params:(NSDictionary *)params reply:(DY778FansReply)reply {
     BOOL profile = [@[@"lookup",@"profile",@"search",@"discover"] containsObject:route];
-    [self stage:profile ? @"正在查找账号资料…" : @"正在查询灯牌资料…" start:^(DY778FansReply receive) {
+    [self stage:profile ? @"正在查詢帳號資料…" : @"正在查詢燈牌資料…" start:^(DY778FansReply receive) {
         self.web = [DY778FansWebClient new]; [self.web get:route params:params completion:receive];
     } reply:reply];
 }
@@ -517,9 +517,9 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     } else [self nativeUser:person anchor:anchor result:result triedWeb:NO];
 }
 - (void)readNativeUser:(NSDictionary *)person anchor:(NSDictionary *)anchor reply:(DY778FansReply)reply {
-    [self stage:@"正在读取消费等级…" start:^(DY778FansReply receive) {
+    [self stage:@"正在讀取消費等級…" start:^(DY778FansReply receive) {
         self.native = [NSClassFromString(@"HTSLiveUserAPI") new];
-        if (!DY778FansHas(self.native,@"fetchUserInfoWithParams:tintTags:finished:","v","@@@")) { receive(nil,DY778FansError(503,@"暂时无法读取资料。")); return; }
+        if (!DY778FansHas(self.native,@"fetchUserInfoWithParams:tintTags:finished:","v","@@@")) { receive(nil,DY778FansError(503,@"暫時無法讀取資料。")); return; }
         NSMutableDictionary *params = [[self cardParams:person anchor:anchor] mutableCopy];
         [params addEntriesFromDictionary:@{@"room_id":params[@"current_room_id"],@"packed_level":@2,@"with_host_info":@1,@"source":@0,@"request_from":@"",@"target_display_role":@0}];
         void (^callback)(id,NSError *) = ^(id value,NSError *error) { receive(value,error); };
@@ -536,7 +536,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     }]) return;
     if (DY778FansUID(person[@"uid"])) [self fetchLive:person anchor:nil];
     else [self loadAnchor:person completion:^(id resolved,NSError *error) {
-        if (error || !resolved) [self finish:nil error:error ?: DY778FansError(404,@"未取得用户标识")];
+        if (error || !resolved) [self finish:nil error:error ?: DY778FansError(404,@"未取得使用者標識")];
         else [self fetchLive:resolved anchor:nil];
     }];
 }
@@ -563,7 +563,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     NSString *url = DY778FansString(DY778FansCall(api,@"urlWithRequest:",request ? @[request] : @[]));
     if (!url.length || ![[NSURL URLWithString:url].path isEqual:DY778FansPrivate(DY778FansCardPath)]) url = [DY778FansPrivate(DY778FansNativeOrigin) stringByAppendingString:DY778FansPrivate(DY778FansCardPath)];
     NSMutableDictionary *params = [[self cardParams:person anchor:anchor] mutableCopy]; [params addEntriesFromDictionary:@{@"packed_level":@2,@"scene":@0,@"request_from":@""}];
-    [self getURL:url params:params progress:@"正在查询主播灯牌…" reply:^(id response,NSError *error) {
+    [self getURL:url params:params progress:@"正在查詢主播燈牌…" reply:^(id response,NSError *error) {
         DY778FansResult *card = !error ? [DY778FansResult fromProfileResponse:response target:person anchor:anchor error:nil] : nil;
         [self merge:card into:result];
         if ([self hasStrongBadge:result anchor:anchor] || !anchor) [self completeBadge:result anchor:anchor];
@@ -603,7 +603,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     };
     if (DY778FansWebConnected()) [self web:@"members" params:params reply:reply];
     else [self getURL:[DY778FansPrivate(DY778FansNativeOrigin) stringByAppendingString:DY778FansPrivate(DY778FansMembersPath)]
-        params:params progress:@"正在核对主播灯牌…" reply:reply];
+        params:params progress:@"正在核對主播燈牌…" reply:reply];
 }
 - (void)completeBadge:(DY778FansResult *)result anchor:(NSDictionary *)anchor {
     if (anchor) {
@@ -624,8 +624,8 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 }
 - (void)finishLiveResult:(DY778FansResult *)result anchor:(NSDictionary *)anchor {
     result.date = NSDate.date;
-    result.notice = anchor ? (result.clubs.count ? @"已查到指定主播的灯牌。" : @"暂未取得可确认的灯牌，不代表未加入。") : @"选择主播后，可以查询对应的粉丝灯牌。";
-    if (!result.level && !result.clubs.count && !anchor) { [self finish:nil error:DY778FansError(424,@"暂未取得可确认的资料，请稍后重试。")]; return; }
+    result.notice = anchor ? (result.clubs.count ? @"已查到指定主播的燈牌。" : @"暫未取得可確認的燈牌，不代表未加入。") : @"選擇主播後，可以查詢對應的粉絲燈牌。";
+    if (!result.level && !result.clubs.count && !anchor) { [self finish:nil error:DY778FansError(424,@"暫未取得可確認的資料，請稍後重試。")]; return; }
     [self finish:result error:nil];
 }
 - (void)loadLibraryProfile:(NSDictionary *)expected completion:(DY778FansReply)completion {
@@ -635,11 +635,11 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     NSMutableDictionary *params = [NSMutableDictionary dictionary];
     if (DY778FansUID(expected[@"uid"])) params[@"user_id"] = expected[@"uid"];
     if (DY778FansSecUID(expected[@"secUID"])) params[@"sec_user_id"] = expected[@"secUID"];
-    if (!params.count) { completion(nil,DY778FansError(400,@"缺少可核对的主播标识。")); return; }
+    if (!params.count) { completion(nil,DY778FansError(400,@"缺少可核對的主播標識。")); return; }
     [self get:DY778FansPrivate(DY778FansNativeProfilePath) params:params reply:^(id response,NSError *error) {
         id raw = DY778FansRead(response,@"user") ?: DY778FansRead(response,@"data") ?: response;
         NSDictionary *person = !error ? DY778FansPerson(raw) : nil;
-        if (!person || !DY778FansSamePerson(expected,person) || !DY778FansUID(person[@"uid"])) { completion(nil,error ?: DY778FansError(409,@"主播资料与查询对象不一致。")); return; }
+        if (!person || !DY778FansSamePerson(expected,person) || !DY778FansUID(person[@"uid"])) { completion(nil,error ?: DY778FansError(409,@"主播資料與查詢對象不一致。")); return; }
         NSDictionary *verified = handle.length ? DY778RadarLookupVerify(response,expected,handle,&error) : nil;
         if (handle.length && !verified) { completion(nil,error); return; }
         NSMutableDictionary *merged = [expected mutableCopy];
@@ -665,14 +665,14 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
                 if (self.terminal && self.generation==generation) [self searchLibraryRaw:handle cursor:next searchID:pagination[@"searchID"] page:page+1 completion:completion];
             }); return;
         }
-        completion(nil,DY778FansError(404,@"未精确匹配到该抖音号，可改用用户 UID 或主页分享链接。"));
+        completion(nil,DY778FansError(404,@"未精確匹配到該抖音號，可改用使用者 UID 或主頁分享連結。"));
     }];
 }
 - (void)searchLibraryHandle:(NSString *)handle cursor:(NSNumber *)cursor page:(NSUInteger)page completion:(DY778FansReply)completion {
     if ([self stopSearchForError:nil completion:completion]) return;
-    [self stage:@"正在核对主播抖音号…" start:^(DY778FansReply receive) {
+    [self stage:@"正在核對主播抖音號…" start:^(DY778FansReply receive) {
         void (^callback)(id,id) = ^(id value,id rawError) {
-            NSError *error = [rawError isKindOfClass:NSError.class] ? rawError : rawError ? DY778RadarError(502,@"抖音搜索回调格式不可识别。") : nil;
+            NSError *error = [rawError isKindOfClass:NSError.class] ? rawError : rawError ? DY778RadarError(502,@"抖音搜尋回呼格式不可識別。") : nil;
             receive(value,error);
         };
         DY778FansCall(self.search,@"fetchUsersWithKeyword:cursor:isPullToRefresh:completion:",@[handle,cursor,@(page==0),callback]);
@@ -707,16 +707,16 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     if (cached || cooldown) { completion(cached,cooldown); return; }
     NSString *account=self.account; NSUInteger accountGeneration=self.accountGeneration;
     DY778FansReply resolved=^(NSDictionary *person,NSError *error) {
-        if (!DY778AccountScopeMatches(account,accountGeneration)) { [self finish:nil error:DY778FansError(-999,@"账号已变化，请重新查询。")]; return; }
-        if (!error && !DY778FansUID(person[@"uid"])) error=DY778FansError(404,@"未取得主播数字标识。" );
-        if (!error && (DY778FansUID(entry[@"uid"]) || DY778FansSecUID(entry[@"secUID"])) && !DY778FansSamePerson(entry,person)) error=DY778FansError(409,@"主播标识与缓存不一致。");
-        if (!error && !DY778FansUID(entry[@"uid"]) && !DY778FansSecUID(entry[@"secUID"]) && !DY778FansHandleMatches(person,entry[@"handle"])) error=DY778FansError(409,@"抖音号与返回资料不一致。");
+        if (!DY778AccountScopeMatches(account,accountGeneration)) { [self finish:nil error:DY778FansError(-999,@"帳號已變化，請重新查詢。")]; return; }
+        if (!error && !DY778FansUID(person[@"uid"])) error=DY778FansError(404,@"未取得主播數字標識。" );
+        if (!error && (DY778FansUID(entry[@"uid"]) || DY778FansSecUID(entry[@"secUID"])) && !DY778FansSamePerson(entry,person)) error=DY778FansError(409,@"主播標識與快取不一致。");
+        if (!error && !DY778FansUID(entry[@"uid"]) && !DY778FansSecUID(entry[@"secUID"]) && !DY778FansHandleMatches(person,entry[@"handle"])) error=DY778FansError(409,@"抖音號與返回資料不一致。");
 
         if (![error.userInfo[@"DY778FansSearchBackoff"] boolValue]) DY778FansLibraryCacheProfile(entry,account,error ? nil : person,error);
         completion(error ? nil : DY778FansLibraryEnrichedEntry(entry,account),error);
     };
     if (DY778FansUID(entry[@"uid"]) || DY778FansSecUID(entry[@"secUID"])) { [self loadLibraryProfile:entry completion:resolved]; return; }
-    if(self.backgroundWork){completion(nil,DY778FansError(409,@"未缓存的抖音号需要手动查询，自动任务不会调用搜索。"));return;}
+    if(self.backgroundWork){completion(nil,DY778FansError(409,@"未快取的抖音號需要手動查詢，自動任務不會呼叫搜尋。"));return;}
     if ([self stopSearchForError:nil completion:completion]) return;
     self.search=[NSClassFromString(@"AWESearchUserManager") new];
     if (!DY778FansHas(self.search,@"fetchUsersWithKeyword:cursor:isPullToRefresh:completion:","v","@@B@") && !DY778FansHas(self.search,@"fetchUsersWithKeyword:cursor:isPullToRefresh:completion:","v","@@c@")) { [self searchLibraryRaw:entry[@"handle"] cursor:@0 searchID:nil page:0 completion:resolved]; return; }
@@ -728,15 +728,15 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     [self resolveLibrary:entry completion:^(id value,NSError *error) { [self finish:value error:error]; }];
 }
 - (void)readLibraryCard:(NSDictionary *)person entry:(NSDictionary *)entry reply:(DY778FansReply)reply {
-    [self stage:[NSString stringWithFormat:@"正在查询 %@ 的灯牌与专属会员…",DY778FansPersonName(entry)] start:^(DY778FansReply receive) {
+    [self stage:[NSString stringWithFormat:@"正在查詢 %@ 的燈牌與專屬會員…",DY778FansPersonName(entry)] start:^(DY778FansReply receive) {
         self.native=[NSClassFromString(@"HTSLiveUserAPI") new];
         id params=DY778FansCall([NSClassFromString(@"IESLiveProfileParamsModel") alloc],@"initWithTargetUid:anchorID:",@[person[@"uid"],entry[@"uid"]]);
-        if (!params || !DY778FansHas(self.native,@"fetchUserProfileWithParamsModel:completion:","v","@@")) { receive(nil,DY778FansError(503,@"当前版本暂不支持主播关系查询。")); return; }
+        if (!params || !DY778FansHas(self.native,@"fetchUserProfileWithParamsModel:completion:","v","@@")) { receive(nil,DY778FansError(503,@"目前版本暫不支援主播關係查詢。")); return; }
         BOOL configured=DY778FansSet(params,@"secTargetUid",person[@"secUID"] ?: @"") &&
             DY778FansSet(params,@"roomID",@([entry[@"roomID"] longLongValue])) &&
             DY778FansSet(params,@"secAnchorID",entry[@"secUID"] ?: @"") &&
             DY778FansSet(params,@"requestFromStr",@"") && DY778FansSet(params,@"isPreload",@NO);
-        if (!configured) { receive(nil,DY778FansError(503,@"当前版本的主播关系参数不兼容。")); return; }
+        if (!configured) { receive(nil,DY778FansError(503,@"目前版本的主播關係參數不相容。")); return; }
         void (^callback)(id,NSError *)=^(id value,NSError *error) { receive(value,error); };
         DY778FansCall(self.native,@"fetchUserProfileWithParamsModel:completion:",@[params,callback]);
     } reply:reply];
@@ -744,7 +744,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
 - (DY778FansResult *)librarySnapshot:(BOOL)complete {
     DY778FansResult *source=self.libraryResult, *snapshot=[DY778FansResult new];
     snapshot.person=source.person; snapshot.level=source.level; snapshot.minimum=source.minimum; snapshot.maximum=source.maximum;
-    snapshot.clubs=@[]; snapshot.date=NSDate.date; snapshot.source=@"抖音原生直播资料"; snapshot.libraryRows=[self.libraryRows copy];
+    snapshot.clubs=@[]; snapshot.date=NSDate.date; snapshot.source=@"抖音原生直播資料"; snapshot.libraryRows=[self.libraryRows copy];
     snapshot.libraryTotal=self.libraryRows.count; snapshot.libraryComplete=complete;
     NSUInteger confirmed=0;
     for (NSDictionary *row in snapshot.libraryRows) {
@@ -752,7 +752,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
         if ([row[@"state"] isEqual:@"unknown"]) snapshot.libraryUnknown++;
         if ([row[@"state"] isEqual:@"confirmed"]) confirmed++;
     }
-    snapshot.notice=[NSString stringWithFormat:@"已查询 %lu/%lu 位主播，确认 %lu 位，暂未确认 %lu 位。未确认不代表未加入。",(unsigned long)snapshot.libraryCompleted,(unsigned long)snapshot.libraryTotal,(unsigned long)confirmed,(unsigned long)snapshot.libraryUnknown];
+    snapshot.notice=[NSString stringWithFormat:@"已查詢 %lu/%lu 位主播，確認 %lu 位，暫未確認 %lu 位。未確認不代表未加入。",(unsigned long)snapshot.libraryCompleted,(unsigned long)snapshot.libraryTotal,(unsigned long)confirmed,(unsigned long)snapshot.libraryUnknown];
     return snapshot;
 }
 - (void)emitLibrary {
@@ -762,8 +762,8 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     NSInteger code=DY778RadarLookupBlockingErrorCode(error);
     if (!code || [error.userInfo[@"DY778FansCachedFailure"] boolValue]) return NO;
     if (!self.libraryResult || !self.terminal) return NO;
-    if (code==-999) { [self finish:nil error:DY778FansError(-999,@"查询已取消，可稍后重新查询。")]; return YES; }
-    NSString *reason=code==429 ? @"查询频率受限，本次剩余主播暂未查询。" : @"登录状态失效，本次剩余主播暂未查询。";
+    if (code==-999) { [self finish:nil error:DY778FansError(-999,@"查詢已取消，可稍後重新查詢。")]; return YES; }
+    NSString *reason=code==429 ? @"查詢頻率受限，本次剩餘主播暫未查詢。" : @"登入狀態失效，本次剩餘主播暫未查詢。";
     for (NSUInteger i=0;i<self.libraryRows.count;i++) if ([self.libraryRows[i][@"state"] isEqual:@"pending"]) self.libraryRows[i]=DY778FansLibraryRow(self.libraryEntries[i],@"unknown",reason);
     NSUInteger generation=self.generation;
     [self emitLibrary]; if (self.terminal && self.generation==generation) [self finish:[self librarySnapshot:YES] error:nil]; return YES;
@@ -782,15 +782,15 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     if (!self.terminal) return;
     while (index<self.libraryRows.count && ![self.libraryRows[index][@"state"] isEqual:@"pending"]) index++;
     if (index>=self.libraryEntries.count) { [self finish:[self librarySnapshot:YES] error:nil]; return; }
-    if (!DY778AccountScopeMatches(self.account,self.accountGeneration) || !self.enabledCheck || !self.enabledCheck()) { [self finish:nil error:DY778FansError(-999,@"账号或设置已变化，请重新查询。")]; return; }
+    if (!DY778AccountScopeMatches(self.account,self.accountGeneration) || !self.enabledCheck || !self.enabledCheck()) { [self finish:nil error:DY778FansError(-999,@"帳號或設定已變化，請重新查詢。")]; return; }
     NSDictionary *entry=self.libraryEntries[index];
     NSUInteger generation=self.generation;
-    if (self.progress) self.progress([NSString stringWithFormat:@"正在查询 %lu/%lu · %@",(unsigned long)(index+1),(unsigned long)self.libraryEntries.count,DY778FansPersonName(entry)]);
+    if (self.progress) self.progress([NSString stringWithFormat:@"正在查詢 %lu/%lu · %@",(unsigned long)(index+1),(unsigned long)self.libraryEntries.count,DY778FansPersonName(entry)]);
     if (!self.terminal || self.generation!=generation) return;
     [self resolveLibrary:entry completion:^(NSDictionary *resolved,NSError *error) {
         if (!self.terminal) return;
         if ([self stopLibraryForFailure:error]) return;
-        if (error || !resolved) { [self completeLibraryEntry:DY778FansLibraryRow(entry,@"unknown",error.localizedDescription ?: @"未取得主播资料。") index:index]; return; }
+        if (error || !resolved) { [self completeLibraryEntry:DY778FansLibraryRow(entry,@"unknown",error.localizedDescription ?: @"未取得主播資料。") index:index]; return; }
         DY778FansReply query=^(NSDictionary *anchor,NSError *profileError) {
 
             if (!anchor) { NSMutableDictionary *withoutRoom=[resolved mutableCopy]; withoutRoom[@"roomID"]=@"0"; anchor=withoutRoom; }
@@ -842,7 +842,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
     }
     NSUInteger generation=self.generation;
     DY778FansReply resolved=^(NSDictionary *person,NSError *failure) {
-        if (failure || !DY778FansUID(person[@"uid"])) { [self finish:nil error:failure ?: DY778FansError(400,@"请先确认查询用户。")]; return; }
+        if (failure || !DY778FansUID(person[@"uid"])) { [self finish:nil error:failure ?: DY778FansError(400,@"請先確認查詢使用者。")]; return; }
         self.libraryResult.person=person;
         NSDictionary *grade=DY778FansCachedGrade(person);
         if (!self.libraryResult.level) {
@@ -868,7 +868,7 @@ static void DY778FansCacheGrade(DY778FansResult *result) { DY778FansStoreGrade(r
         }];
     };
     NSDictionary *person=DY778FansPerson(target);
-    if (!person) resolved(nil,DY778FansError(400,@"请先确认查询用户。"));
+    if (!person) resolved(nil,DY778FansError(400,@"請先確認查詢使用者。"));
     else if (DY778FansUID(person[@"uid"])) resolved(person,nil);
     else [self loadLibraryProfile:person completion:resolved];
 }

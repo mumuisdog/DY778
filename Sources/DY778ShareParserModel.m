@@ -155,9 +155,9 @@ static NSDictionary *DY778ShareModelMediaEntry(id entry, NSUInteger index, NSStr
     } else if (isVideo) { live=url; kind=@"video"; }
     else { if (!image.length) image=url; kind=@"image"; }
     if (!image.length && !live.length) return nil;
-    NSString *noun=[kind isEqual:@"live"] ? @"实况" : ([kind isEqual:@"video"] ? @"视频" : @"图片");
+    NSString *noun=[kind isEqual:@"live"] ? @"實況" : ([kind isEqual:@"video"] ? @"影片" : @"圖片");
     return @{@"kind":kind,@"imageURL":image ?: @"",@"videoURL":live ?: @"",@"index":@(index),
-        @"label":[NSString stringWithFormat:@"第 %lu 张%@",(unsigned long)index+1,noun],
+        @"label":[NSString stringWithFormat:@"第 %lu 張%@",(unsigned long)index+1,noun],
         @"size":DY778ShareModelText(DY778ShareModelValue(entry,@"size"))};
 }
 
@@ -174,20 +174,20 @@ NSArray<NSDictionary *> *DY778ShareParserMediaItems(NSDictionary *result) {
     }
     if (!items.count) {
         NSString *video=DY778ShareModelURL(result[@"video"]);
-        if (video.length) [items addObject:@{@"kind":@"video",@"imageURL":@"",@"videoURL":video,@"index":@0,@"label":@"视频作品",@"size":@""}];
+        if (video.length) [items addObject:@{@"kind":@"video",@"imageURL":@"",@"videoURL":video,@"index":@0,@"label":@"影片作品",@"size":@""}];
     }
     return [items copy];
 }
 
 NSString *DY778ShareParserAlbumDescription(NSDictionary *result) {
     NSMutableArray *fields=[NSMutableArray new];
-    for (NSArray *pair in @[@[@"author",@"抖音作者"],@[@"authorDisplayID",@"抖音号"],@[@"authorUID",@"作者 UID"],@[@"authorID",@"平台作者 ID"],
-        @[@"authorProfile",@"作者主页"],@[@"caption",@"作品文案"],@[@"workID",@"作品 ID"],@[@"date",@"发布时间"],@[@"ip",@"发布属地"]]) {
+    for (NSArray *pair in @[@[@"author",@"抖音作者"],@[@"authorDisplayID",@"抖音號"],@[@"authorUID",@"作者 UID"],@[@"authorID",@"平台作者 ID"],
+        @[@"authorProfile",@"作者主頁"],@[@"caption",@"作品文案"],@[@"workID",@"作品 ID"],@[@"date",@"發布時間"],@[@"ip",@"發布屬地"]]) {
         NSString *text=DY778ShareModelText(result[pair[0]]);
         if (text.length) [fields addObject:[NSString stringWithFormat:@"%@：%@",pair[1],text]];
     }
     NSURLComponents *source=[NSURLComponents componentsWithString:DY778ShareModelURL(result[@"source"])];
-    if (source.host.length) { source.query=nil; source.fragment=nil; [fields addObject:[@"作品链接：" stringByAppendingString:source.string]]; }
+    if (source.host.length) { source.query=nil; source.fragment=nil; [fields addObject:[@"作品連結：" stringByAppendingString:source.string]]; }
     return [fields componentsJoinedByString:@"\n"];
 }
 
@@ -348,7 +348,7 @@ NSDictionary *DY778ShareParserMappedResult(id json, NSString *sourceURL) {
     NSMutableArray *levelParts=[NSMutableArray new];
     NSString *size=DY778ShareModelText(DY778ShareModelPick(data,@[@"size",@"video.size",@"file_size_text",@"LEVEL.size"]));
     NSString *fps=DY778ShareModelText(DY778ShareModelPick(data,@[@"fps",@"frame_rate",@"frameRate",@"video.fps",@"video.frame_rate",@"LEVEL.fps"]));
-    if (size.length) [levelParts addObject:[NSString stringWithFormat:@"文件大小 %@",size]];
+    if (size.length) [levelParts addObject:[NSString stringWithFormat:@"檔案大小 %@",size]];
     if (fps.length) [levelParts addObject:[fps.lowercaseString containsString:@"fps"] ? fps : [NSString stringWithFormat:@"%@ fps",fps]];
     NSString *level=DY778ShareModelLevel(DY778ShareModelPick(data,@[@"LEVEL",@"level",@"video.level"]));
     if (!level.length) level=[levelParts componentsJoinedByString:@" · "];
@@ -368,7 +368,7 @@ NSDictionary *DY778ShareParserMappedResult(id json, NSString *sourceURL) {
         [images removeAllObjects];
         for (NSDictionary *entry in mediaItems) if ([entry[@"imageURL"] length]) [images addObject:entry[@"imageURL"]];
     }
-    if (!mediaItems.count && video.length) [mediaItems addObject:@{@"kind":@"video",@"imageURL":@"",@"videoURL":video,@"index":@0,@"label":@"视频作品",@"size":size}];
+    if (!mediaItems.count && video.length) [mediaItems addObject:@{@"kind":@"video",@"imageURL":@"",@"videoURL":video,@"index":@0,@"label":@"影片作品",@"size":size}];
     NSDictionary *result=@{
         @"__dy778_share_parser_v2":@YES,@"source":sourceURL,@"author":name,@"avatar":avatar,@"avatarURLs":avatarURLs,@"avatarOriginalURLs":originalAvatars,@"bio":bio,
         @"video":video,@"images":[images copy],@"music":music,@"mediaItems":[mediaItems copy],
@@ -433,8 +433,8 @@ NSDictionary *DY778ShareParserApplyingPostMetadata(NSDictionary *result, id awem
                 if (![entry[@"videoURL"] length] && [native[@"videoURL"] length]) entry[@"videoURL"]=native[@"videoURL"];
                 if ([native[@"kind"] isEqual:@"live"] || ([entry[@"imageURL"] length] && [entry[@"videoURL"] length])) entry[@"kind"]=@"live";
                 entry[@"index"]=@(i);
-                NSString *noun=[entry[@"kind"] isEqual:@"live"] ? @"实况" : ([entry[@"kind"] isEqual:@"video"] ? @"视频" : @"图片");
-                entry[@"label"]=[NSString stringWithFormat:@"第 %lu 张%@",(unsigned long)i+1,noun];
+                NSString *noun=[entry[@"kind"] isEqual:@"live"] ? @"實況" : ([entry[@"kind"] isEqual:@"video"] ? @"影片" : @"圖片");
+                entry[@"label"]=[NSString stringWithFormat:@"第 %lu 張%@",(unsigned long)i+1,noun];
                 [merged addObject:entry];
             }
             mapped[@"mediaItems"]=[merged copy];
@@ -452,7 +452,7 @@ NSDictionary *DY778ShareParserApplyingPostMetadata(NSDictionary *result, id awem
         if (video.length && ![entry[@"videoURL"] length]) entry[@"videoURL"]=video;
         if (![entry[@"imageURL"] length] && photo.length) entry[@"imageURL"]=photo;
         if ([entry[@"videoURL"] length] || [entry[@"imageURL"] length]) {
-            entry[@"kind"]=@"live"; entry[@"index"]=@0; entry[@"label"]=@"第 1 张实况";
+            entry[@"kind"]=@"live"; entry[@"index"]=@0; entry[@"label"]=@"第 1 張實況";
             mapped[@"mediaItems"]=@[entry];
         }
     }
@@ -512,8 +512,8 @@ NSString *DY778ShareParserDisplayCount(NSString *value, BOOL exact) {
     NSString *text=DY778ShareModelText(value);
     if (exact || !text.length || [text rangeOfCharacterFromSet:[[NSCharacterSet decimalDigitCharacterSet] invertedSet]].location!=NSNotFound) return text;
     double count=text.doubleValue;
-    if (count>=100000000.0) return [NSString stringWithFormat:@"%.1f亿",count/100000000.0];
-    if (count>=10000.0) return [NSString stringWithFormat:@"%.1f万",count/10000.0];
+    if (count>=100000000.0) return [NSString stringWithFormat:@"%.1f億",count/100000000.0];
+    if (count>=10000.0) return [NSString stringWithFormat:@"%.1f萬",count/10000.0];
     return text;
 }
 
@@ -521,7 +521,7 @@ NSString *DY778ShareParserMusicFilename(NSDictionary *result) {
     NSString *identifier=DY778ShareModelText(result[@"workID"]);
     if (!identifier.length) identifier=[NSURL URLWithString:DY778ShareModelText(result[@"music"])].lastPathComponent.stringByDeletingPathExtension;
     NSString *name=DY778ShareModelText(result[@"musicName"]);
-    if (!name.length || [name hasPrefix:@"http"]) name=@"背景音乐";
+    if (!name.length || [name hasPrefix:@"http"]) name=@"背景音樂";
     NSString *base=identifier.length ? [NSString stringWithFormat:@"%@_%@",identifier,name] : name;
     NSMutableCharacterSet *invalid=[NSMutableCharacterSet characterSetWithCharactersInString:@"/\\:*?\"<>|\n\r\t"];
     [invalid formUnionWithCharacterSet:NSCharacterSet.controlCharacterSet];
@@ -530,7 +530,7 @@ NSString *DY778ShareParserMusicFilename(NSDictionary *result) {
     while ([base lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>180 && base.length) {
         NSRange tail=[base rangeOfComposedCharacterSequenceAtIndex:base.length-1]; base=[base substringToIndex:tail.location];
     }
-    if (!base.length) base=@"背景音乐";
+    if (!base.length) base=@"背景音樂";
     if ([base.pathExtension.lowercaseString isEqual:@"mp3"]) base=base.stringByDeletingPathExtension;
     return [base stringByAppendingPathExtension:@"mp3"];
 }

@@ -48,22 +48,22 @@ static BOOL SLPPaidText(NSString *text) {
 }
 static NSString *SLPReasonText(NSString *reason) {
     return [@{
-        @"invalid-detail":@"活动详情不完整，已跳过",@"scope-mismatch":@"活动与当前直播间不一致，已跳过",
-        @"unverified-response":@"尚无可信的成功详情，已跳过",@"missing-participation-state":@"是否已参与尚未明确，已跳过",
-        @"invalid-clock":@"当前时间尚未确认，已跳过",@"missing-deadline":@"开奖时间尚未确认，已跳过",
-        @"expired":@"活动已到开奖时间",@"missing-tasks":@"完整参与条件尚未取得，已跳过",
-        @"invalid-task":@"参与任务字段不完整，已跳过",@"duplicate-task":@"任务标识重复，已跳过",
-        @"unknown-task-state":@"任务状态尚未适配，已跳过",@"unsupported-task":@"存在尚未适配的任务，已跳过",
-        @"unknown-condition":@"存在尚未确认的附加条件，已跳过",@"paid-condition":@"存在支付、购买或送礼条件，已跳过",
-        @"unsupported-threshold":@"附加门槛尚未逐项确认，已跳过",@"unknown-restriction":@"存在尚未确认的资格限制，已跳过",
-        @"free-shop-fans-unverified":@"购物粉丝团尚未完成，且未确认可免费加入，已跳过",
-        @"shop-level-unmet":@"购物粉丝团等级条件未满足，已跳过",@"invalid-shop-condition":@"购物粉丝团条件尚未确认，已跳过",
-        @"watch-time-insufficient":@"剩余时间不足以完成观看任务并报名",
-        @"official-time-insufficient":@"开奖剩余时间不足，请等待下一轮",
-        @"watch":@"官方观看任务已开启，达标后将自动核对并参与",
-        @"startWatch":@"正在开启官方观看任务",
-        @"participation-unavailable":@"当前不具备参与资格，已跳过",@"joined":@"已确认参与，等待开奖",
-        @"comment":@"准备发送指定评论",@"shopFans":@"准备完成已确认免费的购物粉丝团条件",@"participate":@"参与条件已完成，准备提交参与"
+        @"invalid-detail":@"活動詳情不完整，已跳過",@"scope-mismatch":@"活動與目前直播間不一致，已跳過",
+        @"unverified-response":@"尚無可信的成功詳情，已跳過",@"missing-participation-state":@"是否已參與尚未明確，已跳過",
+        @"invalid-clock":@"目前時間尚未確認，已跳過",@"missing-deadline":@"開獎時間尚未確認，已跳過",
+        @"expired":@"活動已到開獎時間",@"missing-tasks":@"完整參與條件尚未取得，已跳過",
+        @"invalid-task":@"參與任務欄位不完整，已跳過",@"duplicate-task":@"任務標識重複，已跳過",
+        @"unknown-task-state":@"任務狀態尚未適配，已跳過",@"unsupported-task":@"存在尚未適配的任務，已跳過",
+        @"unknown-condition":@"存在尚未確認的附加條件，已跳過",@"paid-condition":@"存在支付、購買或送禮條件，已跳過",
+        @"unsupported-threshold":@"附加門檻尚未逐項確認，已跳過",@"unknown-restriction":@"存在尚未確認的資格限制，已跳過",
+        @"free-shop-fans-unverified":@"購物粉絲團尚未完成，且未確認可免費加入，已跳過",
+        @"shop-level-unmet":@"購物粉絲團等級條件未滿足，已跳過",@"invalid-shop-condition":@"購物粉絲團條件尚未確認，已跳過",
+        @"watch-time-insufficient":@"剩餘時間不足以完成觀看任務並報名",
+        @"official-time-insufficient":@"開獎剩餘時間不足，請等待下一輪",
+        @"watch":@"官方觀看任務已開啟，達標後將自動核對並參與",
+        @"startWatch":@"正在開啟官方觀看任務",
+        @"participation-unavailable":@"目前不具備參與資格，已跳過",@"joined":@"已確認參與，等待開獎",
+        @"comment":@"準備傳送指定評論",@"shopFans":@"準備完成已確認免費的購物粉絲團條件",@"participate":@"參與條件已完成，準備提交參與"
     } objectForKey:reason] ?: @"";
 }
 static BOOL SLPRoomStayText(NSString *text) {
@@ -198,7 +198,7 @@ NSDictionary *DY778SLParticipationPlanWithWatchTime(id input,NSString *roomID,NS
         } else { [seen addObject:identifier]; [ids addObject:identifier]; }
         NSString *taskComment=SLPText([SLPDict([task objectForKey:@"comment"]) objectForKey:@"text"],1024);
         if (fulfilled) {
-            NSString *label=desc ?: @"已达成的参与条件";
+            NSString *label=desc ?: @"已達成的參與條件";
             [tasks addObject:@{@"id":identifier ?: @"",@"type":@(type),@"state":@(state),@"desc":label,
                 @"fulfilled":@(YES),@"comment":taskComment ?: @""}];
             [conditions addObject:label];
@@ -214,7 +214,7 @@ NSDictionary *DY778SLParticipationPlanWithWatchTime(id input,NSString *roomID,NS
         else if (!SLPEmpty([task objectForKey:@"condition_label"]) && (!condition || !SLPRoomStayText(condition))) {
             if (!taskReason) taskReason=@"unknown-condition";
         }
-        NSMutableDictionary *display=[@{@"id":identifier ?: @"",@"type":@(type),@"state":@(state),@"desc":desc ?: @"参与条件信息不完整",
+        NSMutableDictionary *display=[@{@"id":identifier ?: @"",@"type":@(type),@"state":@(state),@"desc":desc ?: @"參與條件資訊不完整",
             @"fulfilled":@(fulfilled),@"comment":taskComment ?: @""} mutableCopy];
         if (type==3) {
             if (!commentDescription && !taskReason) taskReason=@"invalid-task";
@@ -272,7 +272,7 @@ NSDictionary *DY778SLParticipationPlanWithWatchTime(id input,NSString *roomID,NS
         NSUInteger count=MIN(items.count,(NSUInteger)32);
         for (NSUInteger i=0;i<count;i++) {
             NSDictionary *item=SLPDict([items objectAtIndex:i]);
-            NSString *text=SLPText([item objectForKey:@"condition_label"],1024) ?: SLPText([item objectForKey:@"task_desc"],1024) ?: @"未确认的附加门槛";
+            NSString *text=SLPText([item objectForKey:@"condition_label"],1024) ?: SLPText([item objectForKey:@"task_desc"],1024) ?: @"未確認的附加門檻";
             [thresholdConditions addObject:text];
             if (SLPPaidText(text) || SLPPaidFields(item)) restriction=@"paid-condition";
         }
@@ -311,7 +311,7 @@ NSDictionary *DY778SLParticipationPlanWithWatchTime(id input,NSString *roomID,NS
         @"watchAdmitted":@(watchAdmitted),@"watchTaskKey":[watchIDs componentsJoinedByString:@","],
         @"watchStarted":@(watchStarted),@"watchData":watchData ?: @{},@"watchTaskID":watchID ?: @"",
         @"shopFansTaskID":[action isEqual:@"shopFans"] ? shopID ?: @"" : @"",
-        @"title":SLPText([product objectForKey:@"product_name"],256) ?: @"超级福袋",@"conditionLabel":conditionLabel ?: @"",@"buttonLabel":buttonLabel ?: @"",
+        @"title":SLPText([product objectForKey:@"product_name"],256) ?: @"超級福袋",@"conditionLabel":conditionLabel ?: @"",@"buttonLabel":buttonLabel ?: @"",
         @"hasParticipated":@(verified && joined),@"canParticipate":@(canKnown && canParticipate),@"complete":@(!taskReason && identifiersValid),
         @"conditionsSatisfied":@(!taskReason && !restriction && allFulfilled),@"thresholdsPresent":@(thresholdsPresent),@"thresholdsVerified":@(!thresholdsPresent),
         @"openTime":validDeadline ? @(opening) : (id)NSNull.null,@"effectiveTime":clockValid ? @(effective) : (id)NSNull.null,

@@ -13,7 +13,7 @@
 @end
 @implementation DY778LiveFloatingButton
 - (void)setHidden:(BOOL)hidden {
-    BOOL resolved=DY778LiveEntryHidden(self,hidden,self.positionKey,self.symbol.image,self.busy ? @"处理中" : self.detail.text);
+    BOOL resolved=DY778LiveEntryHidden(self,hidden,self.positionKey,self.symbol.image,self.busy ? @"處理中" : self.detail.text);
     if (self.hidden==resolved) return;
     [super setHidden:resolved]; DY778LiveEntryRefreshPlayback(self.symbol); DY778LiveEntryDockRefresh(self);
 }

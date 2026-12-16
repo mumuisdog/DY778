@@ -85,46 +85,46 @@ void DY778LAAudienceOpenProfile(NSDictionary *row,UIView *sheet,BOOL (^isCurrent
     void (^finish)(BOOL)=^(BOOL opened){ if (completed) completed(opened); };
     if (!sheet.window) {
 
-        DY778Toast(@"观众榜已关闭，请重新打开后点按用户"); finish(NO); return;
+        DY778Toast(@"觀眾榜已關閉，請重新開啟後點按使用者"); finish(NO); return;
     }
     if (!isCurrent || !isCurrent()) {
 
-        DY778Toast(@"当前直播间或账号状态已变化，请重新打开观众榜"); finish(NO); return;
+        DY778Toast(@"目前直播間或帳號狀態已變化，請重新開啟觀眾榜"); finish(NO); return;
     }
     NSString *route=DY778LAAudienceProfileRoute(row);
     if (!route.length) {
         BOOL hidden=[row[@"hidden"] boolValue] || [row[@"profileHidden"] boolValue] || [DY778LAText(row[@"uid"]) isEqual:@"111111"];
-        DY778Toast(hidden ? @"该用户未公开主页，暂时无法跳转" : @"暂时无法打开该用户主页，请稍后重试"); finish(NO); return;
+        DY778Toast(hidden ? @"該使用者未公開主頁，暫時無法跳轉" : @"暫時無法開啟該使用者主頁，請稍後重試"); finish(NO); return;
     }
     Class router=NSClassFromString(@"AWERouter"); SEL transfer=NSSelectorFromString(@"transferToURLString:");
     if (!LAAudienceProfileMethod(router,transfer,@encode(BOOL),@[@"@"])) {
-        DY778Toast(@"暂时无法打开该用户主页，请稍后重试"); finish(NO); return;
+        DY778Toast(@"暫時無法開啟該使用者主頁，請稍後重試"); finish(NO); return;
     }
     __block BOOL handled=NO;
     dispatch_block_t open=^{
         if (handled) return; handled=YES;
-        if (!isCurrent()) { DY778Toast(@"直播间或账号已变化，已取消打开主页"); finish(NO); return; }
+        if (!isCurrent()) { DY778Toast(@"直播間或帳號已變化，已取消開啟主頁"); finish(NO); return; }
         BOOL opened=NO;
         @try {
             opened=((BOOL (*)(id,SEL,id))objc_msgSend)(router,transfer,route);
             if (!opened && isCurrent()) opened=LAAudienceProfilePushRoute(router,route);
         }
         @catch (__unused NSException *exception) {}
-        if (!opened && isCurrent()) DY778Toast(@"暂时无法打开该用户主页，请稍后重试");
+        if (!opened && isCurrent()) DY778Toast(@"暫時無法開啟該使用者主頁，請稍後重試");
         finish(opened);
     };
     UIViewController *popup=LAAudienceProfilePopup(sheet);
     if (!popup) { open(); return; }
     SEL close=NSSelectorFromString(@"bdx_closeWithAnimated:completion:");
     if (popup.isBeingDismissed || popup.isBeingPresented || !LAAudienceProfileMethod(popup,close,"v",@[@(@encode(BOOL)),@"@?"])) {
-        DY778Toast(@"观众榜正在切换，稍候点按用户重试"); finish(NO); return;
+        DY778Toast(@"觀眾榜正在切換，稍候點按使用者重試"); finish(NO); return;
     }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,3LL*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         if (handled) return; handled=YES;
-        DY778Toast(isCurrent() ? @"观众榜未能关闭，请关闭后重新打开榜单再试" : @"直播间或账号已变化，已取消打开主页"); finish(NO);
+        DY778Toast(isCurrent() ? @"觀眾榜未能關閉，請關閉後重新開啟榜單再試" : @"直播間或帳號已變化，已取消開啟主頁"); finish(NO);
     });
     @try { ((void (*)(id,SEL,BOOL,id))objc_msgSend)(popup,close,YES,^{
         if (NSThread.isMainThread) open(); else dispatch_async(dispatch_get_main_queue(),open);
     }); }
-    @catch (__unused NSException *exception) { if (!handled) { handled=YES; if (isCurrent()) DY778Toast(@"暂时无法打开该用户主页，请稍后重试"); finish(NO); } }
+    @catch (__unused NSException *exception) { if (!handled) { handled=YES; if (isCurrent()) DY778Toast(@"暫時無法開啟該使用者主頁，請稍後重試"); finish(NO); } }
 }

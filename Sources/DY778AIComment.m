@@ -227,14 +227,14 @@ static DY778AICommentTask *CommentTask;
 }
 - (void)preview:(NSString *)issue {
     if (![self canPresent]) {
-        NSString *message=issue.length ? [NSString stringWithFormat:@"AI 评论：%@。回到本作品点 AI 查看",issue] : @"AI 评论已生成，回到本作品的评论区点 AI 查看";
+        NSString *message=issue.length ? [NSString stringWithFormat:@"AI 評論：%@。回到本作品點 AI 查看",issue] : @"AI 評論已生成，回到本作品的評論區點 AI 查看";
         [self notice:message]; return;
     }
     self.pendingNotice=nil;
     NSUInteger rev=self.revision,binding=self.binding;
     NSString *shown=self.result;
     NSString *message=issue.length && shown.length ? [NSString stringWithFormat:@"%@\n\n%@",issue,shown] : (issue ?: shown);
-    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"AI 评论" message:message preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"AI 評論" message:message preferredStyle:UIAlertControllerStyleAlert];
     self.alert=alert;
     __weak typeof(self) weak=self;
     __weak UIAlertController *dialog=alert;
@@ -245,10 +245,10 @@ static DY778AICommentTask *CommentTask;
     };
     if (!self.submitted) action(@"重新生成",^{ [weak generate]; });
     if (shown.length) {
-        action(@"复制",^{ UIPasteboard.generalPasteboard.string=shown; DY778Toast(@"已复制"); });
-        if (!self.submitted) action(@"一键发布",^{ if ([weak.result isEqual:shown]) [weak publish:shown]; });
+        action(@"複製",^{ UIPasteboard.generalPasteboard.string=shown; DY778Toast(@"已複製"); });
+        if (!self.submitted) action(@"一鍵發布",^{ if ([weak.result isEqual:shown]) [weak publish:shown]; });
     }
-    [alert addAction:[UIAlertAction actionWithTitle:@"关闭" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"關閉" style:UIAlertActionStyleCancel handler:nil]];
     [self.panel presentViewController:alert animated:YES completion:nil];
 }
 - (void)complete:(NSString *)reply issue:(NSString *)issue {
@@ -262,16 +262,16 @@ static DY778AICommentTask *CommentTask;
     __weak typeof(self) weak=self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(preparing ? 75 : 150)*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         if (![weak live:rev] || !weak.busy || weak.preparing!=preparing) return;
-        [weak.job cancel]; [weak complete:nil issue:preparing ? @"读取画面超时，可重新生成" : @"模型回复超时，可重新生成"];
+        [weak.job cancel]; [weak complete:nil issue:preparing ? @"讀取畫面超時，可重新生成" : @"模型回覆超時，可重新生成"];
     });
 }
 - (void)request {
     NSUInteger rev=self.revision;
     if (![self live:rev]) return;
     self.busy=YES; self.preparing=NO;
-    [self timeoutPreparing:NO]; [self progress:@"正在生成评论…"];
+    [self timeoutPreparing:NO]; [self progress:@"正在生成評論…"];
     NSDictionary *body=DY778AIRequestBodyWithEffort(self.modelName,self.persona,self.caption,self.parts,self.result,self.effort);
-    if (!body) { [self complete:nil issue:@"当前作品没有可用的文案或画面"]; return; }
+    if (!body) { [self complete:nil issue:@"目前作品沒有可用的文案或畫面"]; return; }
     __weak typeof(self) weak=self;
     [self.job request:self.endpoint key:self.key body:body completion:^(NSString *reply,NSString *err) {
         if (![weak live:rev] || !weak.busy || weak.preparing) return;
@@ -284,17 +284,17 @@ static DY778AICommentTask *CommentTask;
 }
 - (void)askText {
     [self finishProgress];
-    if (!self.caption.length) { [self complete:nil issue:@"没有读到本条作品的画面和文案，请重试"]; return; }
+    if (!self.caption.length) { [self complete:nil issue:@"沒有讀到本條作品的畫面和文案，請重試"]; return; }
     self.awaitingText=YES;
-    if (![self canPresent]) { [self notice:@"未发送文案。回到本作品的评论区点 AI，可确认仅用文案生成"]; return; }
+    if (![self canPresent]) { [self notice:@"未傳送文案。回到本作品的評論區點 AI，可確認僅用文案生成"]; return; }
     self.pendingNotice=nil;
-    NSString *message=[self.mode isEqual:@"text"] ? @"继续后，模型只会收到作者文案和人设。" : @"这次没有读到画面。继续后，模型只会收到作者文案和人设。";
-    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"仅根据文案生成？" message:message preferredStyle:UIAlertControllerStyleAlert];
+    NSString *message=[self.mode isEqual:@"text"] ? @"繼續後，模型只會收到作者文案和人設。" : @"這次沒有讀到畫面。繼續後，模型只會收到作者文案和人設。";
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"僅根據文案生成？" message:message preferredStyle:UIAlertControllerStyleAlert];
     self.alert=alert;
     NSUInteger rev=self.revision,binding=self.binding;
     __weak typeof(self) weak=self;
     __weak UIAlertController *dialog=alert;
-    [alert addAction:[UIAlertAction actionWithTitle:@"继续" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
+    [alert addAction:[UIAlertAction actionWithTitle:@"繼續" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
         DY778AfterAlertDismissal(dialog,^{ [weak confirmText:rev binding:binding]; });
     }]];
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a){
@@ -305,11 +305,11 @@ static DY778AICommentTask *CommentTask;
 - (BOOL)loadSettings {
     NSURL *endpoint=DY778AIEndpoint(DY778String(@"aiComment.base"));
     NSString *model=DY778String(@"aiComment.model");
-    if (!endpoint || !model.length) { DY778Toast(@"请先在「评论设置 → AI 评论」设置服务地址并选择模型"); return NO; }
+    if (!endpoint || !model.length) { DY778Toast(@"請先在「評論設定 → AI 評論」設定服務地址並選擇模型"); return NO; }
     NSString *persona=DY778String(@"aiComment.personaPreset");
     if (!persona.length) persona=DY778String(@"aiComment.persona");
     if (!persona.length) {
-        DY778EditAICommentSetting(self.panel,@"aiComment.persona",^{ DY778Toast(@"人设已保存，点 AI 开始生成"); });
+        DY778EditAICommentSetting(self.panel,@"aiComment.persona",^{ DY778Toast(@"人設已儲存，點 AI 開始生成"); });
         return NO;
     }
     NSString *mode=DY778String(@"aiComment.mode");
@@ -327,7 +327,7 @@ static DY778AICommentTask *CommentTask;
     if (self.parts) { [self request]; return; }
     if ([self.mode isEqual:@"text"]) { [self askText]; return; }
     self.preparing=YES;
-    [self timeoutPreparing:YES]; [self progress:@"正在分析作品画面…"];
+    [self timeoutPreparing:YES]; [self progress:@"正在分析作品畫面…"];
     __weak typeof(self) weak=self;
     [self.job prepareVideo:self.video remote:self.remote photos:self.photos mode:self.mode completion:^(NSArray *parts){
         if (![weak live:rev] || !weak.busy || !weak.preparing) return;
@@ -339,13 +339,13 @@ static DY778AICommentTask *CommentTask;
     if (!Visible(middle) || !DY778Bool(@"aiComment.enabled")) return;
     UIViewController *panel=PanelFor(middle); UIView *input=Ancestor(middle,NSClassFromString(InputName));
     if (!panel || panel.isBeingDismissed || panel.viewIfLoaded.window!=middle.window) return;
-    if (!TopLevel(input)) { DY778Toast(@"请先返回一级评论输入框"); return; }
+    if (!TopLevel(input)) { DY778Toast(@"請先返回一級評論輸入框"); return; }
     id model=DY778Read(panel,@"model");
     NSString *work=Work(model);
     id feed=FeedOwner(panel);
     NSString *playing=PlayingWork(feed);
     if (!MatchesWork(panel,input,work) || (playing.length && ![playing isEqual:work])) {
-        DY778Toast(@"当前作品与评论区尚未对上，请重新打开评论区"); return;
+        DY778Toast(@"目前作品與評論區尚未對上，請重新開啟評論區"); return;
     }
     if (self.work && (![self.work isEqual:work] || ![self live:self.revision] || self.scene!=middle.window.windowScene)) [self cancel];
     if (self.middle!=middle || self.input!=input || self.panel!=panel) {
@@ -356,7 +356,7 @@ static DY778AICommentTask *CommentTask;
     if (self.submitting) return;
     if (self.busy) { [self showProgress]; return; }
     if (self.awaitingText) { [self askText]; return; }
-    if (self.result.length || self.issue.length) { [self preview:self.submitted ? @"已交给抖音发送" : self.issue]; return; }
+    if (self.result.length || self.issue.length) { [self preview:self.submitted ? @"已交給抖音傳送" : self.issue]; return; }
     (void)DY778CurrentAccountID();
     NSUInteger generation;
     self.account=DY778AccountScopeCaptureKnownID(&generation); self.accountGeneration=generation;
@@ -380,7 +380,7 @@ static DY778AICommentTask *CommentTask;
             if (![[send actionsForTarget:target forControlEvent:UIControlEventTouchUpInside] containsObject:@"handleSendButton"]) continue;
             self.submitted=YES; self.submitting=NO;
             [send sendActionsForControlEvents:UIControlEventTouchUpInside];
-            if (self.submitted) DY778Toast(@"已交给抖音发送");
+            if (self.submitted) DY778Toast(@"已交給抖音傳送");
             return;
         }
     }
@@ -392,7 +392,7 @@ static DY778AICommentTask *CommentTask;
         }); return;
     }
     self.submitting=NO;
-    [self preview:@"原生发送尚未就绪。可检查输入框后手动发送，或复制评论。"];
+    [self preview:@"原生傳送尚未就緒。可檢查輸入框後手動傳送，或複製評論。"];
 }
 - (void)publish:(NSString *)text {
     if (![self current:self.revision] || self.submitting || self.submitted || ![text isEqual:self.result]) return;
@@ -402,12 +402,12 @@ static DY778AICommentTask *CommentTask;
     if (![editor isKindOfClass:UITextView.class] || !editor.editable || ![draft isKindOfClass:NSString.class] || HasMedia(input) ||
         ((draft.length || editor.text.length || [DY778Read(input,@"hasContentToSend") boolValue]) &&
         !([self.staged isEqual:text] && [draft isEqual:text] && [editor.text isEqual:text]))) {
-        [self preview:@"请先处理已有草稿、附件或不可编辑的输入框。评论仍可复制。"]; return;
+        [self preview:@"請先處理已有草稿、附件或不可編輯的輸入框。評論仍可複製。"]; return;
     }
     self.submitting=YES;
     if (!draft.length) {
         if (![editor becomeFirstResponder] || ![self current:self.revision] || editor.text.length || HasMedia(input)) {
-            self.submitting=NO; [self preview:@"输入框状态已变，请检查后重试"]; return;
+            self.submitting=NO; [self preview:@"輸入框狀態已變，請檢查後重試"]; return;
         }
         [editor insertText:text];
         self.staged=text;
@@ -438,7 +438,7 @@ static void Layout(UIView *middle) {
         button=objc_getAssociatedObject(middle,&ButtonKey);
         if (!button) {
             button=[UIButton buttonWithType:UIButtonTypeSystem];
-            button.accessibilityIdentifier=@"DY778AICommentButton"; button.accessibilityLabel=@"AI 评论";
+            button.accessibilityIdentifier=@"DY778AICommentButton"; button.accessibilityLabel=@"AI 評論";
             [button setTitle:@"AI" forState:UIControlStateNormal];
             button.titleLabel.font=[UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
             [button addTarget:CommentTask action:@selector(pressed:) forControlEvents:UIControlEventTouchUpInside];
@@ -510,7 +510,7 @@ static void Published(NSNotification *note) {
     NSString *cid=DY778Identifier(DY778Read(comment,@"commentID"));
     if (!cid.length || [cid isEqual:@"0"] || ![CommentTask.work isEqual:work] ||
         ![work isEqual:DY778Identifier(DY778Read(request,@"awemeID"))] || ![CommentTask.result isEqual:Text(DY778Read(comment,@"content"))]) return;
-    [CommentTask cancel]; DY778SuccessToast(@"评论已发布");
+    [CommentTask cancel]; DY778SuccessToast(@"評論已發布");
 }
 void DY778InstallAIComment(void) {
     if (!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{DY778InstallAIComment();}); return; }

@@ -245,14 +245,14 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
     if (!self.button) {
         self.button=[[DY778LiveFloatingButton alloc] initWithFrame:CGRectZero];
         self.button.positionKey=@"liveTools.identityPosition"; self.button.overlayRole=DY778LiveOverlayRoleIdentity;
-        self.button.accessibilityHint=@"点按切换当前直播间身份，可拖动位置";
+        self.button.accessibilityHint=@"點按切換目前直播間身份，可拖動位置";
         [self.button addTarget:self action:@selector(switchIdentity) forControlEvents:UIControlEventTouchUpInside];
     }
     BOOL guest=DY778LiveIdentityGuestForRoom(self.roomID);
     self.button.symbol.image=[UIImage systemImageNamed:guest ? @"eye.slash" : @"person.crop.circle"];
-    self.button.detail.text=guest ? @"游客" : @"账号";
+    self.button.detail.text=guest ? @"遊客" : @"帳號";
     self.button.symbol.tintColor=guest ? [DY778Accent() resolvedColorWithTraitCollection:[UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]] : UIColor.whiteColor;
-    self.button.accessibilityLabel=guest ? @"当前游客身份，切换为账号" : @"当前账号身份，切换为游客";
+    self.button.accessibilityLabel=guest ? @"目前遊客身份，切換為帳號" : @"目前帳號身份，切換為遊客";
     self.button.busy=DY778IdentityBusy(_transaction);
     BOOL modal=NO;
     for (UIViewController *owner=self.owner; owner; owner=owner.parentViewController)
@@ -260,8 +260,8 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
     self.button.hidden=![self isCurrent] || modal || DY778LiveOverlaysHidden(self.owner);
     if (_transaction.phase==DY778IdentityBlocked) {
         self.button.symbol.image=[UIImage systemImageNamed:@"exclamationmark.circle"];
-        self.button.detail.text=@"暂停";
-        self.button.accessibilityLabel=@"直播连接已暂停";
+        self.button.detail.text=@"暫停";
+        self.button.accessibilityLabel=@"直播連線已暫停";
     }
     if (self.button.superview!=view) [view addSubview:self.button];
     [self.button fitInParent]; [view bringSubviewToFront:self.button];
@@ -304,15 +304,15 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
 }
 - (void)switchIdentity {
     if (!DY778Bool(@"liveTools.identityButton")) { [self refresh]; return; }
-    if (_transaction.phase==DY778IdentityBlocked) { DY778Toast(@"当前连接已暂停，请退出直播间后重新进入"); return; }
-    if (DY778IdentityBusy(_transaction)) { DY778Toast(@"正在切换身份，请稍候"); return; }
-    if (![self isCurrent]) { DY778Toast(@"直播间尚未就绪，请稍后再试"); return; }
-    if (self.owner.presentedViewController) { DY778Toast(@"请先关闭当前弹窗"); return; }
+    if (_transaction.phase==DY778IdentityBlocked) { DY778Toast(@"目前連線已暫停，請退出直播間後重新進入"); return; }
+    if (DY778IdentityBusy(_transaction)) { DY778Toast(@"正在切換身份，請稍候"); return; }
+    if (![self isCurrent]) { DY778Toast(@"直播間尚未就緒，請稍後再試"); return; }
+    if (self.owner.presentedViewController) { DY778Toast(@"請先關閉目前彈窗"); return; }
     [DY778IdentityScope() bindRoomID:self.roomID token:self.identityToken defaultGuest:DY778IdentityDefaultGuest()];
     BOOL target=!DY778LiveIdentityGuestForRoom(self.roomID);
     NSString *problem=target ? DY778LiveGuestConfigurationProblem() : nil;
     if (problem.length) { DY778Toast(problem); return; }
-    if (!target && !DY778CurrentAccountID().length) { DY778Toast(@"请先返回首页登录账号"); return; }
+    if (!target && !DY778CurrentAccountID().length) { DY778Toast(@"請先返回首頁登入帳號"); return; }
     id process=DY778LiveRoomValue(self.owner,@"enterProcess");
     id creator=DY778LiveRoomValue(self.owner,@"messageActionCreator");
     id service=DY778LiveRoomValue(self.owner,@"roomModel");
@@ -339,7 +339,7 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
     BOOL decoderReady=messageClient ? context!=nil : decoder!=nil;
     DY778RecordHook(@"LiveIdentity.currentRoomSwitch",ready && decoderReady && config && receiver);
     if (!ready || !decoderReady || !config || !receiver || ![DY778IdentityRoom(service) isEqualToString:self.roomID]) {
-        DY778Toast(@"当前直播连接尚未就绪，请稍后重试"); return;
+        DY778Toast(@"目前直播連線尚未就緒，請稍後重試"); return;
     }
     self.creator=creator; self.service=service; self.decoder=decoder; self.config=config;
     self.receiver=receiver; self.previousClient=oldClient; self.diContext=context; self.usesMessageClient=messageClient;
@@ -357,26 +357,26 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
     [self setConnectionsSuspended:YES];
     [self stopConnections]; DY778IdentityPublish(); [self refresh];
     [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight] impactOccurred];
-    DY778ShowToast(@"liveIdentity",@"正在结束旧连接并切换身份…",YES,NO);
+    DY778ShowToast(@"liveIdentity",@"正在結束舊連線並切換身份…",YES,NO);
     __weak typeof(self) weakSelf=self;
     self.deadlineTimer=[NSTimer scheduledTimerWithTimeInterval:.5 repeats:YES block:^(NSTimer *timer) {
         DY778IdentityState *s=weakSelf;
         if (!s) { [timer invalidate]; return; }
-        if (DY778IdentityExpire(&s->_transaction,CACurrentMediaTime())) [s fail:@"切换超时，已暂停自动请求。请退出直播间后重试"];
+        if (DY778IdentityExpire(&s->_transaction,CACurrentMediaTime())) [s fail:@"切換超時，已暫停自動請求。請退出直播間後重試"];
     }];
     ((void (*)(id,SEL,DY778IdentityExitFinish))objc_msgSend)(service,NSSelectorFromString(@"exitRoom:"),[^(BOOL success) {
         DY778IdentityMain(^{
             DY778IdentityState *s=weakSelf;
             if (!s || s->_transaction.generation!=ticket || s->_transaction.phase!=DY778IdentityLeaving) return;
             if (![s isCurrent] || !DY778IdentityAccountMatches(s.accountID,s.accountGeneration)) {
-                [s fail:@"房间或账号已变化，本次切换已停止"]; return;
+                [s fail:@"房間或帳號已變化，本次切換已停止"]; return;
             }
             if (!DY778IdentityLeft(&s->_transaction,ticket,success,CACurrentMediaTime())) {
-                [s fail:@"旧连接退出未确认，已停止切换。请退出直播间后重试"]; return;
+                [s fail:@"舊連線退出未確認，已停止切換。請退出直播間後重試"]; return;
             }
 
             if (![DY778IdentityScope() setGuest:s.targetGuest token:s.identityToken]) {
-                [s fail:@"房间已变化，本次切换已停止"]; return;
+                [s fail:@"房間已變化，本次切換已停止"]; return;
             }
             id previous=[DY778IdentityScope() pushRequestGuest:s.targetGuest roomID:s.roomID];
             @try {
@@ -384,7 +384,7 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
             id<DY778IdentityClient> client=s.usesMessageClient ?
                 [(id<DY778IdentityClient>)[clientClass alloc] initWithConfig:s.config receiver:s.receiver diContext:s.diContext] :
                 [(id<DY778IdentityClient>)[clientClass alloc] initWithConfig:s.config netConfig:s.creator decoder:s.decoder];
-            if (!client) { [s fail:@"直播连接未能重建，请退出直播间后重新进入"]; return; }
+            if (!client) { [s fail:@"直播連線未能重建，請退出直播間後重新進入"]; return; }
             DY778LiveIdentityAssociateRoom(client,s.roomID);
             DY778LiveIdentityAssociateRoom(s.config,s.roomID);
             objc_setAssociatedObject(client,&DY778IdentityObjectSessionKey,s.identityToken,OBJC_ASSOCIATION_RETAIN);
@@ -408,7 +408,7 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
             objc_setAssociatedObject(process,&DY778IdentityEntryAllowedKey,@YES,OBJC_ASSOCIATION_RETAIN);
             DY778IdentityCall(process,@"enterRoomWithoutDispatch");
             } @catch (__unused NSException *error) {
-                [s fail:@"直播连接刷新失败，请退出直播间后重新进入"];
+                [s fail:@"直播連線重新整理失敗，請退出直播間後重新進入"];
             } @finally { [DY778IdentityScope() restoreRequestContext:previous]; }
 
         });
@@ -417,12 +417,12 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
 - (void)receivedEntry:(id)room error:(id)error ticket:(uint64_t)ticket {
     if (_transaction.generation!=ticket || _transaction.phase!=DY778IdentityEntering) return;
     if (![self isCurrent] || !DY778IdentityAccountMatches(self.accountID,self.accountGeneration)) {
-        [self fail:@"房间或账号已变化，本次切换已停止"]; return;
+        [self fail:@"房間或帳號已變化，本次切換已停止"]; return;
     }
     NSString *returned=DY778IdentityRoom(room);
     BOOL success=room && !error && (!returned.length || [returned isEqualToString:self.roomID]);
     if (!DY778IdentityEntered(&_transaction,ticket,success,CACurrentMediaTime())) {
-        [self fail:(self.targetGuest && DY778PreviewVerificationFailure(error)) ? @"游客连接需要验证，自动请求已暂停。请更新游客会话后重新进入" : @"新身份进房未成功，请退出直播间后重试"]; return;
+        [self fail:(self.targetGuest && DY778PreviewVerificationFailure(error)) ? @"遊客連線需要驗證，自動請求已暫停。請更新遊客會話後重新進入" : @"新身份進房未成功，請退出直播間後重試"]; return;
     }
     [self setConnectionsSuspended:NO];
     DY778IdentityStartMessages(self.creator);
@@ -436,7 +436,7 @@ BOOL DY778LiveIdentityAutomaticActionsPaused(void) {
     [self refresh]; DY778IdentityPublish();
     DY778DismissToast(@"liveGuestEntry");
     __weak typeof(self) weakSelf=self;
-    DY778ShowToastInWindow(@"liveIdentity",self.targetGuest ? @"已切换为游客身份 · 部分互动暂不可用" : @"已切换为账号身份进入直播间",
+    DY778ShowToastInWindow(@"liveIdentity",self.targetGuest ? @"已切換為遊客身份 · 部分互動暫不可用" : @"已切換為帳號身份進入直播間",
         self.owner.viewIfLoaded.window,^BOOL { return [weakSelf isCurrent]; },nil);
     [[[UINotificationFeedbackGenerator alloc] init] notificationOccurred:UINotificationFeedbackTypeSuccess];
     self.creator=nil; self.service=nil; self.decoder=nil; self.config=nil; self.receiver=nil; self.previousClient=nil; self.diContext=nil;
@@ -514,7 +514,7 @@ void DY778LiveIdentityRefresh(UIViewController *owner, NSString *roomID) {
         }
         DY778LiveIdentityAssociateRoom(owner,roomID);
         DY778LiveIdentityAssociateRoom(DY778LiveRoomValue(creator,@"imClient"),roomID);
-        if (pendingFailure) [s fail:@"游客连接需要验证，已暂停自动请求。请更新游客会话后重新进入"];
+        if (pendingFailure) [s fail:@"遊客連線需要驗證，已暫停自動請求。請更新遊客會話後重新進入"];
     }
     if ([s isCurrent]) [DY778IdentityScope() bindRoomID:roomID token:s.identityToken defaultGuest:DY778IdentityDefaultGuest()];
     [s refresh];
@@ -535,7 +535,7 @@ void DY778LiveIdentityDeactivateTemporarily(UIViewController *owner) {
 }
 void DY778LiveIdentityPause(UIViewController *owner) {
     DY778IdentityState *s=objc_getAssociatedObject(owner,&DY778IdentityStateKey);
-    if (s && DY778IdentityBusy(s->_transaction)) [s fail:@"切换已暂停，请返回直播间后退出重进"];
+    if (s && DY778IdentityBusy(s->_transaction)) [s fail:@"切換已暫停，請返回直播間後退出重進"];
     [s refresh];
 }
 static void DY778IdentityInstall(NSString *className, NSString *name, const char *result, const char *args, id block, IMP *original) {
@@ -647,7 +647,7 @@ void DY778InstallLiveIdentityHooks(void) {
                         if (nativeFinish) nativeFinish(room,error);
                         if (serviceBoundary && ticket) [state receivedEntry:room error:error ticket:ticket];
                         else if (serviceBoundary && guest && DY778LiveIdentityGuestForRoom(requestRoom) && DY778PreviewVerificationFailure(error))
-                            [state fail:@"游客连接需要验证，已暂停自动请求。请更新游客会话后重新进入"];
+                            [state fail:@"遊客連線需要驗證，已暫停自動請求。請更新遊客會話後重新進入"];
                     }
                     @finally { [DY778IdentityScope() restoreRequestContext:previous]; }
                 });
@@ -692,7 +692,7 @@ void DY778InstallLiveIdentityHooks(void) {
                 DY778IdentityCall(DY778LiveRoomValue(obj,@"audiencePing"),@"stopAudiencePing");
                 DY778IdentityState *state=DY778IdentityFind(obj,@"guarder");
                 if (session && state.identityToken!=session) return;
-                [state fail:@"游客连接需要验证，已暂停自动请求。请更新游客会话后重新进入"];
+                [state fail:@"遊客連線需要驗證，已暫停自動請求。請更新遊客會話後重新進入"];
             });
         }
         ((void (*)(id,SEL,id))remoteError)(obj,NSSelectorFromString(@"handleRemoteError:"),error);
@@ -710,7 +710,7 @@ void DY778InstallLiveIdentityHooks(void) {
             DY778IdentityCall(obj,@"stop");
             for (DY778IdentityState *s in DY778IdentityStates.allObjects)
                 if ((!session || s.identityToken==session) && DY778LiveRoomValue(DY778LiveRoomValue(s.owner,@"messageActionCreator"),@"imClient")==obj)
-                    [s fail:@"游客消息连接需要验证，已暂停自动请求。请更新游客会话后重新进入"];
+                    [s fail:@"遊客訊息連線需要驗證，已暫停自動請求。請更新遊客會話後重新進入"];
         });
     },&channelClosed);
     }

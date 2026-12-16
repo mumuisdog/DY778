@@ -6,9 +6,9 @@ static NSArray<NSString *> *DefaultOrder(void) {
     return @[@"ai",@"image",@"mention",@"emoji",@"voice",@"hashtag",@"poi",@"more",@"group",@"videoReply",@"preview",@"nativeAI",@"interact",@"send"];
 }
 NSString *DY778CommentToolbarTitle(NSString *identifier) {
-    return @{@"ai":@"AI 评论",@"image":@"图片",@"mention":@"提及（@）",@"emoji":@"表情",@"voice":@"语音",
-             @"nativeAI":@"抖音 AI 创作",@"send":@"发送",@"hashtag":@"话题",@"poi":@"位置",@"more":@"更多",
-             @"group":@"群聊",@"videoReply":@"视频回复",@"preview":@"预览",@"interact":@"抖音 AI 互动"}[identifier];
+    return @{@"ai":@"AI 評論",@"image":@"圖片",@"mention":@"提及（@）",@"emoji":@"表情",@"voice":@"語音",
+             @"nativeAI":@"抖音 AI 創作",@"send":@"傳送",@"hashtag":@"話題",@"poi":@"位置",@"more":@"更多",
+             @"group":@"群聊",@"videoReply":@"影片回覆",@"preview":@"預覽",@"interact":@"抖音 AI 互動"}[identifier];
 }
 static NSArray<NSString *> *PreferenceList(NSString *key,BOOL appendMissing) {
     id saved=[DY778Preferences() objectForKey:key];

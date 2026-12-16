@@ -35,7 +35,7 @@
     _title.adjustsFontForContentSizeCategory=YES; _title.accessibilityTraits|=UIAccessibilityTraitHeader;
     UILabel *body=[UILabel new]; body.text=detail; body.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
     body.textColor=UIColor.secondaryLabelColor; body.textAlignment=NSTextAlignmentCenter; body.numberOfLines=0; body.adjustsFontForContentSizeCategory=YES;
-    _saveButton=[UIButton buttonWithType:UIButtonTypeSystem]; [_saveButton setTitle:@"保存" forState:UIControlStateNormal];
+    _saveButton=[UIButton buttonWithType:UIButtonTypeSystem]; [_saveButton setTitle:@"儲存" forState:UIControlStateNormal];
     _saveButton.backgroundColor=DY778Accent(); [_saveButton setTitleColor:DY778AccentForeground() forState:UIControlStateNormal];
     _saveButton.layer.cornerRadius=22; _saveButton.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
     [_saveButton addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside];
@@ -82,7 +82,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad]; DY778StyleController(self); self.view.backgroundColor=DY778Background();
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemRefresh target:self action:@selector(refreshWebsite)];
-    self.navigationItem.rightBarButtonItem.accessibilityLabel=@"刷新获取网页";
+    self.navigationItem.rightBarButtonItem.accessibilityLabel=@"重新整理取得網頁";
     self.status=[UILabel new]; self.status.text=self.instructions; self.status.numberOfLines=0;
     self.status.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]; self.status.textColor=UIColor.secondaryLabelColor; self.status.adjustsFontForContentSizeCategory=YES;
     WKWebViewConfiguration *config=[WKWebViewConfiguration new]; config.websiteDataStore=WKWebsiteDataStore.nonPersistentDataStore;
@@ -142,10 +142,10 @@
         if (!page || page.epoch!=epoch || !page.saving || ![page isCurrent]) return;
         page.saving=NO;
         if (![page.candidateID isEqual:candidate[@"identity"]]) {
-            [page dropCard]; page.status.text=reason ?: @"会话发生变化，正在重新确认。"; [page inspect]; return;
+            [page dropCard]; page.status.text=reason ?: @"會話發生變化，正在重新確認。"; [page inspect]; return;
         }
         if (![page storeCandidate:candidate]) {
-            page.card.saveButton.enabled=YES; DY778Toast(@"保存未完成，请检查当前会话后重试"); return;
+            page.card.saveButton.enabled=YES; DY778Toast(@"儲存未完成，請檢查目前會話後重試"); return;
         }
         DY778SuccessToast(page.savedMessage); [page close];
     }];
@@ -161,7 +161,7 @@
 - (void)cookiesDidChange:(WKHTTPCookieStore *)store { [self inspect]; }
 - (void)webView:(WKWebView *)web didFinishNavigation:(WKNavigation *)navigation { [self inspect]; }
 - (void)webView:(WKWebView *)web didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
-    if ([self isCurrent] && error.code!=NSURLErrorCancelled) self.status.text=@"网页暂时无法打开，请检查网络后点右上角刷新。";
+    if ([self isCurrent] && error.code!=NSURLErrorCancelled) self.status.text=@"網頁暫時無法開啟，請檢查網路後點右上角重新整理。";
 }
 - (void)webView:(WKWebView *)web decidePolicyForNavigationAction:(WKNavigationAction *)action decisionHandler:(void (^)(WKNavigationActionPolicy))done {
     NSURL *url=action.request.URL; NSString *host=url.host.lowercaseString;

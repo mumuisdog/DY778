@@ -146,8 +146,8 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
             NSURL *backup = [file URLByAppendingPathExtension:[NSString stringWithFormat:@"damaged-%.0f", NSDate.date.timeIntervalSince1970]];
             NSError *error;
             if (![NSFileManager.defaultManager moveItemAtURL:file toURL:backup error:&error]) {
-                self.storageError = @"记录文件无法读取或备份，已停止写入；请检查存储空间。";
-            } else self.storageError = @"原记录文件损坏，已保留备份并建立空记录。";
+                self.storageError = @"記錄檔案無法讀取或備份，已停止寫入；請檢查儲存空間。";
+            } else self.storageError = @"原記錄檔案損壞，已保留備份並建立空記錄。";
             self.preferences[@"enabled"] = @NO;
         }
         self.preferences[@"interval"] = @(DY778RadarInterval([self.preferences[@"interval"] doubleValue]));
@@ -172,7 +172,7 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
     self.preferences[key] = value; [self prune]; [self save];
 }
 - (BOOL)addProfiles:(NSArray<NSDictionary *> *)profiles error:(NSError **)error {
-    if (!self.accountID.length) { if (error) *error = DY778RadarError(401, @"请先登录抖音，再添加关注对象。"); return NO; }
+    if (!self.accountID.length) { if (error) *error = DY778RadarError(401, @"請先登入抖音，再新增關注對象。"); return NO; }
     NSMutableArray *newPeople = [NSMutableArray array];
     NSMutableSet *ids = [NSMutableSet setWithArray:[self.people valueForKey:@"uid"]];
     for (NSDictionary *profile in profiles) {
@@ -180,10 +180,10 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
         if (!uid.length || [ids containsObject:uid]) continue;
         [ids addObject:uid];
         NSMutableDictionary *person = [profile mutableCopy];
-        person[@"paused"] = @NO; person[@"status"] = @"等待首次检测";
+        person[@"paused"] = @NO; person[@"status"] = @"等待首次檢測";
         [newPeople addObject:person];
     }
-    if (self.people.count + newPeople.count > 20) { if (error) *error = DY778RadarError(20, @"最多添加 20 人，请减少本次选择，或先移除部分对象。"); return NO; }
+    if (self.people.count + newPeople.count > 20) { if (error) *error = DY778RadarError(20, @"最多新增 20 人，請減少本次選擇，或先移除部分對象。"); return NO; }
     [self.people addObjectsFromArray:newPeople]; [self save]; return YES;
 }
 - (void)updateTarget:(NSString *)uid values:(NSDictionary *)values {
@@ -201,7 +201,7 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
 - (void)resetBaseline:(NSString *)uid {
     for (NSMutableDictionary *target in self.people) if ([target[@"uid"] isEqual:uid]) {
         [target removeObjectsForKeys:@[@"countsBaseline", @"likesBaseline", @"signatureBaseline", @"checkedAt", @"likesCheckedAt", @"lastChanges", @"signatureChangedAt"]];
-        target[@"status"] = @"等待重新建立基线"; [self save]; return;
+        target[@"status"] = @"等待重新建立基線"; [self save]; return;
     }
 }
 - (NSDictionary *)recordFor:(NSDictionary *)person kind:(NSString *)kind {
@@ -275,7 +275,7 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
     }
     [self addRecords:records];
     [self updateTarget:uid values:@{@"likesBaseline": diff[@"snapshot"], @"likesCheckedAt": @(NSDate.date.timeIntervalSince1970),
-        @"likesStatus": [diff[@"gap"] boolValue] ? @"列表跨度较大，记录为新发现作品" : @"已读取最近可见的喜欢"}];
+        @"likesStatus": [diff[@"gap"] boolValue] ? @"列表跨度較大，記錄為新發現作品" : @"已讀取最近可見的喜歡"}];
     if (records.count) [self save];
     return records;
 }
@@ -283,7 +283,7 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
     NSDictionary *person = [self target:uid]; if (!person) return;
     NSMutableDictionary *baseline = [person[@"likesBaseline"] mutableCopy] ?: [NSMutableDictionary dictionary];
     baseline[@"valid"] = @NO;
-    [self updateTarget:uid values:@{@"likesBaseline": baseline, @"likesStatus": @"喜欢列表不可见；数值仍按可见数据检测"}];
+    [self updateTarget:uid values:@{@"likesBaseline": baseline, @"likesStatus": @"喜歡列表不可見；數值仍按可見資料檢測"}];
 }
 - (void)deleteRecord:(NSString *)recordID {
     NSIndexSet *indices = [self.history indexesOfObjectsPassingTest:^BOOL(NSDictionary *r, NSUInteger i, BOOL *stop) { return [r[@"id"] isEqual:recordID]; }];
@@ -322,7 +322,7 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
 - (void)flush {
     self.saveGeneration++; self.writeScheduled = NO;
     if (!self.dirty) return;
-    if (!self.accountID.length || [self.storageError containsString:@"停止写入"]) return;
+    if (!self.accountID.length || [self.storageError containsString:@"停止寫入"]) return;
     // 在派发写入前先取快照。
     NSDictionary *snapshot = self.document; self.dirty = NO;
     NSURL *file = self.fileURL, *directory = self.directory;
@@ -341,7 +341,7 @@ BOOL DY778RadarBackupDocumentValid(id object,NSString *filename) {
         }
         if (error) dispatch_async(dispatch_get_main_queue(), ^{
             if (![self.accountID isEqual:account]) return;
-            self.storageError = @"记录暂时无法写入，请检查设备剩余空间。";
+            self.storageError = @"記錄暫時無法寫入，請檢查裝置剩餘空間。";
             [NSNotificationCenter.defaultCenter postNotificationName:DY778RadarStoreChanged object:self];
         });
     });

@@ -670,7 +670,7 @@ static UITableViewCell *DY778SparkCell(NSString *title, NSString *subtitle, BOOL
 @implementation DY778SparkController
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title = self.conversation.length ? @"自定义火花" : @"聊天火花";
+    [super viewDidLoad]; self.title = self.conversation.length ? @"自訂火花" : @"聊天火花";
     self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 64;
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:DY778PreferencesChangedNotification object:nil];
     [self refresh];
@@ -680,7 +680,7 @@ static UITableViewCell *DY778SparkCell(NSString *title, NSString *subtitle, BOOL
 - (void)refresh { DY778StyleController(self); [self.tableView reloadData]; }
 - (BOOL)validAccount {
     if (!self.account.length || ![self.account isEqual:DY778CurrentAccountID()]) {
-        DY778Toast(@"账号已变化，请重新打开火花设置"); return NO;
+        DY778Toast(@"帳號已變化，請重新開啟火花設定"); return NO;
     }
     return YES;
 }
@@ -698,48 +698,48 @@ static UITableViewCell *DY778SparkCell(NSString *title, NSString *subtitle, BOOL
     return 1;
 }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return section == 0 ? (self.personName.length ? self.personName : @"显示设置") : @"恢复原状";
+    return section == 0 ? (self.personName.length ? self.personName : @"顯示設定") : @"恢復原狀";
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section == 1) return @"恢复后使用抖音原始显示，并同步已适配页面；不会影响真实火花、聊天记录或对方看到的内容。详情未更新时，可关闭后重新进入。";
-    if (!self.conversation.length) return @"开启后，在聊天右上角信息页选择“自定义火花”，分别设置单聊或群聊的天数和点亮状态。沿用已有的原生火花入口和样式，仅改变本机显示，不增加真实天数或奖励。";
-    return DY778Bool(DY778SparkMasterKey) ? @"仅对此聊天生效，支持已点亮、已熄灭和点亮中的原生火花入口。沿用抖音图标、配色与布局，同步已适配的聊天、列表和详情；详情未更新时，可关闭后重新进入。" : @"总开关目前关闭，下面的设置会保留。请先在 DY778 → 聊天火花开启总开关。";
+    if (section == 1) return @"恢復後使用抖音原始顯示，並同步已適配頁面；不會影響真實火花、聊天記錄或對方看到的內容。詳情未更新時，可關閉後重新進入。";
+    if (!self.conversation.length) return @"開啟後，在聊天右上角資訊頁選擇「自訂火花」，分別設定單聊或群聊的天數和點亮狀態。沿用已有的原生火花入口和樣式，僅改變本機顯示，不增加真實天數或獎勵。";
+    return DY778Bool(DY778SparkMasterKey) ? @"僅對此聊天生效，支援已點亮、已熄滅和點亮中的原生火花入口。沿用抖音圖示、配色與佈局，同步已適配的聊天、列表和詳情；詳情未更新時，可關閉後重新進入。" : @"總開關目前關閉，下面的設定會保留。請先在 DY778 → 聊天火花開啟總開關。";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
-    if (path.section == 1) return DY778SparkCell(self.conversation.length ? @"恢复此聊天原状" : @"恢复当前账号全部火花", @"清除对应的自定义显示设置", NO);
+    if (path.section == 1) return DY778SparkCell(self.conversation.length ? @"恢復此聊天原狀" : @"恢復目前帳號全部火花", @"清除對應的自訂顯示設定", NO);
     if (path.row == 0) {
-        UITableViewCell *cell = DY778SparkCell(self.conversation.length ? @"启用此聊天" : @"启用火花自定义", @"只修改本机显示", NO);
+        UITableViewCell *cell = DY778SparkCell(self.conversation.length ? @"啟用此聊天" : @"啟用火花自訂", @"只修改本機顯示", NO);
         UISwitch *toggle = [UISwitch new]; toggle.onTintColor = DY778Accent();
         toggle.on = self.conversation.length ? [self.options[@"enabled"] boolValue] : DY778Bool(DY778SparkMasterKey);
         [toggle addTarget:self action:@selector(toggle:) forControlEvents:UIControlEventValueChanged]; cell.accessoryView = toggle; return cell;
     }
-    if (path.row == 1) return DY778SparkCell(@"火花状态", [self.editableOptions[@"lit"] boolValue] ? @"点亮" : @"熄灭", YES);
-    return DY778SparkCell(@"显示天数", [NSString stringWithFormat:@"%@ 天", self.editableOptions[@"days"]], YES);
+    if (path.row == 1) return DY778SparkCell(@"火花狀態", [self.editableOptions[@"lit"] boolValue] ? @"點亮" : @"熄滅", YES);
+    return DY778SparkCell(@"顯示天數", [NSString stringWithFormat:@"%@ 天", self.editableOptions[@"days"]], YES);
 }
 - (void)toggle:(UISwitch *)toggle {
     if (![self validAccount]) { [self refresh]; return; }
     if (!self.conversation.length) DY778Set(DY778SparkMasterKey, @(toggle.on));
     else { NSMutableDictionary *options = self.editableOptions; options[@"enabled"] = @(toggle.on); DY778SparkSave(self.account, self.conversation, options); }
-    DY778Toast(!toggle.on ? @"已恢复抖音原始显示" : self.conversation.length && !DY778Bool(DY778SparkMasterKey) ?
-               @"设置已保存，开启总开关后生效" : @"已启用火花自定义显示");
+    DY778Toast(!toggle.on ? @"已恢復抖音原始顯示" : self.conversation.length && !DY778Bool(DY778SparkMasterKey) ?
+               @"設定已儲存，開啟總開關後生效" : @"已啟用火花自訂顯示");
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
     [tableView deselectRowAtIndexPath:path animated:YES];
     if (![self validAccount]) return;
     if (path.section == 1) {
-        DY778Confirm(self, @"恢复火花原状？", self.conversation.length ? @"将清除此聊天的自定义天数和状态，并恢复抖音原始显示。" : @"将清除当前账号所有聊天的火花自定义显示，其他账号的设置不受影响。", @"恢复原状", YES, ^{
+        DY778Confirm(self, @"恢復火花原狀？", self.conversation.length ? @"將清除此聊天的自訂天數和狀態，並恢復抖音原始顯示。" : @"將清除目前帳號所有聊天的火花自訂顯示，其他帳號的設定不受影響。", @"恢復原狀", YES, ^{
             if (![self validAccount]) return;
             if (self.conversation.length) {
                 DY778SparkSave(self.account, self.conversation, nil); DY778SparkRefreshViews(); [self refresh];
-                DY778SuccessToast(@"已恢复此聊天的火花显示");
+                DY778SuccessToast(@"已恢復此聊天的火花顯示");
             } else { DY778RestoreSparkForAccount(self.account); [self refresh]; }
         }); return;
     }
     if (!self.conversation.length || path.row == 0) return;
     if (path.row == 1) {
-        UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"火花状态" message:@"仅改变本机显示" preferredStyle:UIAlertControllerStyleActionSheet];
+        UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"火花狀態" message:@"僅改變本機顯示" preferredStyle:UIAlertControllerStyleActionSheet];
         sheet.overrideUserInterfaceStyle = DY778InterfaceStyle(); sheet.view.tintColor = DY778Accent();
-        for (NSNumber *lit in @[@YES, @NO]) [sheet addAction:[UIAlertAction actionWithTitle:lit.boolValue ? @"点亮" : @"熄灭" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+        for (NSNumber *lit in @[@YES, @NO]) [sheet addAction:[UIAlertAction actionWithTitle:lit.boolValue ? @"點亮" : @"熄滅" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
             if (![self validAccount]) return;
             NSMutableDictionary *options = self.editableOptions; options[@"lit"] = lit; DY778SparkSave(self.account, self.conversation, options);
         }]];
@@ -748,14 +748,14 @@ static UITableViewCell *DY778SparkCell(NSString *title, NSString *subtitle, BOOL
         sheet.popoverPresentationController.sourceRect = [tableView cellForRowAtIndexPath:path].bounds;
         [self presentViewController:sheet animated:YES completion:nil]; return;
     }
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"显示天数" message:@"输入 1–99999 的整数，仅用于本机展示。" preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"顯示天數" message:@"輸入 1–99999 的整數，僅用於本機展示。" preferredStyle:UIAlertControllerStyleAlert];
     alert.overrideUserInterfaceStyle = DY778InterfaceStyle(); alert.view.tintColor = DY778Accent();
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.keyboardType = UIKeyboardTypeNumberPad; field.text = [self.editableOptions[@"days"] stringValue]; }];
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:@"儲存" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         if (![self validAccount]) return;
         unsigned days = 0;
-        if (!DY778SparkParseDays(alert.textFields.firstObject.text.UTF8String, &days)) { DY778Toast(@"请输入 1–99999 的整数，原设置已保留"); return; }
+        if (!DY778SparkParseDays(alert.textFields.firstObject.text.UTF8String, &days)) { DY778Toast(@"請輸入 1–99999 的整數，原設定已保留"); return; }
         NSMutableDictionary *options = self.editableOptions; options[@"days"] = @(days); DY778SparkSave(self.account, self.conversation, options);
     }]];
     [self presentViewController:alert animated:YES completion:nil];
@@ -801,7 +801,7 @@ void DY778SparkAppendChatItem(id provider, NSMutableArray *items) {
                                     DY778SparkConversationID(currentConversation).UTF8String) ||
             ![account isEqual:DY778SparkConversationAccount(currentConversation)] ||
             (group ? !DY778SparkIsGroup(currentConversation) : ![peerID isEqual:DY778SparkContextPeerID(currentContext, currentConversation)])) {
-            DY778Toast(@"会话信息已变化，请重新打开聊天信息页"); return;
+            DY778Toast(@"會話資訊已變化，請重新開啟聊天資訊頁"); return;
         }
         DY778SparkController *controller = [DY778SparkController new]; controller.account = account; controller.conversation = identifier;
         id name = group ? DY778Read(currentConversation, @"name") : DY778Read(DY778Read(currentContext, @"peerUser"), @"nickname");
@@ -809,7 +809,7 @@ void DY778SparkAppendChatItem(id provider, NSMutableArray *items) {
         UIViewController *source = DY778Read(currentContext, @"hostViewController");
         DY778PresentController([source isKindOfClass:UIViewController.class] ? source : DY778TopController(), controller);
     };
-    if (item && DY778Write(item, @"title", @"自定义火花") && DY778Write(item, @"subtitle", @"天数与点亮状态 · 仅本机显示") && DY778Write(item, @"onClicked", open)) {
+    if (item && DY778Write(item, @"title", @"自訂火花") && DY778Write(item, @"subtitle", @"天數與點亮狀態 · 僅本機顯示") && DY778Write(item, @"onClicked", open)) {
         DY778Write(item, @"disableArrow", @NO); [items addObject:item];
         DY778RecordHook(@"spark.chatEntry.inserted", YES);
     }
@@ -828,10 +828,10 @@ void DY778RestoreSparkForAccount(NSString *account) {
         NSString *captured = [account copy]; dispatch_async(dispatch_get_main_queue(), ^{ DY778RestoreSparkForAccount(captured); }); return;
     }
     if (!account.length || ![account isEqual:DY778CurrentAccountID()]) {
-        DY778Toast(@"账号已变化，请重新打开当前页面"); return;
+        DY778Toast(@"帳號已變化，請重新開啟目前頁面"); return;
     }
     NSMutableDictionary *all = [DY778SparkAllSettings() mutableCopy];
     [all removeObjectForKey:account]; DY778Set(DY778SparkSettingsKey, all);
     DY778SparkRefreshViews();
-    DY778SuccessToast(@"已恢复当前账号的火花显示");
+    DY778SuccessToast(@"已恢復目前帳號的火花顯示");
 }

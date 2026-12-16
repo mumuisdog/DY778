@@ -37,7 +37,7 @@ NSArray *DY778LAMergeContributionRows(NSArray *exact, NSDictionary *roomScores, 
             if (score.length) {
                 row[@"contribution"]=score;
                 row[@"source"]=group==exact ? @"pk_contribution" : DY778LAText(source[@"source"]);
-                row[@"sourceLabel"]=group==exact ? @"本场 PK" : DY778LAText(source[@"sourceLabel"]);
+                row[@"sourceLabel"]=group==exact ? @"本場 PK" : DY778LAText(source[@"sourceLabel"]);
             }
             row[@"uid"]=DY778LAText(row[@"uid"]); row[@"name"]=DY778LAText(row[@"name"]);
             row[@"avatarURLs"]=DY778LAArray(row[@"avatarURLs"]); row[@"contribution"]=DY778LAText(row[@"contribution"]);
@@ -151,7 +151,7 @@ static NSDictionary *LAContributionTeam(NSDictionary *team,NSArray *rows) {
                 NSMutableArray *rows=[previous[@"members"] mutableCopy];
                 for (NSDictionary *final in self.primary.teams) if ([final[@"id"] isEqual:previous[@"id"]])
                     for (NSDictionary *member in final[@"members"]) {
-                        NSMutableDictionary *row=[member mutableCopy]; row[@"source"]=@"pk_contribution"; row[@"sourceLabel"]=@"本场 PK";
+                        NSMutableDictionary *row=[member mutableCopy]; row[@"source"]=@"pk_contribution"; row[@"sourceLabel"]=@"本場 PK";
                         [rows addObject:row];
                     }
                 [settled addObject:LAContributionTeam(previous,DY778LAMergeContributionRows(nil,nil,rows))];

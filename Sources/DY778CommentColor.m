@@ -179,44 +179,44 @@ NSArray<NSDictionary *> *DY778CommentDefaultSymbols(void) {
 }
 NSArray<NSDictionary *> *DY778CommentStyles(void) {
     return @[
-        @{@"type":@32,@"name":@"AI 蓝字",@"icon":@"dy778.comment.ai",@"hint":@"AI 气泡标识"},
-        @{@"type":@36,@"name":@"私信蓝字",@"icon":@"paperplane",@"hint":@"纸飞机标识"},
-        @{@"type":@14,@"name":@"链接蓝字",@"icon":@"link",@"hint":@"链条标识"},
-        @{@"type":@22,@"name":@"播放蓝字",@"icon":@"play.circle",@"hint":@"播放标识"},
-        @{@"type":@23,@"name":@"对话蓝字",@"icon":@"dy778.comment.dialogue",@"hint":@"双对话气泡标识"},
-        @{@"type":@31,@"name":@"纯蓝色",@"icon":@"textformat",@"hint":@"纯蓝文字 · 无附加图标",@"textOnly":@YES}
+        @{@"type":@32,@"name":@"AI 藍字",@"icon":@"dy778.comment.ai",@"hint":@"AI 氣泡標識"},
+        @{@"type":@36,@"name":@"私信藍字",@"icon":@"paperplane",@"hint":@"紙飛機標識"},
+        @{@"type":@14,@"name":@"連結藍字",@"icon":@"link",@"hint":@"鏈條標識"},
+        @{@"type":@22,@"name":@"播放藍字",@"icon":@"play.circle",@"hint":@"播放標識"},
+        @{@"type":@23,@"name":@"對話藍字",@"icon":@"dy778.comment.dialogue",@"hint":@"雙對話氣泡標識"},
+        @{@"type":@31,@"name":@"純藍色",@"icon":@"textformat",@"hint":@"純藍文字 · 無附加圖示",@"textOnly":@YES}
     ];
 }
 NSDictionary *DY778CommentStyleForType(NSInteger type) {
     for (NSDictionary *style in DY778CommentStyles()) if ([style[@"type"] integerValue]==type) return style;
-    return @{@"type":@1,@"name":@"原有话题蓝字",@"icon":@"number",@"hint":@"话题标识"};
+    return @{@"type":@1,@"name":@"原有話題藍字",@"icon":@"number",@"hint":@"話題標識"};
 }
 NSArray<NSDictionary *> *DY778CommentPresetPatterns(void) {
     return @[
-        @{@"id":@"all",@"name":@"全蓝",@"hint":@"整段文字使用所选蓝字标识"},
-        @{@"id":@"singleBlueBlack",@"name":@"单字蓝黑",@"hint":@"蓝、黑交替，从蓝字开始"},
-        @{@"id":@"singleBlackBlue",@"name":@"单字黑蓝",@"hint":@"黑、蓝交替，从普通文字开始"},
-        @{@"id":@"doubleBlueBlack",@"name":@"双字蓝黑",@"hint":@"每两个字交替，从蓝字开始"},
-        @{@"id":@"doubleBlackBlue",@"name":@"双字黑蓝",@"hint":@"每两个字交替，从普通文字开始"},
-        @{@"id":@"first",@"name":@"首字蓝",@"hint":@"仅第一个字使用蓝字标识"},
-        @{@"id":@"last",@"name":@"尾字蓝",@"hint":@"仅最后一个字使用蓝字标识"},
-        @{@"id":@"firstLast",@"name":@"首尾字蓝",@"hint":@"首字和尾字使用蓝字标识"}
+        @{@"id":@"all",@"name":@"全藍",@"hint":@"整段文字使用所選藍字標識"},
+        @{@"id":@"singleBlueBlack",@"name":@"單字藍黑",@"hint":@"藍、黑交替，從藍字開始"},
+        @{@"id":@"singleBlackBlue",@"name":@"單字黑藍",@"hint":@"黑、藍交替，從普通文字開始"},
+        @{@"id":@"doubleBlueBlack",@"name":@"雙字藍黑",@"hint":@"每兩個字交替，從藍字開始"},
+        @{@"id":@"doubleBlackBlue",@"name":@"雙字黑藍",@"hint":@"每兩個字交替，從普通文字開始"},
+        @{@"id":@"first",@"name":@"首字藍",@"hint":@"僅第一個字使用藍字標識"},
+        @{@"id":@"last",@"name":@"尾字藍",@"hint":@"僅最後一個字使用藍字標識"},
+        @{@"id":@"firstLast",@"name":@"首尾字藍",@"hint":@"首字和尾字使用藍字標識"}
     ];
 }
 NSString *DY778CommentSymbolValidation(id rules) {
-    if (![rules isKindOfClass:NSArray.class] || ![rules count] || [rules count]>8) return @"请配置 1–8 组符号";
+    if (![rules isKindOfClass:NSArray.class] || ![rules count] || [rules count]>8) return @"請配置 1–8 組符號";
     NSMutableArray *opens=[NSMutableArray new];
     for (id rule in rules) {
-        if (![rule isKindOfClass:NSDictionary.class]) return @"符号配置格式无效";
-        if (![@[@1,@14,@22,@23,@31,@32,@36] containsObject:rule[@"type"]]) return @"请选择 AI、私信、链接、播放、对话或纯蓝色样式";
+        if (![rule isKindOfClass:NSDictionary.class]) return @"符號配置格式無效";
+        if (![@[@1,@14,@22,@23,@31,@32,@36] containsObject:rule[@"type"]]) return @"請選擇 AI、私信、連結、播放、對話或純藍色樣式";
         for (NSString *key in @[@"open",@"close"]) {
             id value=rule[key];
             if (![value isKindOfClass:NSString.class] || ![value length] || [value length]>32 ||
                 [value rangeOfCharacterFromSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].location!=NSNotFound)
-                return @"左右符号不能为空或过长，请勿包含空格或换行";
+                return @"左右符號不能為空或過長，請勿包含空格或換行";
         }
         for (NSString *open in opens) if ([open hasPrefix:rule[@"open"]] || [rule[@"open"] hasPrefix:open])
-            return @"不同组的起始符号不能相同或互为前缀";
+            return @"不同組的起始符號不能相同或互為前綴";
         [opens addObject:rule[@"open"]];
     }
     return nil;
@@ -338,7 +338,7 @@ NSDictionary *DY778CommentSymbolPreview(NSString *text, NSArray *rules) {
     return DY778CommentParseSymbols(text,DY778CommentSymbolRules(rules),@[],NO);
 }
 
-static NSString *const DY778CommentAIToken=@"[AI互动]";
+static NSString *const DY778CommentAIToken=@"[AI互動]";
 static NSUInteger DY778CommentShiftIndex(NSUInteger index,NSArray<NSNumber *> *insertions,BOOL inclusive) {
     NSUInteger shifted=index;
     for (NSNumber *point in insertions) {
@@ -383,15 +383,15 @@ static NSDictionary *DY778CommentAIWirePlan(NSDictionary *plan) {
 
 static NSDictionary *DY778CommentPresetPlan(NSString *text,NSInteger type,NSString *pattern,NSArray *extras) {
     NSString *error=nil;
-    if (![text isKindOfClass:NSString.class]) { text=@"";error=@"评论正文格式无效，已保留原文"; }
-    if (![@[@14,@22,@23,@31,@32,@36] containsObject:@(type)]) error=@"蓝字标识无效，已保留原文";
+    if (![text isKindOfClass:NSString.class]) { text=@"";error=@"評論正文格式無效，已保留原文"; }
+    if (![@[@14,@22,@23,@31,@32,@36] containsObject:@(type)]) error=@"藍字標識無效，已保留原文";
     NSUInteger patternIndex=NSNotFound;
     if ([pattern isKindOfClass:NSString.class]) {
         NSArray *patterns=DY778CommentPresetPatterns();
         for (NSUInteger i=0;i<patterns.count;i++) if ([pattern isEqual:patterns[i][@"id"]]) { patternIndex=i;break; }
     }
-    if (patternIndex==NSNotFound) error=@"蓝字排列无效，已保留原文";
-    if (text.length>16384) error=@"评论过长，已保留原文";
+    if (patternIndex==NSNotFound) error=@"藍字排列無效，已保留原文";
+    if (text.length>16384) error=@"評論過長，已保留原文";
     NSMutableArray *ranges=[NSMutableArray new],*segments=[NSMutableArray new];
     if (error) return @{@"text":text,@"ranges":ranges,@"segments":segments,@"extras":extras ?: @[],@"error":error};
     NSMutableIndexSet *occupied=[NSMutableIndexSet new],*tokens=[NSMutableIndexSet new];
@@ -410,10 +410,10 @@ static NSDictionary *DY778CommentPresetPlan(NSString *text,NSInteger type,NSStri
         unichar unit=[text characterAtIndex:cursor];
         if ((unit>=0xDC00 && unit<=0xDFFF) || (unit>=0xD800 && unit<=0xDBFF &&
             (cursor+1>=text.length || [text characterAtIndex:cursor+1]<0xDC00 || [text characterAtIndex:cursor+1]>0xDFFF))) {
-            error=@"评论包含无效字符，已保留原文";break;
+            error=@"評論包含無效字元，已保留原文";break;
         }
         NSRange range=DY778CommentCharacterRange(text,cursor);
-        if (!range.length || range.location!=cursor || NSMaxRange(range)>text.length) { error=@"评论字符范围无效，已保留原文";break; }
+        if (!range.length || range.location!=cursor || NSMaxRange(range)>text.length) { error=@"評論字元範圍無效，已保留原文";break; }
         if (![tokens intersectsIndexesInRange:range]) [characters addObject:[NSValue valueWithRange:range]];
         cursor=NSMaxRange(range);
     }
@@ -428,10 +428,10 @@ static NSDictionary *DY778CommentPresetPlan(NSString *text,NSInteger type,NSStri
         if (ranges.count && NSMaxRange(previous)==range.location)
             ranges[ranges.count-1]=[NSValue valueWithRange:NSMakeRange(previous.location,NSMaxRange(range)-previous.location)];
         else [ranges addObject:[NSValue valueWithRange:range]];
-        if (ranges.count>32) error=@"蓝字段落超过32段，已保留原文；请缩短内容或选择全蓝";
+        if (ranges.count>32) error=@"藍字段落超過32段，已保留原文；請縮短內容或選擇全藍";
     }
-    if (!error && extras.count+ranges.count>2048) error=@"评论标记过多，已保留原文";
-    if (!error && type==32 && ranges.count>(16384-text.length)/DY778CommentAIToken.length) error=@"评论过长，已保留原文";
+    if (!error && extras.count+ranges.count>2048) error=@"評論標記過多，已保留原文";
+    if (!error && type==32 && ranges.count>(16384-text.length)/DY778CommentAIToken.length) error=@"評論過長，已保留原文";
     if (error) {
         [ranges removeAllObjects];
         return @{@"text":text,@"ranges":ranges,@"segments":segments,@"extras":extras ?: @[],@"error":error};
@@ -480,16 +480,16 @@ static id DY778CommentPresetParametersWithError(id parameters,NSInteger type,NSS
     for (NSArray *keys in @[@[@"text",@"text_extra"],@[@"comment_text",@"comment_text_extra"],@[@"commentText",@"commentTextExtra"]]) {
         id text=parameters[keys[0]],raw=parameters[keys[1]];
         if (!text) continue;
-        if (![text isKindOfClass:NSString.class]) { if (failure) *failure=@"评论正文格式无效，已保留原文";return parameters; }
+        if (![text isKindOfClass:NSString.class]) { if (failure) *failure=@"評論正文格式無效，已保留原文";return parameters; }
         if (![text length]) continue;
         NSArray *extras=DY778CommentReadExtrasLimit(raw,text,2048);
-        if (!extras) { if (failure) *failure=@"评论标记格式无效，已保留原文";return parameters; }
+        if (!extras) { if (failure) *failure=@"評論標記格式無效，已保留原文";return parameters; }
         NSDictionary *plan=DY778CommentPresetPlan(text,type,pattern,extras);
         if (plan[@"error"]) { if (failure) *failure=plan[@"error"];return parameters; }
         if (![plan[@"segments"] count]) continue;
         plan=DY778CommentNormalizePartialAI(plan);
         plan=DY778CommentAIWirePlan(plan);
-        if ([plan[@"text"] length]>16384) { if (failure) *failure=@"评论过长，已保留原文";return parameters; }
+        if ([plan[@"text"] length]>16384) { if (failure) *failure=@"評論過長，已保留原文";return parameters; }
         NSMutableArray *result=[plan[@"extras"] mutableCopy];
         for (NSDictionary *segment in plan[@"segments"]) {
             NSRange range=[segment[@"range"] rangeValue];
@@ -821,7 +821,7 @@ static BOOL DY778InstallCommentModelColor(void) {
     });
     BOOL installed=DY778Hook(cls,selector,replacement,&original);
     if (!installed) imp_removeBlock(replacement);
-    DY778RecordHook(@"评论模型 / setExtraInfo",installed);
+    DY778RecordHook(@"評論模型 / setExtraInfo",installed);
     return installed;
 }
 
@@ -914,7 +914,7 @@ static BOOL DY778InstallCommentRequestColor(void) {
     });
     BOOL installed=DY778Hook(cls,selector,replacement,&original);
     if (!installed) imp_removeBlock(replacement);
-    DY778RecordHook(@"评论发布 / 彩字",installed);
+    DY778RecordHook(@"評論發布 / 彩字",installed);
     return installed;
 }
 
@@ -960,7 +960,7 @@ static BOOL DY778InstallCommentAISafety(void) {
     });
     BOOL installed=DY778Hook(cls,selector,replacement,&original);
     if (!installed) imp_removeBlock(replacement);
-    DY778RecordHook(@"评论模型 / AI文本保护",installed);
+    DY778RecordHook(@"評論模型 / AI文本保護",installed);
     return installed;
 }
 

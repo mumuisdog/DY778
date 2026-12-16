@@ -17,13 +17,13 @@ static NSDictionary *LAGiftCatalog(NSString *giftID) {
     static NSDictionary *catalog;
     @synchronized (DY778LAGiftLedger.class) {
         if (!catalog) catalog=@{
-            @"463":@[@"小心心",@"1"], @"2001":@[@"玫瑰",@"1"], @"6937":@[@"点亮粉丝团",@"1"],
-            @"3992":@[@"人气票",@"1"], @"685":@[@"粉丝团灯牌",@"1"], @"2002":@[@"一杯大啤酒",@"2"],
-            @"165":@[@"棒棒糖",@"9"], @"11884":@[@"星光闪耀",@"9"], @"6938":@[@"点亮粉丝团",@"9"],
-            @"2110":@[@"一顶桂冠",@"10"], @"168":@[@"撩一下",@"19"], @"3200":@[@"爱的纸鹤",@"99"],
-            @"21155":@[@"鼓力全开",@"99"], @"6939":@[@"点亮粉丝团",@"99"], @"21063":@[@"大圣兔兔",@"299"],
-            @"3773":@[@"热气球",@"520"], @"4353":@[@"跑车",@"1200"], @"15738":@[@"豪华跑车",@"1200"],
-            @"14206":@[@"穹顶之巅",@"30000"]};
+            @"463":@[@"小心心",@"1"], @"2001":@[@"玫瑰",@"1"], @"6937":@[@"點亮粉絲團",@"1"],
+            @"3992":@[@"人氣票",@"1"], @"685":@[@"粉絲團燈牌",@"1"], @"2002":@[@"一杯大啤酒",@"2"],
+            @"165":@[@"棒棒糖",@"9"], @"11884":@[@"星光閃耀",@"9"], @"6938":@[@"點亮粉絲團",@"9"],
+            @"2110":@[@"一頂桂冠",@"10"], @"168":@[@"撩一下",@"19"], @"3200":@[@"愛的紙鶴",@"99"],
+            @"21155":@[@"鼓力全開",@"99"], @"6939":@[@"點亮粉絲團",@"99"], @"21063":@[@"大聖兔兔",@"299"],
+            @"3773":@[@"熱氣球",@"520"], @"4353":@[@"跑車",@"1200"], @"15738":@[@"豪華跑車",@"1200"],
+            @"14206":@[@"穹頂之巔",@"30000"]};
     }
     NSArray *entry=catalog[giftID];
     return entry ? @{@"name":entry[0],@"unit":entry[1]} : nil;
@@ -132,7 +132,7 @@ static NSArray *LAGiftSorted(NSDictionary *gifts) {
         name=LAGiftText(gift,2,128);
         if ([name hasPrefix:@"送出"]) name=[name substringFromIndex:2];
     }
-    if (!name.length) name=catalog[@"name"] ?: [NSString stringWithFormat:@"礼物 %@",giftID];
+    if (!name.length) name=catalog[@"name"] ?: [NSString stringWithFormat:@"禮物 %@",giftID];
     NSArray *images=DY778LAImageURLs(DY778LAProtoBytes(gift,1));
     if (!images.count) images=DY778LAImageURLs(DY778LAProtoBytes(gift,21));
     NSMutableDictionary *entry=[@{@"giftID":giftID,@"name":name,@"unit":unit,@"count":[@(giftCount) stringValue],
@@ -143,10 +143,10 @@ static NSArray *LAGiftSorted(NSDictionary *gifts) {
     NSMutableDictionary *gifts=[stored[@"gifts"] mutableCopy] ?: [NSMutableDictionary new]; gifts[giftID]=entry.copy;
     NSString *nameValue=DY778LAText(person[@"name"]);
     if (nameValue.length>128) nameValue=[nameValue substringToIndex:128];
-    NSMutableDictionary *row=[@{@"uid":anonymous ? @"" : uid,@"name":anonymous ? @"匿名用户" : nameValue,
+    NSMutableDictionary *row=[@{@"uid":anonymous ? @"" : uid,@"name":anonymous ? @"匿名使用者" : nameValue,
         @"avatarURLs":anonymous ? @[] : DY778LAArray(person[@"avatarURLs"]),@"sec":anonymous ? @"" : sec,
         @"hidden":@(anonymous),@"anonymous":@(anonymous),@"ledgerKey":userKey,@"recipientUID":recipientUID,@"recipientKnown":@(recipientUID.length>0),
-        @"contribution":[@(userTotal) stringValue],@"source":@"gift_observed",@"sourceLabel":@"已记录礼物",@"gifts":gifts.copy} mutableCopy];
+        @"contribution":[@(userTotal) stringValue],@"source":@"gift_observed",@"sourceLabel":@"已記錄禮物",@"gifts":gifts.copy} mutableCopy];
     if (!anonymous && stored) {
         if (!nameValue.length) row[@"name"]=stored[@"name"];
         if (![row[@"avatarURLs"] count]) row[@"avatarURLs"]=stored[@"avatarURLs"];

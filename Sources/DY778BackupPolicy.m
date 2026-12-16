@@ -16,7 +16,7 @@ static BOOL BValue(id v,NSUInteger depth,NSUInteger *nodes){if(depth>20||++*node
     if([v isKindOfClass:NSDictionary.class]){if([v count]>50000)return NO;for(id k in v)if(![k isKindOfClass:NSString.class]||[k length]>512||!BValue(v[k],depth+1,nodes))return NO;return YES;}return NO;
 }
 NSDictionary *DY778BackupFilteredPreferences(NSDictionary *values){NSMutableDictionary *out=[NSMutableDictionary new];for(NSString *key in values)if(DY778BackupPreferenceAllowed(key))out[key]=values[key];return out;}
-BOOL DY778BackupValidatePreferences(id values,NSError **error){NSUInteger nodes=0;if(![values isKindOfClass:NSDictionary.class]||[values count]>5000||!BValue(values,0,&nodes))return BError(error,@"备份配置格式或内容大小无效");for(NSString *key in values){if(!(DY778BackupPreferenceAllowed(key)))return BError(error,@"备份包含不允许导入的凭据、授权或次数状态，已拒绝还原");}return YES;}
+BOOL DY778BackupValidatePreferences(id values,NSError **error){NSUInteger nodes=0;if(![values isKindOfClass:NSDictionary.class]||[values count]>5000||!BValue(values,0,&nodes))return BError(error,@"備份配置格式或內容大小無效");for(NSString *key in values){if(!(DY778BackupPreferenceAllowed(key)))return BError(error,@"備份包含不允許匯入的憑證、授權或次數狀態，已拒絕還原");}return YES;}
 BOOL DY778BackupEntryAllowed(NSString *name){if(!DY778BackupRelativePath(name))return NO;if([@[@"manifest.json",@"preferences.plist",@"stores/DY778/Recall/messages.sqlite",@"stores/DY778/EditHistory/history.sqlite"] containsObject:name])return YES;
     if([name hasPrefix:@"stores/DY778/LiveEntryIcons/"]) {
         NSString *leaf=name.lastPathComponent;
@@ -35,7 +35,7 @@ NSDictionary *DY778BackupMergePreferences(NSDictionary *current,NSDictionary *in
     return out;
 }
 static BOOL BOpen(NSURL *url,sqlite3 **db,BOOL write){if(!url)return NO;int rc=sqlite3_open_v2(url.path.UTF8String,db,write?(SQLITE_OPEN_READWRITE|SQLITE_OPEN_CREATE):SQLITE_OPEN_READONLY,NULL);if(rc!=SQLITE_OK){if(*db)sqlite3_close(*db);*db=NULL;return NO;}sqlite3_busy_timeout(*db,1000);sqlite3_exec(*db,"PRAGMA trusted_schema=OFF",NULL,NULL,NULL);return YES;}
-BOOL DY778BackupDatabaseSnapshot(NSURL *source,NSURL *destination,NSError **error){sqlite3 *in=NULL,*out=NULL;if(!BOpen(source,&in,NO)||!BOpen(destination,&out,YES)){if(in)sqlite3_close(in);if(out)sqlite3_close(out);return BError(error,@"无法打开记录数据库进行一致性备份");}sqlite3_backup *b=sqlite3_backup_init(out,"main",in,"main");int rc=SQLITE_ERROR;if(b){unsigned waits=0;do{rc=sqlite3_backup_step(b,256);if(rc==SQLITE_BUSY||rc==SQLITE_LOCKED){sqlite3_sleep(25);waits++;}}while((rc==SQLITE_OK||rc==SQLITE_BUSY||rc==SQLITE_LOCKED)&&waits<80);int finish=sqlite3_backup_finish(b);if(finish!=SQLITE_OK)rc=finish;}sqlite3_close(out);sqlite3_close(in);return rc==SQLITE_DONE?YES:BError(error,@"记录数据库正忙，未生成不完整备份，请稍后重试");}
+BOOL DY778BackupDatabaseSnapshot(NSURL *source,NSURL *destination,NSError **error){sqlite3 *in=NULL,*out=NULL;if(!BOpen(source,&in,NO)||!BOpen(destination,&out,YES)){if(in)sqlite3_close(in);if(out)sqlite3_close(out);return BError(error,@"無法開啟記錄資料庫進行一致性備份");}sqlite3_backup *b=sqlite3_backup_init(out,"main",in,"main");int rc=SQLITE_ERROR;if(b){unsigned waits=0;do{rc=sqlite3_backup_step(b,256);if(rc==SQLITE_BUSY||rc==SQLITE_LOCKED){sqlite3_sleep(25);waits++;}}while((rc==SQLITE_OK||rc==SQLITE_BUSY||rc==SQLITE_LOCKED)&&waits<80);int finish=sqlite3_backup_finish(b);if(finish!=SQLITE_OK)rc=finish;}sqlite3_close(out);sqlite3_close(in);return rc==SQLITE_DONE?YES:BError(error,@"記錄資料庫正忙，未生成不完整備份，請稍後重試");}
 static NSDictionary *BTables(BOOL recall){return recall?@{
     @"messages":@"key TEXT PRIMARY KEY,account TEXT NOT NULL,conversation TEXT NOT NULL,message TEXT NOT NULL,created REAL NOT NULL,seen REAL NOT NULL,recalled INTEGER NOT NULL DEFAULT 0,recalled_at REAL NOT NULL DEFAULT 0,available INTEGER NOT NULL DEFAULT 0,payload BLOB NOT NULL,server_id TEXT NOT NULL DEFAULT '',hidden_notice INTEGER NOT NULL DEFAULT 0,has_media INTEGER NOT NULL DEFAULT 0",
     @"forgotten":@"key TEXT PRIMARY KEY,account TEXT NOT NULL,deleted REAL NOT NULL",@"recall_targets":@"account TEXT NOT NULL,conversation TEXT NOT NULL,message TEXT NOT NULL,recalled_at REAL NOT NULL,PRIMARY KEY(account,conversation,message)",@"profiles":@"key TEXT PRIMARY KEY,account TEXT NOT NULL,conversation TEXT NOT NULL,payload BLOB NOT NULL"}:@{
@@ -45,9 +45,9 @@ static BOOL BCheckDB(sqlite3 *db,BOOL recall){
     sqlite3_stmt *s=NULL;BOOL ok=sqlite3_prepare_v2(db,"PRAGMA quick_check(1)",-1,&s,NULL)==SQLITE_OK && sqlite3_step(s)==SQLITE_ROW && !strcmp((const char *)sqlite3_column_text(s,0),"ok");sqlite3_finalize(s);if(!ok)return NO;
     s=NULL;if(sqlite3_prepare_v2(db,"SELECT name,type FROM sqlite_master WHERE type IN ('table','view')",-1,&s,NULL)!=SQLITE_OK)return NO;NSMutableSet *found=[NSMutableSet new];int rc;while((rc=sqlite3_step(s))==SQLITE_ROW){NSString *name=[NSString stringWithUTF8String:(const char *)sqlite3_column_text(s,0)],*type=[NSString stringWithUTF8String:(const char *)sqlite3_column_text(s,1)];if(![type isEqual:@"table"] || !BTables(recall)[name]){ok=NO;break;}[found addObject:name];}sqlite3_finalize(s);return ok && rc==SQLITE_DONE && found.count==BTables(recall).count;
 }
-NSArray *DY778BackupDatabaseAccounts(NSURL *source,BOOL recall,NSError **error){sqlite3 *db=NULL;if(!BOpen(source,&db,NO)||!BCheckDB(db,recall)){if(db)sqlite3_close(db);BError(error,@"记录数据库格式或完整性校验失败");return nil;}NSMutableSet *ids=[NSMutableSet new];BOOL ok=YES;
+NSArray *DY778BackupDatabaseAccounts(NSURL *source,BOOL recall,NSError **error){sqlite3 *db=NULL;if(!BOpen(source,&db,NO)||!BCheckDB(db,recall)){if(db)sqlite3_close(db);BError(error,@"記錄資料庫格式或完整性校驗失敗");return nil;}NSMutableSet *ids=[NSMutableSet new];BOOL ok=YES;
     for(NSString *table in BTables(recall)){sqlite3_stmt *s=NULL;NSString *q=[NSString stringWithFormat:@"SELECT DISTINCT account FROM %@",table];if(sqlite3_prepare_v2(db,q.UTF8String,-1,&s,NULL)!=SQLITE_OK){ok=NO;break;}int rc;while((rc=sqlite3_step(s))==SQLITE_ROW){const char *text=(const char *)sqlite3_column_text(s,0);NSString *uid=text?[NSString stringWithUTF8String:text]:nil;if(!DY778BackupAccountID(uid)){ok=NO;break;}[ids addObject:uid];}sqlite3_finalize(s);if(rc!=SQLITE_DONE)ok=NO;if(!ok)break;}
-    sqlite3_close(db);if(!ok){BError(error,@"记录中的账号归属无效");return nil;}return ids.allObjects;
+    sqlite3_close(db);if(!ok){BError(error,@"記錄中的帳號歸屬無效");return nil;}return ids.allObjects;
 }
 static BOOL BCopyRows(sqlite3 *in,sqlite3 *out,BOOL recall,NSSet *skip){
     if(!BCheckDB(in,recall))return NO;
@@ -64,31 +64,31 @@ BOOL DY778BackupDatabaseMerge(NSURL *current,NSURL *incoming,NSURL *destination,
     if(ok)for(NSString *table in BTables(recall)){NSString *q=[NSString stringWithFormat:@"CREATE TABLE %@ (%@)",table,BTables(recall)[table]];if(sqlite3_exec(out,q.UTF8String,NULL,NULL,NULL)!=SQLITE_OK){ok=NO;break;}}
     if(ok && current && [NSFileManager.defaultManager fileExistsAtPath:current.path]){ok=BOpen(current,&old,NO) && BCopyRows(old,out,recall,replaceAccounts);}
     if(ok && incoming)ok=BOpen(incoming,&in,NO) && BCopyRows(in,out,recall,nil);
-    if(out){if(sqlite3_exec(out,ok?"COMMIT":"ROLLBACK",NULL,NULL,NULL)!=SQLITE_OK)ok=NO;sqlite3_close(out);}if(in)sqlite3_close(in);if(old)sqlite3_close(old);return ok?YES:BError(error,@"记录校验或账号合并失败，原有数据未更改");
+    if(out){if(sqlite3_exec(out,ok?"COMMIT":"ROLLBACK",NULL,NULL,NULL)!=SQLITE_OK)ok=NO;sqlite3_close(out);}if(in)sqlite3_close(in);if(old)sqlite3_close(old);return ok?YES:BError(error,@"記錄校驗或帳號合併失敗，原有資料未更改");
 }
 
 BOOL DY778BackupValidateIconFiles(NSDictionary *preferences,NSDictionary *files,NSError **error) {
     for (NSString *key in preferences) {
         if (![key hasPrefix:@"liveEntries.icon."] && ![@[@"comments.sortAsset.light",@"comments.sortAsset.dark",@"aiComment.icon"] containsObject:key]) continue;
         id value=preferences[key];
-        if (![value isKindOfClass:NSString.class]) return BError(error,@"按钮图标配置无效");
+        if (![value isKindOfClass:NSString.class]) return BError(error,@"按鈕圖示配置無效");
         if (![value hasPrefix:@"asset:"]) continue;
         NSString *path=[@"stores/DY778/LiveEntryIcons/" stringByAppendingString:[value substringFromIndex:6]];
         if (!DY778BackupEntryAllowed(path) || ![files[path][@"size"] unsignedLongLongValue])
-            return BError(error,@"备份缺少所选按钮的图标文件，请重新选择该图标后备份");
+            return BError(error,@"備份缺少所選按鈕的圖示檔案，請重新選擇該圖示後備份");
     }
     return YES;
 }
 
 NSDictionary *DY778BackupValidateManifest(NSDictionary *items,NSDictionary *defaults,NSError **error){
-    NSData *raw=items[@"manifest.json"];if(raw.length>2*1024*1024){BError(error,@"备份清单过大");return nil;}id m=raw?[NSJSONSerialization JSONObjectWithData:raw options:0 error:nil]:nil;
-    if(![m isKindOfClass:NSDictionary.class]||![m[@"format"] isEqual:@"com.dy778.backup"]||![m[@"schema"] isEqual:@1]||![m[@"version"] isKindOfClass:NSString.class]||[m[@"version"] length]>32||![m[@"files"] isKindOfClass:NSDictionary.class]||![m[@"accounts"] isKindOfClass:NSArray.class]||[m[@"accounts"] count]>1000){BError(error,@"此 ZIP 不是当前插件支持的备份，请选择 DY778_backup_时间戳.zip");return nil;}
-    if(!items[@"preferences.plist"]||[m[@"files"] count]+1!=items.count){BError(error,@"备份缺少配置或清单与内容不符");return nil;}
-    for(id uid in m[@"accounts"])if(!DY778BackupAccountID(uid)){BError(error,@"备份账号信息无效");return nil;}
-    for(NSString *name in items){if(!DY778BackupEntryAllowed(name)){BError(error,@"备份含有不支持的文件，已拒绝还原");return nil;}if([name isEqual:@"manifest.json"])continue;NSDictionary *expected=m[@"files"][name];NSData *data=items[name];if(![expected isKindOfClass:NSDictionary.class]||![expected[@"size"] isKindOfClass:NSNumber.class]||[expected[@"size"] unsignedLongLongValue]!=data.length||![DY778BackupDigest(data) isEqual:expected[@"sha256"]]){BError(error,@"备份内容校验失败，文件可能已损坏或被修改");return nil;}
+    NSData *raw=items[@"manifest.json"];if(raw.length>2*1024*1024){BError(error,@"備份清單過大");return nil;}id m=raw?[NSJSONSerialization JSONObjectWithData:raw options:0 error:nil]:nil;
+    if(![m isKindOfClass:NSDictionary.class]||![m[@"format"] isEqual:@"com.dy778.backup"]||![m[@"schema"] isEqual:@1]||![m[@"version"] isKindOfClass:NSString.class]||[m[@"version"] length]>32||![m[@"files"] isKindOfClass:NSDictionary.class]||![m[@"accounts"] isKindOfClass:NSArray.class]||[m[@"accounts"] count]>1000){BError(error,@"此 ZIP 不是目前插件支援的備份，請選擇 DY778_backup_時間戳.zip");return nil;}
+    if(!items[@"preferences.plist"]||[m[@"files"] count]+1!=items.count){BError(error,@"備份缺少配置或清單與內容不符");return nil;}
+    for(id uid in m[@"accounts"])if(!DY778BackupAccountID(uid)){BError(error,@"備份帳號資訊無效");return nil;}
+    for(NSString *name in items){if(!DY778BackupEntryAllowed(name)){BError(error,@"備份含有不支援的檔案，已拒絕還原");return nil;}if([name isEqual:@"manifest.json"])continue;NSDictionary *expected=m[@"files"][name];NSData *data=items[name];if(![expected isKindOfClass:NSDictionary.class]||![expected[@"size"] isKindOfClass:NSNumber.class]||[expected[@"size"] unsignedLongLongValue]!=data.length||![DY778BackupDigest(data) isEqual:expected[@"sha256"]]){BError(error,@"備份內容校驗失敗，檔案可能已損壞或被修改");return nil;}
     }
     for(NSString *name in @[@"preferences.plist"]){id v=[NSPropertyListSerialization propertyListWithData:items[name] options:NSPropertyListImmutable format:NULL error:nil];if(!DY778BackupValidatePreferences(v,error))return nil;
         if([name isEqual:@"preferences.plist"] && !DY778BackupValidateIconFiles(v,m[@"files"],error))return nil;
-        if([name isEqual:@"preferences.plist"])for(NSString *key in defaults){id expected=defaults[key],actual=v[key];if(actual && !([expected isKindOfClass:NSNumber.class]?[actual isKindOfClass:NSNumber.class]:[expected isKindOfClass:NSString.class]?[actual isKindOfClass:NSString.class]:[expected isKindOfClass:NSArray.class]?[actual isKindOfClass:NSArray.class]:[actual isKindOfClass:NSDictionary.class])){BError(error,@"配置项类型不匹配，已停止还原");return nil;}}}
+        if([name isEqual:@"preferences.plist"])for(NSString *key in defaults){id expected=defaults[key],actual=v[key];if(actual && !([expected isKindOfClass:NSNumber.class]?[actual isKindOfClass:NSNumber.class]:[expected isKindOfClass:NSString.class]?[actual isKindOfClass:NSString.class]:[expected isKindOfClass:NSArray.class]?[actual isKindOfClass:NSArray.class]:[actual isKindOfClass:NSDictionary.class])){BError(error,@"配置項類型不匹配，已停止還原");return nil;}}}
     return m;
 }

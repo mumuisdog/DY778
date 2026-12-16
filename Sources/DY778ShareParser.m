@@ -285,7 +285,7 @@ static void DY778ShareSave(NSString *key,NSDictionary *data) {
 @implementation DY778ShareTextEditor
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"配置分享栏按钮"; self.view.backgroundColor=DY778Background();
+    [super viewDidLoad]; self.title=@"配置分享欄按鈕"; self.view.backgroundColor=DY778Background();
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:self action:@selector(addTitle)];
     NSDictionary *rules=[DY778Preferences() dictionaryForKey:@"shareParser.rulesV2"];
     NSArray *legacyTitles=DY778ShareLines(DY778String(@"shareParser.hiddenTitles"));
@@ -336,7 +336,7 @@ static void DY778ShareSave(NSString *key,NSDictionary *data) {
     [self persist];
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    return @"长按任意条目拖动排序，松手立即生效。关闭开关可移除对应按钮。";
+    return @"長按任意條目拖動排序，鬆手立即生效。關閉開關可移除對應按鈕。";
 }
 - (BOOL)tableView:(UITableView *)tableView canMoveRowAtIndexPath:(NSIndexPath *)path { return YES; }
 - (NSArray<UIDragItem *> *)tableView:(UITableView *)tableView itemsForBeginningDragSession:(id<UIDragSession>)session atIndexPath:(NSIndexPath *)path {
@@ -371,10 +371,10 @@ static void DY778ShareSave(NSString *key,NSDictionary *data) {
         cell.accessoryView.tag=(NSInteger)[self.titles indexOfObject:cell.textLabel.text];
 }
 - (void)addTitle {
-    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"添加按钮名称" message:@"输入分享栏中显示的完整文字。新增后默认移除，可随时打开开关恢复。" preferredStyle:UIAlertControllerStyleAlert];
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *field){ field.placeholder=@"按钮名称"; field.clearButtonMode=UITextFieldViewModeWhileEditing; field.returnKeyType=UIReturnKeyDone; }];
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"新增按鈕名稱" message:@"輸入分享欄中顯示的完整文字。新增後預設移除，可隨時開啟開關恢復。" preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field){ field.placeholder=@"按鈕名稱"; field.clearButtonMode=UITextFieldViewModeWhileEditing; field.returnKeyType=UIReturnKeyDone; }];
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"添加并移除" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action){
+    [alert addAction:[UIAlertAction actionWithTitle:@"新增並移除" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action){
         NSString *title=[alert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (!title.length || [self.titles containsObject:title]) return;
         [self.customTitles addObject:title]; [self.hiddenTitles addObject:title];
@@ -490,7 +490,7 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
     [self.card addSubview:title];
     UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem]; close.translatesAutoresizingMaskIntoConstraints=NO;
     [close setImage:[UIImage systemImageNamed:@"xmark.circle.fill"] forState:UIControlStateNormal];
-    close.tintColor=UIColor.secondaryLabelColor; close.accessibilityLabel=@"关闭作品解析";
+    close.tintColor=UIColor.secondaryLabelColor; close.accessibilityLabel=@"關閉作品解析";
     [close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside]; [self.card addSubview:close];
     self.scroll=[UIScrollView new]; self.scroll.translatesAutoresizingMaskIntoConstraints=NO;
     self.scroll.contentInsetAdjustmentBehavior=UIScrollViewContentInsetAdjustmentNever;
@@ -566,7 +566,7 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
 }
 - (UIStackView *)saveDock {
     UIButton *button=[DY778ShareWrappingButton buttonWithType:UIButtonTypeSystem];
-    [button setTitle:[NSString stringWithFormat:@"一键保存 %lu 项原画到相册",(unsigned long)self.mediaItems.count] forState:UIControlStateNormal];
+    [button setTitle:[NSString stringWithFormat:@"一鍵儲存 %lu 項原畫到相簿",(unsigned long)self.mediaItems.count] forState:UIControlStateNormal];
     [self scaleFont:button.titleLabel style:UIFontTextStyleSubheadline minimum:13]; button.titleLabel.numberOfLines=0;
     button.titleLabel.lineBreakMode=NSLineBreakByWordWrapping;
     button.tintColor=DY778AccentForeground(); button.backgroundColor=DY778Accent(); [self scaleRadius:button value:16];
@@ -598,7 +598,7 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
     CGFloat padding=item[@"stat"] ? 7 : 12;
     [self scaleInsets:button value:UIEdgeInsetsMake(9,padding,9,padding)];
     button.accessibilityValue=DY778ShareString(item[@"copy"]).length ? item[@"copy"] : value;
-    button.accessibilityHint=[item[@"action"] isEqual:@"views"] ? @"切换精确与简写播放量" : @"轻点复制";
+    button.accessibilityHint=[item[@"action"] isEqual:@"views"] ? @"切換精確與簡寫播放量" : @"輕點複製";
     [self styleCapsule:button tint:item[@"color"] ?: UIColor.systemBlueColor];
     [self scaleConstraint:[button.heightAnchor constraintGreaterThanOrEqualToConstant:44] minimum:44].active=YES;
     [button addTarget:self action:[item[@"action"] isEqual:@"views"] ? @selector(toggleViews:) : @selector(copyChip:) forControlEvents:UIControlEventTouchUpInside];
@@ -632,11 +632,11 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
 }
 - (void)copyChip:(UIButton *)button {
     if (!button.accessibilityValue.length) return;
-    UIPasteboard.generalPasteboard.string=button.accessibilityValue; DY778SuccessToast(@"已复制");
+    UIPasteboard.generalPasteboard.string=button.accessibilityValue; DY778SuccessToast(@"已複製");
 }
 - (void)copyCapsule:(UITapGestureRecognizer *)gesture {
     NSString *url=gesture.view.accessibilityValue; if (!url.length) return;
-    UIPasteboard.generalPasteboard.string=url; DY778SuccessToast(@"已复制媒体 URL");
+    UIPasteboard.generalPasteboard.string=url; DY778SuccessToast(@"已複製媒體 URL");
 }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
     for (UIView *view=touch.view;view && view!=gesture.view;view=view.superview) if ([view isKindOfClass:UIControl.class]) return NO;
@@ -650,7 +650,7 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
     block.titleLabel.numberOfLines=0; block.titleLabel.lineBreakMode=NSLineBreakByWordWrapping;
     block.contentHorizontalAlignment=UIControlContentHorizontalAlignmentLeading;
     [self scaleInsets:block value:UIEdgeInsetsMake(12,14,12,14)]; block.accessibilityValue=caption;
-    block.accessibilityHint=@"轻点复制作品文案";
+    block.accessibilityHint=@"輕點複製作品文案";
     [self styleCapsule:block tint:UIColor.systemPinkColor];
     [block addTarget:self action:@selector(copyChip:) forControlEvents:UIControlEventTouchUpInside];
     [self.stack addArrangedSubview:block];
@@ -658,7 +658,7 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
 - (void)addMediaCapsule:(NSString *)url heading:(NSString *)heading detail:(NSString *)detail index:(NSUInteger)index music:(BOOL)music tint:(UIColor *)tint {
     if (!url.length) return;
     UIView *item=[UIView new]; item.accessibilityValue=url;
-    item.accessibilityLabel=[NSString stringWithFormat:@"%@，%@",heading,detail]; item.accessibilityHint=@"轻点胶囊复制 URL，点下载按钮保存";
+    item.accessibilityLabel=[NSString stringWithFormat:@"%@，%@",heading,detail]; item.accessibilityHint=@"輕點膠囊複製 URL，點下載按鈕儲存";
     [self styleCapsule:item tint:tint];
     UITapGestureRecognizer *tap=[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(copyCapsule:)]; tap.delegate=self; [item addGestureRecognizer:tap];
     UIStackView *content=[UIStackView new]; content.axis=UILayoutConstraintAxisHorizontal;
@@ -668,15 +668,15 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
     [self scaleFont:title style:UIFontTextStyleSubheadline minimum:13];
     UILabel *subtitle=[UILabel new]; subtitle.text=detail; subtitle.textColor=tint; subtitle.numberOfLines=0;
     [self scaleFont:subtitle style:UIFontTextStyleFootnote minimum:11];
-    UILabel *hint=[UILabel new]; hint.text=@"点按胶囊复制 URL"; hint.textColor=UIColor.secondaryLabelColor; hint.numberOfLines=0; [self scaleFont:hint style:UIFontTextStyleCaption2 minimum:10];
+    UILabel *hint=[UILabel new]; hint.text=@"點按膠囊複製 URL"; hint.textColor=UIColor.secondaryLabelColor; hint.numberOfLines=0; [self scaleFont:hint style:UIFontTextStyleCaption2 minimum:10];
     [labels addArrangedSubview:title]; [labels addArrangedSubview:subtitle]; [labels addArrangedSubview:hint];
     [labels setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
     UIButton *save=[DY778ShareWrappingButton buttonWithType:UIButtonTypeSystem]; save.tag=(NSInteger)index;
     save.titleLabel.numberOfLines=0; save.titleLabel.lineBreakMode=NSLineBreakByWordWrapping;
-    [save setTitle:music ? @"下载音乐" : @"保存原画" forState:UIControlStateNormal];
+    [save setTitle:music ? @"下載音樂" : @"儲存原畫" forState:UIControlStateNormal];
     [self scaleFont:save.titleLabel style:UIFontTextStyleFootnote minimum:12];
     save.tintColor=tint; save.backgroundColor=[tint colorWithAlphaComponent:.14]; [self scaleRadius:save value:13];
-    [self scaleInsets:save value:UIEdgeInsetsMake(10,11,10,11)]; save.accessibilityLabel=music ? @"下载背景音乐 MP3" : heading;
+    [self scaleInsets:save value:UIEdgeInsetsMake(10,11,10,11)]; save.accessibilityLabel=music ? @"下載背景音樂 MP3" : heading;
     [save.heightAnchor constraintGreaterThanOrEqualToConstant:44].active=YES;
     [save setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [save addTarget:self action:music ? @selector(saveMusic) : @selector(saveMedia:) forControlEvents:UIControlEventTouchUpInside];
@@ -701,7 +701,7 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
             [self scaleConstraint:[portrait.widthAnchor constraintEqualToConstant:56] minimum:44].active=YES; [self scaleConstraint:[portrait.heightAnchor constraintEqualToConstant:56] minimum:44].active=YES;
             [identity addArrangedSubview:portrait];
             portrait.userInteractionEnabled=YES; portrait.isAccessibilityElement=YES;
-            portrait.accessibilityLabel=@"作者头像"; portrait.accessibilityHint=@"轻点保存到相册"; portrait.accessibilityTraits=UIAccessibilityTraitButton;
+            portrait.accessibilityLabel=@"作者頭像"; portrait.accessibilityHint=@"輕點儲存到相簿"; portrait.accessibilityTraits=UIAccessibilityTraitButton;
             [portrait addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(saveAvatar)]];
             self.avatarLoad=[DY778ShareAvatarLoad preview:self.data imageView:portrait];
         }
@@ -715,35 +715,35 @@ UIViewController *DY778ShareTextEditorController(NSString *key) { (void)key; ret
     NSMutableArray *chips=[NSMutableArray new];
     if (DY778Bool(@"shareParser.showViews") && [self viewsText].length) [chips addObject:@{@"value":[NSString stringWithFormat:@"播放量：%@",[self viewsText]],@"color":UIColor.systemOrangeColor,@"action":@"views"}];
     for (NSArray *field in @[
-        @[@"likes",@"shareParser.showLikes",@"点赞数",UIColor.systemRedColor],
-        @[@"comments",@"shareParser.showComments",@"评论数",UIColor.systemBlueColor],
-        @[@"favorites",@"shareParser.showFavorites",@"收藏数",UIColor.systemOrangeColor],
-        @[@"shares",@"shareParser.showShares",@"分享数",UIColor.systemTealColor],
-        @[@"downloads",@"shareParser.showDownloads",@"下载数",UIColor.systemIndigoColor],
-        @[@"recommendations",@"shareParser.showRecommendations",@"推荐数",UIColor.systemPinkColor]]) {
+        @[@"likes",@"shareParser.showLikes",@"點讚數",UIColor.systemRedColor],
+        @[@"comments",@"shareParser.showComments",@"評論數",UIColor.systemBlueColor],
+        @[@"favorites",@"shareParser.showFavorites",@"收藏數",UIColor.systemOrangeColor],
+        @[@"shares",@"shareParser.showShares",@"分享數",UIColor.systemTealColor],
+        @[@"downloads",@"shareParser.showDownloads",@"下載數",UIColor.systemIndigoColor],
+        @[@"recommendations",@"shareParser.showRecommendations",@"推薦數",UIColor.systemPinkColor]]) {
         NSString *value=DY778ShareString(data[field[0]]);
         if (value.length && DY778Bool(field[1])) [chips addObject:@{@"value":[NSString stringWithFormat:@"%@：%@",field[2],value],@"copy":value,@"color":field[3],@"stat":@YES}];
     }
-    if (DY778Bool(@"shareParser.showDate") && DY778ShareString(data[@"date"]).length) [chips addObject:@{@"value":[@"发布时间：" stringByAppendingString:data[@"date"]],@"copy":data[@"date"],@"color":UIColor.systemPurpleColor}];
-    if (DY778Bool(@"shareParser.showIP") && DY778ShareString(data[@"ip"]).length) [chips addObject:@{@"value":[@"发布 IP 属地：" stringByAppendingString:data[@"ip"]],@"copy":data[@"ip"],@"color":UIColor.systemTealColor}];
-    if (DY778Bool(@"shareParser.showBio") && DY778ShareString(data[@"bio"]).length) [chips addObject:@{@"value":[@"作者简介：" stringByAppendingString:data[@"bio"]],@"copy":data[@"bio"],@"color":UIColor.systemIndigoColor}];
+    if (DY778Bool(@"shareParser.showDate") && DY778ShareString(data[@"date"]).length) [chips addObject:@{@"value":[@"發布時間：" stringByAppendingString:data[@"date"]],@"copy":data[@"date"],@"color":UIColor.systemPurpleColor}];
+    if (DY778Bool(@"shareParser.showIP") && DY778ShareString(data[@"ip"]).length) [chips addObject:@{@"value":[@"發布 IP 屬地：" stringByAppendingString:data[@"ip"]],@"copy":data[@"ip"],@"color":UIColor.systemTealColor}];
+    if (DY778Bool(@"shareParser.showBio") && DY778ShareString(data[@"bio"]).length) [chips addObject:@{@"value":[@"作者簡介：" stringByAppendingString:data[@"bio"]],@"copy":data[@"bio"],@"color":UIColor.systemIndigoColor}];
     [self addChips:chips];
     if (DY778Bool(@"shareParser.showCaption")) [self captionBlock:DY778ShareString(data[@"caption"])];
     if (DY778Bool(@"shareParser.showVideo")) for (NSUInteger index=0;index<self.mediaItems.count;index++) {
         NSDictionary *entry=self.mediaItems[index]; NSString *kind=DY778ShareString(entry[@"kind"]);
         BOOL live=[kind isEqual:@"live"],video=[kind isEqual:@"video"];
         NSString *url=DY778ShareString(entry[live || video ? @"videoURL" : @"imageURL"]);
-        NSString *heading=video ? @"视频原画" : [NSString stringWithFormat:@"第 %lu 张 · %@原画",(unsigned long)index+1,live ? @"实况" : @"图片"];
-        NSMutableArray *details=[NSMutableArray arrayWithObject:live ? @"照片 + 动态视频" : @"原画"];
+        NSString *heading=video ? @"影片原畫" : [NSString stringWithFormat:@"第 %lu 張 · %@原畫",(unsigned long)index+1,live ? @"實況" : @"圖片"];
+        NSMutableArray *details=[NSMutableArray arrayWithObject:live ? @"照片 + 動態影片" : @"原畫"];
         NSString *size=live ? @"" : DY778ShareString(entry[@"size"]); if (!size.length && video) size=DY778ShareString(data[@"size"]);
         NSString *fps=DY778ShareString(entry[@"fps"]); if (!fps.length && video) fps=DY778ShareString(data[@"fps"]);
         if (size.length) [details addObject:[@"大小：" stringByAppendingString:size]];
-        if (fps.length) [details addObject:[NSString stringWithFormat:@"帧率：%@%@",fps,[fps.lowercaseString containsString:@"fps"] ? @"" : @" fps"]];
+        if (fps.length) [details addObject:[NSString stringWithFormat:@"幀率：%@%@",fps,[fps.lowercaseString containsString:@"fps"] ? @"" : @" fps"]];
         [self addMediaCapsule:url heading:heading detail:[details componentsJoinedByString:@" · "] index:index music:NO tint:live ? UIColor.systemPurpleColor : UIColor.systemBlueColor];
     }
     if (DY778Bool(@"shareParser.showMusic")) {
         NSString *url=DY778ShareString(data[@"music"]),*name=DY778ShareString(data[@"musicName"]);
-        if (url.length) [self addMediaCapsule:url heading:@"背景音乐" detail:name.length ? name : @"MP3 音频" index:0 music:YES tint:UIColor.systemIndigoColor];
+        if (url.length) [self addMediaCapsule:url heading:@"背景音樂" detail:name.length ? name : @"MP3 音訊" index:0 music:YES tint:UIColor.systemIndigoColor];
     }
 }
 @end
@@ -777,14 +777,14 @@ static BOOL DY778ShareHasData(NSDictionary *data) {
 static void DY778ShareShowResult(UIViewController *host,NSDictionary *result,NSUInteger generation) {
     NSCAssert(NSThread.isMainThread,@"Share presentation must use main queue");
     if (generation!=DY778ShareParseGeneration) return;
-    if (!DY778ShareHasData(result)) { DY778ShowToast(@"share.parse",@"接口未返回可显示的作品资料",NO,NO); return; }
+    if (!DY778ShareHasData(result)) { DY778ShowToast(@"share.parse",@"介面未返回可顯示的作品資料",NO,NO); return; }
     UIViewController *top=DY778TopController();
     BOOL sameHost=NO;
     for (UIViewController *parent=host;parent;parent=parent.parentViewController) if (parent==top) { sameHost=YES; break; }
     for (UIViewController *parent=top;parent;parent=parent.parentViewController) if (parent==host) { sameHost=YES; break; }
     if (UIApplication.sharedApplication.applicationState!=UIApplicationStateActive || !host.viewIfLoaded.window ||
         !sameHost || top.presentedViewController || top.isBeingDismissed) {
-        DY778ShowToast(@"share.parse",[result[@"source"] hasPrefix:@"daily:"] ? @"请从日常作品分享栏重新打开解析" : @"解析完成，结果已缓存；可从该作品分享栏再次打开",NO,YES); return;
+        DY778ShowToast(@"share.parse",[result[@"source"] hasPrefix:@"daily:"] ? @"請從日常作品分享欄重新開啟解析" : @"解析完成，結果已快取；可從該作品分享欄再次開啟",NO,YES); return;
     }
     DY778ShareParseCard *card=[DY778ShareParseCard new]; card.data=result;
     card.modalPresentationStyle=UIModalPresentationOverFullScreen; card.modalTransitionStyle=UIModalTransitionStyleCrossDissolve;
@@ -806,11 +806,11 @@ static void DY778SharePresent(UIViewController *panel,id context) {
     if (!host) { id from=DY778ShareRead(share,@"fromVC"); if ([from isKindOfClass:UIViewController.class]) host=from; }
     if (!host) { id root=DY778ShareRead(panel,@"rootViewController"); if ([root isKindOfClass:UIViewController.class]) host=root; }
     if (!host) host=panel.parentViewController;
-    if (!host) { DY778ShowToast(@"share.parse",@"暂未取得作品界面，请重新打开分享栏",NO,NO); return; }
+    if (!host) { DY778ShowToast(@"share.parse",@"暫未取得作品介面，請重新開啟分享欄",NO,NO); return; }
     if (DY778ShareParserIsDailyWork(aweme)) {
         NSDictionary *media=DY778ShareParserDailyMedia(aweme);
         if (!DY778ShareHasData(media)) {
-            DY778ShowToast(@"share.parse",@"尚未取得日常作品资料，请播放后重试",NO,NO); return;
+            DY778ShowToast(@"share.parse",@"尚未取得日常作品資料，請播放後重試",NO,NO); return;
         }
         __weak UIViewController *dailyHost=host;
         dispatch_block_t show=^{
@@ -825,22 +825,22 @@ static void DY778SharePresent(UIViewController *panel,id context) {
         return;
     }
     if (!DY778ShareParserAllowsExternalParsing(aweme)) {
-        DY778ShowToast(@"share.parse",@"当前作品明确非公开或受限，未发送至外部解析器",NO,NO); return;
+        DY778ShowToast(@"share.parse",@"目前作品明確非公開或受限，未傳送至外部解析器",NO,NO); return;
     }
     NSString *url=DY778ShareString(DY778ShareRead(aweme,@"shareURL"));
     if (!url.length) url=DY778ShareString(DY778ShareRead(DY778ShareRead(aweme,@"shareInfo"),@"shareUrl"));
     NSURL *shareURL=[NSURL URLWithString:url];
     if (![@[@"http",@"https"] containsObject:shareURL.scheme.lowercaseString] || !shareURL.host.length) {
-        DY778ShowToast(@"share.parse",@"未获取到当前作品链接",NO,NO); return;
+        DY778ShowToast(@"share.parse",@"未取得到目前作品連結",NO,NO); return;
     }
     NSString *endpoint=DY778String(@"shareParser.endpoint");
-    if (!endpoint.length) { DY778ShowToast(@"share.parse",@"请先在作品解析中设置自定义解析接口",NO,NO); return; }
-    if (![endpoint hasSuffix:@"url="]) { DY778ShowToast(@"share.parse",@"解析接口地址需以 url= 结尾",NO,NO); return; }
+    if (!endpoint.length) { DY778ShowToast(@"share.parse",@"請先在作品解析中設定自訂解析介面",NO,NO); return; }
+    if (![endpoint hasSuffix:@"url="]) { DY778ShowToast(@"share.parse",@"解析介面地址需以 url= 結尾",NO,NO); return; }
     NSCharacterSet *unreserved=[NSCharacterSet characterSetWithCharactersInString:@"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"];
     NSString *encoded=[url stringByAddingPercentEncodingWithAllowedCharacters:unreserved];
     NSURL *requestURL=[NSURL URLWithString:[endpoint stringByAppendingString:encoded ?: @""]];
     if (!requestURL || ![@[@"http",@"https"] containsObject:requestURL.scheme.lowercaseString] || !requestURL.host.length) {
-        DY778ShowToast(@"share.parse",@"解析接口地址无效",NO,NO); return;
+        DY778ShowToast(@"share.parse",@"解析介面地址無效",NO,NO); return;
     }
     NSString *cacheKey=DY778ShareCacheKey(endpoint,url);
     __weak UIViewController *weakHost=host;
@@ -849,7 +849,7 @@ static void DY778SharePresent(UIViewController *panel,id context) {
         dispatch_async(dispatch_get_main_queue(),^{
             if (generation!=DY778ShareParseGeneration) return;
             if (!DY778ShareParserAllowsExternalParsing(aweme)) {
-                DY778ShowToast(@"share.parse",@"作品可见性已变化，已停止外部解析；请重新打开分享栏",NO,NO); return;
+                DY778ShowToast(@"share.parse",@"作品可見性已變化，已停止外部解析；請重新開啟分享欄",NO,NO); return;
             }
             NSDictionary *cached=DY778ShareCached(cacheKey);
             if (cached) {
@@ -868,11 +868,11 @@ static void DY778SharePresent(UIViewController *panel,id context) {
                     if (generation!=DY778ShareParseGeneration) return;
                     DY778ShareActiveTask=nil;
                     if (!DY778ShareParserAllowsExternalParsing(aweme)) {
-                        DY778ShowToast(@"share.parse",@"作品可见性已变化，未缓存外部解析结果",NO,NO); return;
+                        DY778ShowToast(@"share.parse",@"作品可見性已變化，未快取外部解析結果",NO,NO); return;
                     }
                     if (error || !http || http.statusCode<200 || http.statusCode>=300 || !DY778ShareHasData(enriched)) {
                         NSString *message=error.localizedDescription ?: (http && (http.statusCode<200 || http.statusCode>=300) ?
-                            [NSString stringWithFormat:@"解析服务返回 HTTP %ld",(long)http.statusCode] : @"解析未返回有效作品数据");
+                            [NSString stringWithFormat:@"解析服務返回 HTTP %ld",(long)http.statusCode] : @"解析未返回有效作品資料");
                         DY778ShowToast(@"share.parse",message,NO,NO); return;
                     }
                     DY778ShareSave(cacheKey,enriched);
@@ -949,7 +949,7 @@ static void DY778ShareOpenParser(id component) {
     self.titleLabel=[UILabel new]; self.titleLabel.text=@"解析作品"; self.titleLabel.textAlignment=NSTextAlignmentCenter;
     self.titleLabel.numberOfLines=1; self.titleLabel.adjustsFontSizeToFitWidth=YES; self.titleLabel.minimumScaleFactor=.8;
     [self.contentView addSubview:self.circle]; [self.circle addSubview:self.icon]; [self.contentView addSubview:self.titleLabel];
-    self.isAccessibilityElement=YES; self.accessibilityLabel=@"解析作品"; self.accessibilityHint=@"解析当前作品";
+    self.isAccessibilityElement=YES; self.accessibilityLabel=@"解析作品"; self.accessibilityHint=@"解析目前作品";
     return self;
 }
 - (void)configure:(id)component collection:(UICollectionView *)collection {

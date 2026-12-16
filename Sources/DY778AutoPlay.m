@@ -113,7 +113,7 @@ static BOOL DY778AutoInstall(Class cls, NSString *methodName, char result, const
         return NO;
     }
     [DY778AutoHooks addObject:key];
-    DY778RecordHook([@"DY778 自动播放 / " stringByAppendingString:key], YES);
+    DY778RecordHook([@"DY778 自動播放 / " stringByAppendingString:key], YES);
     return YES;
 }
 

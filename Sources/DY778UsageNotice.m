@@ -43,7 +43,7 @@ BOOL DY778UsageNoticeAccepted(void) {
     [self.view addSubview:card];
 
     UILabel *title = [UILabel new];
-    title.text = @"使用须知";
+    title.text = @"使用須知";
     title.font = [[UIFontMetrics metricsForTextStyle:UIFontTextStyleTitle2] scaledFontForFont:[UIFont boldSystemFontOfSize:22] maximumPointSize:30];
     title.adjustsFontForContentSizeCategory = YES;
     title.textColor = UIColor.labelColor;
@@ -51,7 +51,7 @@ BOOL DY778UsageNoticeAccepted(void) {
     title.numberOfLines = 0;
     title.accessibilityTraits |= UIAccessibilityTraitHeader;
     UILabel *subtitle = [UILabel new];
-    subtitle.text = @"DY778 · 免费使用";
+    subtitle.text = @"DY778 · 免費使用";
     subtitle.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
     subtitle.adjustsFontForContentSizeCategory = YES;
     subtitle.textColor = DY778Accent();
@@ -81,7 +81,7 @@ BOOL DY778UsageNoticeAccepted(void) {
     confirm.layer.cornerRadius = 15;
     [confirm addTarget:self action:@selector(confirm) forControlEvents:UIControlEventTouchUpInside];
     UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem];
-    [cancel setTitle:self.requiresAcknowledgement ? @"暂不进入" : @"返回设置" forState:UIControlStateNormal];
+    [cancel setTitle:self.requiresAcknowledgement ? @"暫不進入" : @"返回設定" forState:UIControlStateNormal];
     cancel.titleLabel.font = [[UIFontMetrics metricsForTextStyle:UIFontTextStyleSubheadline] scaledFontForFont:[UIFont systemFontOfSize:15] maximumPointSize:22];
     cancel.titleLabel.adjustsFontForContentSizeCategory = YES;
     cancel.tintColor = UIColor.secondaryLabelColor;
@@ -141,18 +141,18 @@ BOOL DY778UsageNoticeAccepted(void) {
     NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
     paragraph.lineSpacing = 5;
     paragraph.paragraphSpacing = 14;
-    NSString *warning = @"本插件仅用于个人学习与交流，不得用于商业用途。";
-    NSString *consent = @"点击“我已知晓”并继续使用，即表示本人已阅读并知悉以上内容。";
-    NSString *text = [NSString stringWithFormat:@"%@\n本插件免费提供，请勿购买或付费获取。请遵守平台规则，按需开启功能；自动互动等功能的使用结果以平台实际处理为准。\n版本说明\n仅在抖音 39.9.0 版本测试使用，其他版本可能存在兼容性差异。如遇异常，请先关闭相关功能。\n开源项目 · GitHub\n交流与更新 · TG 频道\n%@", warning, consent];
+    NSString *warning = @"本插件僅用於個人學習與交流，不得用於商業用途。";
+    NSString *consent = @"點擊「我已知曉」並繼續使用，即表示本人已閱讀並知悉以上內容。";
+    NSString *text = [NSString stringWithFormat:@"%@\n本插件免費提供，請勿購買或付費取得。請遵守平台規則，按需開啟功能；自動互動等功能的使用結果以平台實際處理為準。\n版本說明\n僅在抖音 39.9.0 版本測試使用，其他版本可能存在相容性差異。如遇異常，請先關閉相關功能。\n開源專案 · GitHub\n交流與更新 · TG 頻道\n%@", warning, consent];
     NSMutableAttributedString *body = [[NSMutableAttributedString alloc] initWithString:text attributes:@{
         NSFontAttributeName: font, NSForegroundColorAttributeName: UIColor.secondaryLabelColor,
         NSParagraphStyleAttributeName: paragraph
     }];
     UIFont *emphasis = [[UIFontMetrics metricsForTextStyle:UIFontTextStyleHeadline] scaledFontForFont:[UIFont boldSystemFontOfSize:17] maximumPointSize:30];
     [body addAttributes:@{NSFontAttributeName: emphasis, NSForegroundColorAttributeName: UIColor.systemRedColor} range:[text rangeOfString:warning]];
-    [body addAttributes:@{NSFontAttributeName: [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline], NSForegroundColorAttributeName: UIColor.labelColor} range:[text rangeOfString:@"版本说明"]];
-    [body addAttribute:NSLinkAttributeName value:@"https://github.com/jijiang2333/DY778" range:[text rangeOfString:@"开源项目 · GitHub"]];
-    [body addAttribute:NSLinkAttributeName value:@"https://t.me/JiJiang_778" range:[text rangeOfString:@"交流与更新 · TG 频道"]];
+    [body addAttributes:@{NSFontAttributeName: [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline], NSForegroundColorAttributeName: UIColor.labelColor} range:[text rangeOfString:@"版本說明"]];
+    [body addAttribute:NSLinkAttributeName value:@"https://github.com/jijiang2333/DY778" range:[text rangeOfString:@"開源專案 · GitHub"]];
+    [body addAttribute:NSLinkAttributeName value:@"https://t.me/JiJiang_778" range:[text rangeOfString:@"交流與更新 · TG 頻道"]];
     [body addAttribute:NSForegroundColorAttributeName value:UIColor.labelColor range:[text rangeOfString:consent]];
     self.bodyView.attributedText = body;
 }
@@ -197,11 +197,11 @@ BOOL DY778UsageNoticeAccepted(void) {
     unsigned remaining = self.requiresAcknowledgement ? DY778UsageReadingRemaining(&_readingClock) : 0;
     BOOL enabled = !self.finishing && (!self.requiresAcknowledgement || DY778UsageReadingCanConfirm(&_readingClock));
     self.confirmButton.enabled = enabled;
-    [self.confirmButton setTitle:remaining ? [NSString stringWithFormat:@"请阅读（%u 秒）", remaining] : @"我已知晓" forState:UIControlStateNormal];
+    [self.confirmButton setTitle:remaining ? [NSString stringWithFormat:@"請閱讀（%u 秒）", remaining] : @"我已知曉" forState:UIControlStateNormal];
     self.confirmButton.backgroundColor = enabled ? DY778Accent() : UIColor.tertiarySystemFillColor;
     [self.confirmButton setTitleColor:DY778AccentForeground() forState:UIControlStateNormal];
     [self.confirmButton setTitleColor:UIColor.secondaryLabelColor forState:UIControlStateDisabled];
-    self.confirmButton.accessibilityHint = remaining ? @"请在前台阅读满五秒后确认" : @"确认已阅读并继续使用";
+    self.confirmButton.accessibilityHint = remaining ? @"請在前景閱讀滿五秒後確認" : @"確認已閱讀並繼續使用";
 }
 - (void)confirm {
     if (self.finishing) return;
@@ -228,7 +228,7 @@ BOOL DY778UsageNoticeAccepted(void) {
     [UIApplication.sharedApplication openURL:url options:@{} completionHandler:^(BOOL success) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [self updateReading];
-            if (!success) DY778Toast(@"暂时无法打开链接，请稍后重试");
+            if (!success) DY778Toast(@"暫時無法開啟連結，請稍後重試");
         });
     }];
     return NO;

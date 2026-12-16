@@ -85,14 +85,14 @@ void DY778RadarSheet(UIViewController *presenter, NSString *title, NSArray<NSStr
 void DY778RadarToast(UIViewController *presenter, NSString *message) { DY778ShowToast(@"radar", message, NO, NO); }
 void DY778RadarCopy(UIViewController *presenter, NSString *text) {
     if (!text.length) return;
-    UIPasteboard.generalPasteboard.string = text; DY778RadarToast(presenter, @"已复制到剪贴板");
+    UIPasteboard.generalPasteboard.string = text; DY778RadarToast(presenter, @"已複製到剪貼簿");
 }
 void DY778RadarCopySignature(UIViewController *presenter, id signature) {
     if (![signature isKindOfClass:NSString.class]) {
-        DY778RadarMessage(presenter, @"暂无可复制的简介", @"尚未成功读取个人简介，请等待下一次资料检测。"); return;
+        DY778RadarMessage(presenter, @"暫無可複製的簡介", @"尚未成功讀取個人簡介，請等待下一次資料檢測。"); return;
     }
     UIPasteboard.generalPasteboard.string = signature;
-    DY778RadarToast(presenter, [signature length] ? @"个人简介已复制" : @"简介为空，已清空剪贴板");
+    DY778RadarToast(presenter, [signature length] ? @"個人簡介已複製" : @"簡介為空，已清空剪貼簿");
 }
 void DY778RadarOpenVideo(UIViewController *presenter, NSString *videoID) {
     if (!DY778RadarIdentifier(videoID)) return;
@@ -225,7 +225,7 @@ void DY778RadarOpenVideo(UIViewController *presenter, NSString *videoID) {
 - (BOOL)checkAccount:(NSString *)account {
     [DY778RadarMonitor.shared synchronizeAccount];
     if ([account isEqual:DY778RadarStore.shared.accountID] && account.length) return YES;
-    DY778RadarMessage(self, @"账号已切换", @"已停止本次操作，请返回重新打开页面。"); return NO;
+    DY778RadarMessage(self, @"帳號已切換", @"已停止本次操作，請返回重新開啟頁面。"); return NO;
 }
 - (void)dealloc { [NSNotificationCenter.defaultCenter removeObserver:self]; }
 @end

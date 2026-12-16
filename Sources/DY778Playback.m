@@ -200,8 +200,8 @@ static void DY778SyncLockMarker(DY778PressState *state) {
         ((void (*)(id, SEL, BOOL))objc_msgSend)(lock, setter, state.lock.locked != 0);
 }
 static NSString *DY778PressHint(DY778PressState *state) {
-    if (state.lock.locked) return state.armed ? @"松手恢复原倍速" : @"移动到此处恢复原倍速";
-    return [NSString stringWithFormat:state.armed ? @"松手固定 %g 倍速" : @"移动到此处固定 %g 倍速", state.pressRate];
+    if (state.lock.locked) return state.armed ? @"鬆手恢復原倍速" : @"移動到此處恢復原倍速";
+    return [NSString stringWithFormat:state.armed ? @"鬆手固定 %g 倍速" : @"移動到此處固定 %g 倍速", state.pressRate];
 }
 static void DY778RestoreBottomSpeedHint(id object) {
     DY778PressState *state = object;

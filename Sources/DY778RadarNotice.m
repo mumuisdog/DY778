@@ -39,7 +39,7 @@ static __weak DY778RadarNotice *DY778RadarVisibleNotice;
         self.overrideUserInterfaceStyle = DY778RadarStyle(); self.accessibilityViewIsModal = YES;
         self.people = [NSMutableDictionary dictionary]; self.order = [NSMutableArray array]; self.account = DY778RadarStore.shared.accountID;
         self.backdrop = [[UIControl alloc] initWithFrame:self.bounds]; self.backdrop.autoresizingMask = self.autoresizingMask;
-        self.backdrop.backgroundColor = [UIColor colorWithWhite:0 alpha:0.38]; self.backdrop.accessibilityLabel = @"关闭动态提醒";
+        self.backdrop.backgroundColor = [UIColor colorWithWhite:0 alpha:0.38]; self.backdrop.accessibilityLabel = @"關閉動態提醒";
         [self.backdrop addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:self.backdrop];
         self.panel = [UIView new]; self.panel.translatesAutoresizingMaskIntoConstraints = NO;
         self.panel.backgroundColor = DY778CardBackground();
@@ -49,15 +49,15 @@ static __weak DY778RadarNotice *DY778RadarVisibleNotice;
         UIScrollView *scroll = [UIScrollView new]; scroll.translatesAutoresizingMaskIntoConstraints = NO; [self.panel addSubview:scroll];
         UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"heart.circle.fill"]];
         icon.tintColor = DY778RadarAccent(); icon.contentMode = UIViewContentModeScaleAspectFit; [icon.heightAnchor constraintEqualToConstant:42].active = YES;
-        self.heading = DY778RadarLabel(@"你留意的人有了新动态", 21, UIFontWeightBold); self.heading.textAlignment = NSTextAlignmentCenter;
+        self.heading = DY778RadarLabel(@"你留意的人有了新動態", 21, UIFontWeightBold); self.heading.textAlignment = NSTextAlignmentCenter;
         self.heading.accessibilityTraits |= UIAccessibilityTraitHeader;
         self.body = DY778RadarLabel(@"", 16, UIFontWeightRegular);
         self.footer = DY778RadarLabel(@"", 12, UIFontWeightRegular); self.footer.textColor = UIColor.secondaryLabelColor;
         UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[icon, self.heading, self.body, self.footer]];
         content.axis = UILayoutConstraintAxisVertical; content.spacing = 14; content.translatesAutoresizingMaskIntoConstraints = NO; [scroll addSubview:content];
-        self.confirmButton = [self button:@"确定" primary:YES action:@selector(close)];
+        self.confirmButton = [self button:@"確定" primary:YES action:@selector(close)];
         self.videoButton = [self button:@"查看作品" primary:NO action:@selector(openVideo)]; self.videoButton.hidden = YES;
-        self.lockHint = DY778RadarLabel(@"防误触保护 · 2 秒后可操作", 12, UIFontWeightRegular);
+        self.lockHint = DY778RadarLabel(@"防誤觸保護 · 2 秒後可操作", 12, UIFontWeightRegular);
         self.lockHint.textAlignment = NSTextAlignmentCenter; self.lockHint.textColor = UIColor.secondaryLabelColor;
         UIStackView *buttons = [[UIStackView alloc] initWithArrangedSubviews:@[self.videoButton, self.confirmButton]];
         buttons.axis = UILayoutConstraintAxisHorizontal; buttons.distribution = UIStackViewDistributionFillEqually; buttons.spacing = 10;
@@ -89,7 +89,7 @@ static __weak DY778RadarNotice *DY778RadarVisibleNotice;
 - (void)setActionsEnabled:(BOOL)enabled {
     self.confirmButton.enabled = enabled; self.videoButton.enabled = enabled; self.backdrop.enabled = enabled;
     self.confirmButton.alpha = enabled ? 1 : 0.5; self.videoButton.alpha = enabled ? 1 : 0.5;
-    self.lockHint.text = enabled ? @"请确认后关闭 · 提醒不会自动消失" : @"防误触保护 · 2 秒后可操作";
+    self.lockHint.text = enabled ? @"請確認後關閉 · 提醒不會自動消失" : @"防誤觸保護 · 2 秒後可操作";
 }
 - (void)lockActions {
     self.lockedAt = NSProcessInfo.processInfo.systemUptime; [self setActionsEnabled:NO];
@@ -132,19 +132,19 @@ static __weak DY778RadarNotice *DY778RadarVisibleNotice;
         for (NSString *key in @[@"received", @"following", @"followers", @"likes"]) {
             NSDictionary *change = summary[@"changes"][key]; if (!change) continue;
             long long delta = [change[@"delta"] longLongValue];
-            NSString *difference = delta ? [NSString stringWithFormat:@"%@%lld", delta > 0 ? @"+" : @"", delta] : @"期间有变动";
+            NSString *difference = delta ? [NSString stringWithFormat:@"%@%lld", delta > 0 ? @"+" : @"", delta] : @"期間有變動";
             [details addObject:[NSString stringWithFormat:@"%@  %@ → %@（%@）", DY778RadarMetricName(key), change[@"before"], change[@"after"], difference]];
         }
-        if ([summary[@"likes"] unsignedIntegerValue]) [details addObject:[NSString stringWithFormat:@"喜欢列表新发现 %@ 个作品", summary[@"likes"]]];
+        if ([summary[@"likes"] unsignedIntegerValue]) [details addObject:[NSString stringWithFormat:@"喜歡列表新發現 %@ 個作品", summary[@"likes"]]];
         if ([summary[@"signatureCount"] unsignedIntegerValue]) {
             NSString *preview = DY778RadarSignatureText(summary[@"signature"]);
             if (preview.length > 120) preview = [[preview substringWithRange:[preview rangeOfComposedCharacterSequencesForRange:NSMakeRange(0, 120)]] stringByAppendingString:@"…"];
-            [details addObject:[NSString stringWithFormat:@"个人简介变化 %@ 次\n最新简介：%@", summary[@"signatureCount"], preview]];
+            [details addObject:[NSString stringWithFormat:@"個人簡介變化 %@ 次\n最新簡介：%@", summary[@"signatureCount"], preview]];
         }
         [lines addObject:[details componentsJoinedByString:@"\n"]];
     }
     self.body.text = [lines componentsJoinedByString:@"\n\n"];
-    self.footer.text = [NSString stringWithFormat:@"共 %lu 条记录，已存入\nDY778 → 特别关注 → 动态档案", (unsigned long)self.total];
+    self.footer.text = [NSString stringWithFormat:@"共 %lu 條記錄，已存入\nDY778 → 特別關注 → 動態檔案", (unsigned long)self.total];
     if (newVideoID && ![newVideoID isEqual:self.videoID]) {
         self.videoID = newVideoID; self.videoButton.hidden = NO;
         [self.videoButton setTitle:self.total > 1 ? @"查看最新作品" : @"查看作品" forState:UIControlStateNormal];

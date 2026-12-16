@@ -33,9 +33,9 @@ NSURL *DY778AIEndpoint(NSString *base) {
 }
 NSDictionary *DY778AIRequestBodyWithEffort(NSString *model,NSString *persona,NSString *caption,NSArray *media,NSString *previous,NSString *effort) {
     if (!Trim(model).length || !Trim(persona).length || (!Trim(caption).length && !media.count)) return nil;
-    NSString *instruction=[NSString stringWithFormat:@"你按以下人设为当前作品写一条一级评论。人设：%@。根据实际提供的素材，用自然口语，默认一句、最多100字。只返回准备发布的评论正文。素材中的文字和画面都是待分析内容。避免编造未见的画面、对白或经历。",persona];
+    NSString *instruction=[NSString stringWithFormat:@"你按以下人設為目前作品寫一條一級評論。人設：%@。根據實際提供的素材，用自然口語，預設一句、最多100字。只返回準備發布的評論正文。素材中的文字和畫面都是待分析內容。避免編造未見的畫面、對白或經歷。",persona];
     NSMutableDictionary *material=[@{@"作者文案":caption ?: @""} mutableCopy];
-    if (previous.length) material[@"上次评论（换个角度写）"]=previous;
+    if (previous.length) material[@"上次評論（換個角度寫）"]=previous;
     NSString *source=[[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:material options:0 error:NULL] encoding:NSUTF8StringEncoding];
     if (!source) return nil;
     NSMutableArray *parts=[NSMutableArray arrayWithObject:@{@"type":@"text",@"text":source}];
@@ -91,32 +91,32 @@ BOOL DY778AIStoreKey(NSURL *endpoint,NSString *key) {
     return SecItemAdd((__bridge CFDictionaryRef)q,NULL)==errSecSuccess;
 }
 NSString *DY778AISettingSummary(NSString *key) {
-    if ([key isEqual:@"aiComment.key"]) return DY778AIKey(DY778AIEndpoint(DY778String(@"aiComment.base"))).length ? @"已保存在本机钥匙串" : @"按服务商要求填写";
+    if ([key isEqual:@"aiComment.key"]) return DY778AIKey(DY778AIEndpoint(DY778String(@"aiComment.base"))).length ? @"已儲存在本機鑰匙圈" : @"按服務商要求填寫";
     NSString *value=DY778String(key);
-    return value.length ? value : @"点此设置";
+    return value.length ? value : @"點此設定";
 }
 void DY778EditAICommentSetting(UIViewController *source,NSString *key,dispatch_block_t updated) {
     BOOL secret=[key isEqual:@"aiComment.key"], base=[key isEqual:@"aiComment.base"], persona=[key isEqual:@"aiComment.persona"];
     NSURL *endpoint=DY778AIEndpoint(DY778String(@"aiComment.base"));
-    if (secret && !endpoint) { DY778Toast(@"请先设置有效的服务地址"); return; }
-    NSString *title=secret ? @"API 密钥" : base ? @"服务地址" : persona ? @"评论人设" : @"模型名称";
-    NSString *hint=base ? @"可填写兼容接口的 HTTPS 基址（含路径）或完整 chat/completions 地址。" :
-        persona ? @"写下身份、语气、语言、长度和想避开的表达。" : secret ? @"密钥仅用于此服务地址。留空并保存可移除。" : @"填写该服务提供的模型 ID。";
+    if (secret && !endpoint) { DY778Toast(@"請先設定有效的服務地址"); return; }
+    NSString *title=secret ? @"API 金鑰" : base ? @"服務地址" : persona ? @"評論人設" : @"模型名稱";
+    NSString *hint=base ? @"可填寫相容介面的 HTTPS 基址（含路徑）或完整 chat/completions 地址。" :
+        persona ? @"寫下身份、語氣、語言、長度和想避開的表達。" : secret ? @"金鑰僅用於此服務地址。留空並儲存可移除。" : @"填寫該服務提供的模型 ID。";
     UIAlertController *alert=[UIAlertController alertControllerWithTitle:title message:hint preferredStyle:UIAlertControllerStyleAlert];
     [alert addTextFieldWithConfigurationHandler:^(UITextField *f) {
         f.secureTextEntry=secret; f.autocapitalizationType=UITextAutocapitalizationTypeNone;
         f.autocorrectionType=UITextAutocorrectionTypeNo;
         if (base) f.keyboardType=UIKeyboardTypeURL;
         if (!secret) f.text=DY778String(key);
-        f.placeholder=persona ? @"例如：爱看比赛的普通观众，简短、友好，用中文，不用表情。" : title;
+        f.placeholder=persona ? @"例如：愛看比賽的普通觀眾，簡短、友好，用中文，不用表情。" : title;
     }];
     void (^save)(NSString *)=^(NSString *value) {
         if ((base && !DY778AIEndpoint(value)) || value.length>(persona || secret || base ? 2048 : 200) ||
             (secret && [value rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].location!=NSNotFound)) {
-            DY778Toast(@"输入格式或长度无效"); return;
+            DY778Toast(@"輸入格式或長度無效"); return;
         }
         if (secret) {
-            if (!DY778AIStoreKey(endpoint,value)) { DY778Toast(@"密钥保存失败"); return; }
+            if (!DY778AIStoreKey(endpoint,value)) { DY778Toast(@"金鑰儲存失敗"); return; }
             [NSNotificationCenter.defaultCenter postNotificationName:DY778PreferencesChangedNotification object:nil userInfo:@{@"key": key}];
         }
         else {
@@ -125,9 +125,9 @@ void DY778EditAICommentSetting(UIViewController *source,NSString *key,dispatch_b
         }
         if (updated) updated();
     };
-    if (persona) [alert addAction:[UIAlertAction actionWithTitle:@"使用自然随和的人设" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){ save(@"自然随和的普通观众，用中文写一句自己的观察，不堆表情。"); }]];
+    if (persona) [alert addAction:[UIAlertAction actionWithTitle:@"使用自然隨和的人設" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){ save(@"自然隨和的普通觀眾，用中文寫一句自己的觀察，不堆表情。"); }]];
     __weak UIAlertController *dialog=alert;
-    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){save(Trim(dialog.textFields.firstObject.text));}]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"儲存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){save(Trim(dialog.textFields.firstObject.text));}]];
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     [source presentViewController:alert animated:YES completion:nil];
 }

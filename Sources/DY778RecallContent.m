@@ -154,7 +154,7 @@ static void DY778WalkContent(id raw, NSString *path, NSString *inherited, NSMuta
         NSString *kind = DY778KindForURL(path, inherited, url); if (!kind.length) return;
         [seen addObject:node];
         BOOL cover = DY778ContainsAny(lower, @[@"cover", @"thumb", @"static", @"displayicon", @"display_icon"]);
-        NSString *name = [inherited isEqual:@"sticker"] ? (cover ? @"表情预览" : @"表情") : (cover ? @"封面" : @{@"image": @"图片", @"audio": @"语音", @"video": @"视频", @"file": @"文件"}[kind]);
+        NSString *name = [inherited isEqual:@"sticker"] ? (cover ? @"表情預覽" : @"表情") : (cover ? @"封面" : @{@"image": @"圖片", @"audio": @"語音", @"video": @"影片", @"file": @"檔案"}[kind]);
         NSMutableDictionary *item = [@{@"kind": kind, @"name": name ?: @"附件", @"remoteURL": node, @"cover": @(cover), @"role": cover ? @"cover" : kind, @"quality": @(DY778MediaQuality(path)), @"field": path} mutableCopy];
         if ([presentation[@"encrypted"] boolValue]) item[@"encrypted"] = @YES;
         if ([@[@"work", @"live", @"goods"] containsObject:inherited]) item[@"shared"] = @YES;
@@ -288,12 +288,12 @@ NSString *DY778RecallSummary(NSDictionary *record) {
     record = DY778RecallEnrichRecord(record);
     NSString *comment = DY778ContentString(record[@"comment"][@"text"]);
     NSString *sharedTitle = DY778ContentString(record[@"share"][@"title"]);
-    if (comment.length) return [NSString stringWithFormat:@"评论：%@%@", comment, sharedTitle.length ? [@"\n分享作品：" stringByAppendingString:sharedTitle] : @""];
+    if (comment.length) return [NSString stringWithFormat:@"評論：%@%@", comment, sharedTitle.length ? [@"\n分享作品：" stringByAppendingString:sharedTitle] : @""];
     if (sharedTitle.length) return [@"分享作品 · " stringByAppendingString:sharedTitle];
     NSDictionary *card = record[@"card"]; NSString *kind = card[@"kind"], *title = card[@"title"], *text = card[@"text"];
-    if ([kind isEqual:@"recall-notice"]) return @"撤回提示 · 原始消息请查看对应记录";
-    NSString *mediaLabel = @{@"image": @"图片消息", @"audio": @"语音消息", @"video": @"视频消息"}[kind ?: @""];
-    if (mediaLabel) return [card[@"transcript"] length] ? [NSString stringWithFormat:@"%@\n转写：%@", mediaLabel, card[@"transcript"]] : mediaLabel;
+    if ([kind isEqual:@"recall-notice"]) return @"撤回提示 · 原始訊息請查看對應記錄";
+    NSString *mediaLabel = @{@"image": @"圖片訊息", @"audio": @"語音訊息", @"video": @"影片訊息"}[kind ?: @""];
+    if (mediaLabel) return [card[@"transcript"] length] ? [NSString stringWithFormat:@"%@\n轉寫：%@", mediaLabel, card[@"transcript"]] : mediaLabel;
     NSString *label = @{@"sticker": @"表情", @"work": @"分享作品", @"goods": @"商品", @"live": @"直播", @"location": @"位置"}[kind ?: @""];
     if (label) { NSString *detail = title.length ? title : text; return detail.length ? [NSString stringWithFormat:@"%@ · %@", label, detail] : label; }
     if (text.length) return text; if (title.length) return title;
@@ -301,8 +301,8 @@ NSString *DY778RecallSummary(NSDictionary *record) {
     NSString *plain = DY778ValueForKeys(content, @[@"text", @"content", @"title", @"display_content"]);
     if (plain.length && ![plain hasPrefix:@"{"]) return plain;
     NSDictionary *media = [record[@"media"] firstObject];
-    NSString *name = @{@"image": @"图片消息", @"audio": @"语音消息", @"video": @"视频消息", @"file": @"文件消息"}[media[@"kind"] ?: @""];
-    return name ?: ([record[@"available"] boolValue] ? @"未识别的消息" : @"未取得撤回前的内容");
+    NSString *name = @{@"image": @"圖片訊息", @"audio": @"語音訊息", @"video": @"影片訊息", @"file": @"檔案訊息"}[media[@"kind"] ?: @""];
+    return name ?: ([record[@"available"] boolValue] ? @"未識別的訊息" : @"未取得撤回前的內容");
 }
 
 BOOL DY778RecallRecordShouldHide(NSDictionary *record) {
@@ -310,7 +310,7 @@ BOOL DY778RecallRecordShouldHide(NSDictionary *record) {
     if ([record[@"systemRecallNotice"] boolValue]) return YES;
     if ([record[@"media"] count] || DY778RecallWorkIdentifier(record).length) return NO;
     NSString *summary = DY778RecallSummary(record);
-    return [summary isEqual:@"未识别的消息"] || [summary isEqual:@"未取得撤回前的内容"];
+    return [summary isEqual:@"未識別的訊息"] || [summary isEqual:@"未取得撤回前的內容"];
 }
 NSArray *DY778RecallPreviewCandidates(NSDictionary *record) {
     record = DY778RecallEnrichRecord(record);

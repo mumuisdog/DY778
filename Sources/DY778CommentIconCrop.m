@@ -17,20 +17,20 @@
 @end
 @implementation DY778CommentIconCrop
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"裁剪排序图标"; DY778StyleController(self);
+    [super viewDidLoad]; self.title=@"裁剪排序圖示"; DY778StyleController(self);
     self.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"取消" style:UIBarButtonItemStylePlain target:self action:@selector(cancel)];
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"使用" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
-    self.guide=[UILabel new]; self.guide.text=@"拖动图片调整位置，双指缩放\n圆框内为最终图标，框外会裁掉";
+    self.guide=[UILabel new]; self.guide.text=@"拖動圖片調整位置，雙指縮放\n圓框內為最終圖示，框外會裁掉";
     self.guide.numberOfLines=0; self.guide.textAlignment=NSTextAlignmentCenter; self.guide.textColor=UIColor.secondaryLabelColor;
     self.guide.font=[UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline]; [self.view addSubview:self.guide];
-    self.shape=[[UISegmentedControl alloc] initWithItems:@[@"圆形",@"方形"]]; self.shape.selectedSegmentIndex=0;
+    self.shape=[[UISegmentedControl alloc] initWithItems:@[@"圓形",@"方形"]]; self.shape.selectedSegmentIndex=0;
     [self.shape addTarget:self action:@selector(shapeChanged) forControlEvents:UIControlEventValueChanged]; [self.view addSubview:self.shape];
     self.viewport=[UIScrollView new]; self.viewport.delegate=self; self.viewport.clipsToBounds=YES;
     self.viewport.backgroundColor=UIColor.tertiarySystemFillColor; self.viewport.showsHorizontalScrollIndicator=NO; self.viewport.showsVerticalScrollIndicator=NO;
     self.viewport.contentInsetAdjustmentBehavior=UIScrollViewContentInsetAdjustmentNever;
     self.viewport.bounces=NO; self.viewport.bouncesZoom=NO; self.viewport.decelerationRate=UIScrollViewDecelerationRateFast;
     self.viewport.layer.borderWidth=1.5; self.viewport.layer.borderColor=DY778Accent().CGColor;
-    self.viewport.accessibilityLabel=@"图标裁剪区域"; self.viewport.accessibilityHint=@"拖动图片，双指缩放；点使用保存";
+    self.viewport.accessibilityLabel=@"圖示裁剪區域"; self.viewport.accessibilityHint=@"拖動圖片，雙指縮放；點使用儲存";
     self.imageView=[[UIImageView alloc] initWithImage:self.image]; self.imageView.frame=(CGRect){CGPointZero,self.image.size};
     [self.viewport addSubview:self.imageView]; [self.view addSubview:self.viewport];
     UITapGestureRecognizer *doubleTap=[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(resetCrop)];
@@ -77,7 +77,7 @@
     DY778CropRect mapped=DY778CropExportRect(drawn.origin.x,drawn.origin.y,drawn.size.width,drawn.size.height,self.viewport.bounds.origin.x,self.viewport.bounds.origin.y,self.lastSide);
     CGRect target=CGRectMake(mapped.x,mapped.y,mapped.width,mapped.height);
     if (!isfinite(target.size.width) || target.size.width<=0 || CGRectIsEmpty(CGRectIntersection(target,CGRectMake(0,0,256,256)))) {
-        DY778Toast(@"请将图片拖入裁剪框"); return;
+        DY778Toast(@"請將圖片拖入裁剪框"); return;
     }
     UIGraphicsImageRendererFormat *format=[UIGraphicsImageRendererFormat defaultFormat]; format.opaque=NO; format.scale=1;
     BOOL circle=self.shape.selectedSegmentIndex==0;
@@ -85,7 +85,7 @@
         if (circle) [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(0,0,256,256)] addClip];
         [self.image drawInRect:target];
     }];
-    NSData *png=UIImagePNGRepresentation(cropped); if (!png.length) { DY778Toast(@"裁剪失败，请重新选择图片"); return; }
+    NSData *png=UIImagePNGRepresentation(cropped); if (!png.length) { DY778Toast(@"裁剪失敗，請重新選擇圖片"); return; }
     self.finished=YES; void (^done)(NSData *)=self.completion; self.completion=nil;
     if (done) done(png); [self.navigationController popViewControllerAnimated:YES];
 }

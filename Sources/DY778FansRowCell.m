@@ -43,8 +43,8 @@
 - (void)configureEntry:(NSDictionary *)entry detail:(NSString *)detail {
     NSString *(^text)(id)=^NSString *(id value) { return [value isKindOfClass:NSString.class] ? value : @""; };
     self.representedID=text(entry[@"id"]);
-    self.nameLabel.text=text(entry[@"name"]).length ? entry[@"name"] : @"主播资料待更新";
-    self.handleLabel.text=[NSString stringWithFormat:@"抖音号：%@",text(entry[@"handle"]).length ? entry[@"handle"] : @"暂未提供"];
+    self.nameLabel.text=text(entry[@"name"]).length ? entry[@"name"] : @"主播資料待更新";
+    self.handleLabel.text=[NSString stringWithFormat:@"抖音號：%@",text(entry[@"handle"]).length ? entry[@"handle"] : @"暫未提供"];
     self.detailLabel.text=detail; self.detailLabel.hidden=!detail.length;
     self.detailLabel.textColor=UIColor.secondaryLabelColor;
     self.memberLabel.hidden=YES; self.memberLabel.text=nil;

@@ -60,7 +60,7 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
         _group = [UIView new];
         _viewers = [[DY778LiveCapsule alloc] initWithFrame:CGRectZero];
         _duration = [[DY778LiveCapsule alloc] initWithFrame:CGRectZero];
-        [_viewers setViewerCountString:@"12.8万"];
+        [_viewers setViewerCountString:@"12.8萬"];
         [_duration setElapsedString:@"01:23:45"];
         [_group addSubview:_viewers];
         [_group addSubview:_duration];
@@ -94,7 +94,7 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
 - (instancetype)init {
     if ((self=[super initWithStyle:UITableViewStyleInsetGrouped])) {
         _draft=[[DY778LiveAppearanceDraft alloc] initWithStoredValue:[DY778Preferences() objectForKey:DY778LiveAppearancePreferencesKey]];
-        self.title=@"直播卡片样式";
+        self.title=@"直播卡片樣式";
     }
     return self;
 }
@@ -102,16 +102,16 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
     [super viewDidLoad]; DY778StyleController(self);
     self.tableView.estimatedRowHeight=92;
     self.tableView.backgroundColor=DY778Background(); self.tableView.separatorColor=UIColor.separatorColor;
-    self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"保存" style:UIBarButtonItemStyleDone target:self action:@selector(saveEditing)];
+    self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"儲存" style:UIBarButtonItemStyleDone target:self action:@selector(saveEditing)];
     self.preview=[[DY778LiveAppearancePreview alloc] initWithFrame:CGRectZero];
-    self.alignmentControl=[[UISegmentedControl alloc] initWithItems:@[@"左对齐",@"居中",@"右对齐"]];
-    self.orderControl=[[UISegmentedControl alloc] initWithItems:@[@"人数在上",@"时长在上"]];
+    self.alignmentControl=[[UISegmentedControl alloc] initWithItems:@[@"左對齊",@"居中",@"右對齊"]];
+    self.orderControl=[[UISegmentedControl alloc] initWithItems:@[@"人數在上",@"時長在上"]];
     self.scaleControl=[UISlider new]; self.scaleControl.minimumValue=DY778LiveAppearanceMinimumScale;
     self.scaleControl.maximumValue=DY778LiveAppearanceMaximumScale; self.scaleControl.continuous=YES;
     self.scaleLabel=[UILabel new]; self.scaleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     self.scaleLabel.adjustsFontForContentSizeCategory=YES; self.scaleLabel.textColor=UIColor.labelColor;
-    self.alignmentControl.accessibilityLabel=@"胶囊对齐方式"; self.orderControl.accessibilityLabel=@"胶囊上下顺序";
-    self.scaleControl.accessibilityLabel=@"胶囊大小，75% 至 150%";
+    self.alignmentControl.accessibilityLabel=@"膠囊對齊方式"; self.orderControl.accessibilityLabel=@"膠囊上下順序";
+    self.scaleControl.accessibilityLabel=@"膠囊大小，75% 至 150%";
     self.alignmentControl.accessibilityIdentifier=@"liveAppearance.alignment";
     self.orderControl.accessibilityIdentifier=@"liveAppearance.order";
     self.scaleControl.accessibilityIdentifier=@"liveAppearance.scale";
@@ -123,11 +123,11 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 4; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return section==1 ? 2 : 1; }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"实时预览",@"排列方式",@"胶囊大小",@""][section];
+    return @[@"即時預覽",@"排列方式",@"膠囊大小",@""][section];
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section==0) return @"示例人数和时长，仅用于预览样式。";
-    if (section==2) return @"调整后点击右上角保存。已拖动的位置保持不变。";
+    if (section==0) return @"範例人數和時長，僅用於預覽樣式。";
+    if (section==2) return @"調整後點擊右上角儲存。已拖動的位置保持不變。";
     return nil;
 }
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)path {
@@ -139,7 +139,7 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
     cell.textLabel.adjustsFontForContentSizeCategory=YES; cell.textLabel.numberOfLines=0;
     cell.backgroundColor=DY778CardBackground(); cell.selectionStyle=UITableViewCellSelectionStyleNone;
     if (path.section==3) {
-        cell.textLabel.text=@"恢复默认样式"; cell.textLabel.textColor=DY778Accent();
+        cell.textLabel.text=@"恢復預設樣式"; cell.textLabel.textColor=DY778Accent();
         cell.imageView.image=[UIImage systemImageNamed:@"arrow.counterclockwise"]; cell.imageView.tintColor=DY778Accent();
         cell.selectionStyle=UITableViewCellSelectionStyleDefault; cell.accessibilityIdentifier=@"liveAppearance.reset"; return cell;
     }
@@ -154,7 +154,7 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
         UILabel *label=path.section==2 ? self.scaleLabel : [UILabel new];
         label.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; label.adjustsFontForContentSizeCategory=YES; label.numberOfLines=0;
         label.textColor=UIColor.labelColor; label.translatesAutoresizingMaskIntoConstraints=NO;
-        if (path.section==1) label.text=path.row==0 ? @"对齐方式" : @"上下顺序";
+        if (path.section==1) label.text=path.row==0 ? @"對齊方式" : @"上下順序";
         [cell.contentView addSubview:label];
         [NSLayoutConstraint activateConstraints:@[[label.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:16],
             [label.trailingAnchor constraintEqualToAnchor:cell.contentView.trailingAnchor constant:-16],
@@ -185,7 +185,7 @@ void DY778ApplyLiveCapsuleLayout(DY778LiveAppearanceLayout layout, DY778LiveCaps
 - (void)saveEditing {
     NSDictionary *value=[self.draft commit]; if (!value) return;
     self.navigationItem.rightBarButtonItem.enabled=NO; DY778Set(DY778LiveAppearancePreferencesKey,value);
-    DY778SuccessToast(@"直播卡片样式已保存");
+    DY778SuccessToast(@"直播卡片樣式已儲存");
     if (self.navigationController.viewControllers.count>1) [self.navigationController popViewControllerAnimated:YES];
     else [self.navigationController dismissViewControllerAnimated:YES completion:nil];
 }

@@ -280,12 +280,12 @@ void DY778ConfirmGuard(DY778ConfirmActionType action, DY778ConfirmIntent intent,
     BOOL commentAction = DY778ConfirmIsCommentAction(action);
     if (commentAction && (!identity.length || (intent == DY778ConfirmIntentToggle && !state))) {
         if (cancellation) cancellation();
-        DY778RecordHook(@"评论赞踩状态", NO);
+        DY778RecordHook(@"評論讚踩狀態", NO);
         NSLog(@"[DY778] Comment binding unavailable: %@ (identity=%d, state=%d)", NSStringFromClass([owner class]), identity.length > 0, state != nil);
-        DY778Toast(@"暂未读取到评论状态，请稍后重试");
+        DY778Toast(@"暫未讀取到評論狀態，請稍後重試");
         return;
     }
-    if (commentAction) DY778RecordHook(@"评论赞踩状态", YES);
+    if (commentAction) DY778RecordHook(@"評論讚踩狀態", YES);
     id binding = commentAction ? DY778CommentBindingToken(owner) : nil;
     NSNumber *bindingVisible = binding ? DY778CommentBindingVisible(owner) : nil;
     NSString *account = DY778CurrentAccountID();

@@ -24,7 +24,7 @@
 @implementation DY778FansQueryController
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"星牌查询"; self.account=DY778CurrentAccountID() ?: @"";
+    [super viewDidLoad]; self.title=@"星牌查詢"; self.account=DY778CurrentAccountID() ?: @"";
     self.accountGeneration=DY778AccountScopeGeneration(); self.service=[DY778FansService new];
     self.tableView.rowHeight=UITableViewAutomaticDimension; self.tableView.estimatedRowHeight=94;
     self.tableView.sectionHeaderHeight=UITableViewAutomaticDimension; self.tableView.sectionFooterHeight=UITableViewAutomaticDimension;
@@ -72,7 +72,7 @@
     DY778StyleController(self);
     if (![self current]) {
         self.invalidated=YES; self.generation++; [self.service cancel]; self.busy=NO; self.result=nil;
-        self.status=@"账号或设置已变化，请返回主页重新查询"; DY778DismissToast(@"fans"); [self render]; return;
+        self.status=@"帳號或設定已變化，請返回主頁重新查詢"; DY778DismissToast(@"fans"); [self render]; return;
     }
     if (!self.anchor && self.librarySnapshot && ![DY778FansLibrarySelection(self.librarySnapshot) isEqual:DY778FansLibrarySelection(DY778FansLibraryEntries(self.account))]) self.needsLibraryRefresh=YES;
 }
@@ -99,7 +99,7 @@
 }
 - (void)showHistory {
     NSArray *history=[DY778FansQuerySession historyForPerson:self.person];
-    UIAlertController *sheet=[UIAlertController alertControllerWithTitle:@"查询记录" message:@"按查询开始时间保存，以下时间均为北京时间。" preferredStyle:UIAlertControllerStyleActionSheet];
+    UIAlertController *sheet=[UIAlertController alertControllerWithTitle:@"查詢記錄" message:@"按查詢開始時間儲存，以下時間均為北京時間。" preferredStyle:UIAlertControllerStyleActionSheet];
     sheet.overrideUserInterfaceStyle=DY778InterfaceStyle(); __weak typeof(self) weakSelf=self;
     for (NSDictionary *record in history) {
         NSString *title=[NSString stringWithFormat:@"%@ · %@",DY778FansBeijingTime(record[@"started"]),[record[@"complete"] boolValue] ? @"完成" : @"未完成"];
@@ -115,15 +115,15 @@
     [self presentViewController:sheet animated:YES completion:nil];
 }
 - (NSString *)summaryText {
-    if (!self.result) return self.status ?: @"等待查询";
-    NSMutableArray *parts=[NSMutableArray arrayWithObject:[NSString stringWithFormat:@"已查询 %lu/%lu · 查到 %lu 位主播",(unsigned long)self.result.libraryCompleted,(unsigned long)self.result.libraryTotal,(unsigned long)self.visibleRelations.count]];
-    if (self.result.libraryUnknown) [parts addObject:[NSString stringWithFormat:@"%lu 位资料暂未确认，不代表未加入",(unsigned long)self.result.libraryUnknown]];
+    if (!self.result) return self.status ?: @"等待查詢";
+    NSMutableArray *parts=[NSMutableArray arrayWithObject:[NSString stringWithFormat:@"已查詢 %lu/%lu · 查到 %lu 位主播",(unsigned long)self.result.libraryCompleted,(unsigned long)self.result.libraryTotal,(unsigned long)self.visibleRelations.count]];
+    if (self.result.libraryUnknown) [parts addObject:[NSString stringWithFormat:@"%lu 位資料暫未確認，不代表未加入",(unsigned long)self.result.libraryUnknown]];
     NSMutableOrderedSet *reasons=[NSMutableOrderedSet new];
     for (NSDictionary *row in self.result.libraryRows) if ([row[@"state"] isEqual:@"unknown"] && [row[@"reason"] length]) [reasons addObject:row[@"reason"]];
     for (NSString *reason in reasons) { if (parts.count>=5) break; [parts addObject:reason]; }
-    if (self.session.startedAt) [parts addObject:[@"查询时间：" stringByAppendingString:DY778FansBeijingTime(self.session.startedAt)]];
-    if (self.session.updatedAt) [parts addObject:[@"结果更新：" stringByAppendingString:DY778FansBeijingTime(self.session.updatedAt)]];
-    if (self.needsLibraryRefresh) [parts addObject:@"主播库已调整，本次继续使用原查询范围，新查询时生效"];
+    if (self.session.startedAt) [parts addObject:[@"查詢時間：" stringByAppendingString:DY778FansBeijingTime(self.session.startedAt)]];
+    if (self.session.updatedAt) [parts addObject:[@"結果更新：" stringByAppendingString:DY778FansBeijingTime(self.session.updatedAt)]];
+    if (self.needsLibraryRefresh) [parts addObject:@"主播庫已調整，本次繼續使用原查詢範圍，新查詢時生效"];
     if (self.status.length && (self.busy || !self.result.libraryComplete)) [parts insertObject:self.status atIndex:0];
     return [parts componentsJoinedByString:@"\n"];
 }
@@ -140,20 +140,20 @@
 - (void)configureInfo:(UITableViewCell *)cell identity:(NSString *)identity {
     NSDictionary *person=self.result.person ?: self.person; NSString *title=@"",*detail=@"",*symbol=@"info.circle";
     BOOL disclosure=NO;
-    if ([identity isEqual:@"user"]) { title=DY778FansPersonName(person); detail=[NSString stringWithFormat:@"抖音号：%@",[person[@"handle"] length] ? person[@"handle"] : @"暂未提供"]; symbol=@"person.crop.circle"; }
+    if ([identity isEqual:@"user"]) { title=DY778FansPersonName(person); detail=[NSString stringWithFormat:@"抖音號：%@",[person[@"handle"] length] ? person[@"handle"] : @"暫未提供"]; symbol=@"person.crop.circle"; }
     else if ([identity isEqual:@"level"]) {
         NSDictionary *grade=[self displayGrade]; NSNumber *level=grade[@"level"];
-        title=level ? [NSString stringWithFormat:@"消费等级 Lv.%@",level] : @"消费等级暂未返回";
+        title=level ? [NSString stringWithFormat:@"消費等級 Lv.%@",level] : @"消費等級暫未返回";
         detail=DY778FansDiamondRangeText(grade[@"minimum"],grade[@"maximum"]); symbol=@"diamond";
-    } else if ([identity isEqual:@"bio"]) { title=@"个人简介"; detail=[person[@"signature"] length] ? person[@"signature"] : @"暂无可展示的简介"; symbol=@"text.alignleft"; }
-    else if ([identity isEqual:@"scope"]) { title=self.anchor ? DY778FansPersonName(self.anchor) : @"主播库全部主播"; detail=@"默认按主播库查询，也可单独选择主播"; symbol=@"person.3.fill"; disclosure=YES; }
-    else if ([identity isEqual:@"library"]) { title=@"管理主播库"; detail=@"头像与昵称 · 批量添加 · 搜索与删除"; symbol=@"person.crop.rectangle.stack"; disclosure=YES; }
+    } else if ([identity isEqual:@"bio"]) { title=@"個人簡介"; detail=[person[@"signature"] length] ? person[@"signature"] : @"暫無可展示的簡介"; symbol=@"text.alignleft"; }
+    else if ([identity isEqual:@"scope"]) { title=self.anchor ? DY778FansPersonName(self.anchor) : @"主播庫全部主播"; detail=@"預設按主播庫查詢，也可單獨選擇主播"; symbol=@"person.3.fill"; disclosure=YES; }
+    else if ([identity isEqual:@"library"]) { title=@"管理主播庫"; detail=@"頭像與暱稱 · 批次新增 · 搜尋與刪除"; symbol=@"person.crop.rectangle.stack"; disclosure=YES; }
     else if ([identity isEqual:@"empty"]) {
-        title=self.busy ? @"正在核对灯牌与会员" : @"暂未查到可展示的主播";
-        detail=self.busy ? @"查到后逐步显示，按灯牌等级从高到低排列" : @"仅展示已确认的粉丝灯牌或专属会员；未返回的资料不代表未加入。"; symbol=@"star.circle";
-    } else if ([identity isEqual:@"summary"]) { title=self.busy ? @"查询进行中" : self.status ?: @"本次结果"; detail=[self summaryText]; symbol=@"checklist"; }
-    else if ([identity isEqual:@"history"]) { title=@"历史查询记录"; detail=@"独立保存 · 北京时间 · 点击查看"; symbol=@"clock.arrow.circlepath"; disclosure=YES; }
-    else if ([identity isEqual:@"copy"]) { title=@"复制查询结果"; detail=self.busy ? @"可复制已确认的结果" : @"包含已显示主播与查询完成情况"; symbol=@"doc.on.doc"; }
+        title=self.busy ? @"正在核對燈牌與會員" : @"暫未查到可展示的主播";
+        detail=self.busy ? @"查到後逐步顯示，按燈牌等級從高到低排列" : @"僅展示已確認的粉絲燈牌或專屬會員；未返回的資料不代表未加入。"; symbol=@"star.circle";
+    } else if ([identity isEqual:@"summary"]) { title=self.busy ? @"查詢進行中" : self.status ?: @"本次結果"; detail=[self summaryText]; symbol=@"checklist"; }
+    else if ([identity isEqual:@"history"]) { title=@"歷史查詢記錄"; detail=@"獨立儲存 · 北京時間 · 點擊查看"; symbol=@"clock.arrow.circlepath"; disclosure=YES; }
+    else if ([identity isEqual:@"copy"]) { title=@"複製查詢結果"; detail=self.busy ? @"可複製已確認的結果" : @"包含已顯示主播與查詢完成情況"; symbol=@"doc.on.doc"; }
     UIListContentConfiguration *content=[UIListContentConfiguration subtitleCellConfiguration];
     content.text=title; content.secondaryText=detail; content.textProperties.numberOfLines=0; content.secondaryTextProperties.numberOfLines=0;
     content.textProperties.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; content.textProperties.color=UIColor.labelColor;
@@ -170,7 +170,7 @@
     cell.backgroundColor=DY778CardBackground(); cell.accessoryType=disclosure ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
 }
 - (void)updateQueryControls {
-    NSString *title=self.busy ? @"停止" : self.session.complete ? @"重新查询" : @"继续";
+    NSString *title=self.busy ? @"停止" : self.session.complete ? @"重新查詢" : @"繼續";
     if (!self.navigationItem.rightBarButtonItem) self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:@selector(refreshPressed)];
     self.navigationItem.rightBarButtonItem.title=title;
     self.navigationItem.rightBarButtonItem.enabled=[self current];
@@ -216,7 +216,7 @@
 }
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section { return 38; }
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
-    UIView *view=[UIView new]; UILabel *label=DY778RadarLabel(@[@"当前用户",@"查询范围",@"灯牌与专属会员 · 等级降序",@"查询汇总"][(NSUInteger)section],13,UIFontWeightSemibold);
+    UIView *view=[UIView new]; UILabel *label=DY778RadarLabel(@[@"目前使用者",@"查詢範圍",@"燈牌與專屬會員 · 等級降序",@"查詢彙總"][(NSUInteger)section],13,UIFontWeightSemibold);
     label.textColor=UIColor.secondaryLabelColor; label.translatesAutoresizingMaskIntoConstraints=NO; [view addSubview:label];
     [NSLayoutConstraint activateConstraints:@[[label.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:20],[label.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20],[label.centerYAnchor constraintEqualToAnchor:view.centerYAnchor]]]; return view;
 }
@@ -229,10 +229,10 @@
     else if ([key isEqual:@"copy"] && self.result) {
         NSMutableArray *lines=[NSMutableArray arrayWithObject:DY778FansPersonName(self.result.person)];
         NSDictionary *grade=[self displayGrade];
-        if (grade[@"level"]) [lines addObject:[NSString stringWithFormat:@"消费等级 Lv.%@\n%@",grade[@"level"],DY778FansDiamondRangeText(grade[@"minimum"],grade[@"maximum"])]];
+        if (grade[@"level"]) [lines addObject:[NSString stringWithFormat:@"消費等級 Lv.%@\n%@",grade[@"level"],DY778FansDiamondRangeText(grade[@"minimum"],grade[@"maximum"])]];
         for (NSDictionary *row in self.visibleRelations) [lines addObject:[NSString stringWithFormat:@"%@\n%@\n%@",DY778FansPersonName(row[@"entry"]),DY778FansRelationBadgeText(row),DY778FansRelationMemberText(row)]];
-        [lines addObject:[self summaryText]]; UIPasteboard.generalPasteboard.string=[lines componentsJoinedByString:@"\n\n"]; DY778SuccessToast(@"查询结果已复制");
-    } else if ([key isEqual:@"bio"] && [self.result.person[@"signature"] length]) { UIPasteboard.generalPasteboard.string=self.result.person[@"signature"]; DY778SuccessToast(@"个人简介已复制"); }
+        [lines addObject:[self summaryText]]; UIPasteboard.generalPasteboard.string=[lines componentsJoinedByString:@"\n\n"]; DY778SuccessToast(@"查詢結果已複製");
+    } else if ([key isEqual:@"bio"] && [self.result.person[@"signature"] length]) { UIPasteboard.generalPasteboard.string=self.result.person[@"signature"]; DY778SuccessToast(@"個人簡介已複製"); }
 }
 - (NSString *)anchorKey { return [@"fans.anchors." stringByAppendingString:self.account ?: @""]; }
 - (void)useAnchor:(NSDictionary *)person {
@@ -245,39 +245,39 @@
 }
 - (void)selectAnchor {
     id value = [DY778Preferences() objectForKey:self.anchorKey]; NSArray *recent = [value isKindOfClass:NSArray.class] ? value : @[];
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"选择主播" message:@"核对粉丝灯牌、亮灭状态和专属会员。" preferredStyle:UIAlertControllerStyleActionSheet];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"選擇主播" message:@"核對粉絲燈牌、亮滅狀態和專屬會員。" preferredStyle:UIAlertControllerStyleActionSheet];
     sheet.overrideUserInterfaceStyle = DY778InterfaceStyle(); sheet.view.tintColor = DY778Accent();
     __weak typeof(self) weakSelf = self;
-    [sheet addAction:[UIAlertAction actionWithTitle:@"主播库全部主播" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { if (![weakSelf current]) return; weakSelf.anchor=nil; [weakSelf query]; }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"主播庫全部主播" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { if (![weakSelf current]) return; weakSelf.anchor=nil; [weakSelf query]; }]];
     for (NSDictionary *person in recent) if ([person isKindOfClass:NSDictionary.class] && DY778FansUID(person[@"uid"]))
         [sheet addAction:[UIAlertAction actionWithTitle:DY778FansPersonName(person) style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf useAnchor:person]; }]];
-    [sheet addAction:[UIAlertAction actionWithTitle:@"通过抖音号选择主播" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf enterAnchor]; }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"透過抖音號選擇主播" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf enterAnchor]; }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     sheet.popoverPresentationController.sourceView = self.view; sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(self.view.bounds),CGRectGetMidY(self.view.bounds),1,1);
     [self presentViewController:sheet animated:YES completion:nil];
 }
 - (void)enterAnchor {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"选择主播" message:@"输入主播的完整抖音号，查询后核对身份。" preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"選擇主播" message:@"輸入主播的完整抖音號，查詢後核對身份。" preferredStyle:UIAlertControllerStyleAlert];
     alert.overrideUserInterfaceStyle = DY778InterfaceStyle(); alert.view.tintColor = DY778Accent();
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.placeholder = @"主播抖音号"; field.autocorrectionType = UITextAutocorrectionTypeNo; field.autocapitalizationType = UITextAutocapitalizationTypeNone; }];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.placeholder = @"主播抖音號"; field.autocorrectionType = UITextAutocorrectionTypeNo; field.autocapitalizationType = UITextAutocapitalizationTypeNone; }];
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     __weak typeof(self) weakSelf = self; __weak UIAlertController *weakAlert=alert;
-    [alert addAction:[UIAlertAction actionWithTitle:@"查询主播" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:@"查詢主播" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         DY778FansQueryController *self = weakSelf; if (![self current]) return;
-        self.busy = YES; NSUInteger generation = ++self.generation; DY778ShowToast(@"fans",@"正在查找主播",YES,NO);
+        self.busy = YES; NSUInteger generation = ++self.generation; DY778ShowToast(@"fans",@"正在查詢主播",YES,NO);
         [self.service resolveInput:weakAlert.textFields.firstObject.text mode:DY778FansInputHandle completion:^(id person,NSError *error) {
             if (![weakSelf current] || weakSelf.generation != generation) return;
             weakSelf.busy = NO; DY778DismissToast(@"fans");
             NSArray *candidates = error.userInfo[@"DY778FansCandidates"];
             if ([candidates isKindOfClass:NSArray.class] && candidates.count) { [weakSelf chooseCandidate:candidates]; return; }
-            if (!person || error) { DY778Toast(error.localizedDescription ?: @"暂未找到该主播"); return; }
+            if (!person || error) { DY778Toast(error.localizedDescription ?: @"暫未找到該主播"); return; }
             [weakSelf chooseCandidate:@[person]];
         }];
     }]]; [self presentViewController:alert animated:YES completion:nil];
 }
 - (void)chooseCandidate:(NSArray *)people {
     if (![self current]) return;
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"核对主播身份" message:@"请选择正确的主播。" preferredStyle:UIAlertControllerStyleActionSheet];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"核對主播身份" message:@"請選擇正確的主播。" preferredStyle:UIAlertControllerStyleActionSheet];
     sheet.overrideUserInterfaceStyle = DY778InterfaceStyle(); sheet.view.tintColor = DY778Accent(); __weak typeof(self) weakSelf = self;
     for (NSDictionary *person in people) [sheet addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:@"%@ · %@",DY778FansPersonName(person),person[@"handle"] ?: @""] style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf useAnchor:person]; }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];

@@ -375,20 +375,20 @@ void DY778InstallAudioBoostHooks(void) {
 void DY778InstallAudioBoost(void) { DY778InstallAudioBoostHooks(); }
 NSString *DY778AudioBoostStatus(void) {
     unsigned percent=atomic_load_explicit(&DY778ABPercent,memory_order_relaxed);
-    if (!percent) return @"声音增强已关闭；原生音频保持原样。";
+    if (!percent) return @"聲音增強已關閉；原生音訊保持原樣。";
     struct dy778_rebinding_status binding={0};
     dy778_rebinding_status_for_name("AudioOutputUnitStart",&binding);
     unsigned long frames=atomic_load_explicit(&DY778ABProcessed,memory_order_relaxed);
     uint64_t measurement=atomic_load_explicit(&DY778ABMeasurement,memory_order_relaxed);
     BOOL measured=(unsigned)(measurement>>32)==percent && (measurement&65535)>0;
-    NSString *detail=measured ? [NSString stringWithFormat:@"最近片段：采样幅度约 %.2f 倍（%+.1f dB），压缩约 %.1f%% 的帧",
-        (measurement&65535)/1000.0,20*log10((measurement&65535)/1000.0),((measurement>>16)&65535)/10.0] : @"等待支持的非静音播放 PCM";
+    NSString *detail=measured ? [NSString stringWithFormat:@"最近片段：取樣幅度約 %.2f 倍（%+.1f dB），壓縮約 %.1f%% 的幀",
+        (measurement&65535)/1000.0,20*log10((measurement&65535)/1000.0),((measurement>>16)&65535)/10.0] : @"等待支援的非靜音播放 PCM";
     unsigned long callbacks=atomic_load_explicit(&DY778ABCallbacks,memory_order_relaxed);
     unsigned long starts=atomic_load_explicit(&DY778ABStarts,memory_order_relaxed);
     unsigned running=atomic_load_explicit(&DY778ABRunningOutputs,memory_order_relaxed);
-    NSString *state=DY778ABInstalled && binding.successful_writes ? DY778AudioPlaybackScopeStatus() : @"尚未接入音频输出";
-    if (!measured && !callbacks) detail=starts ? @"尚无播放回调，请切换视频后复查" : @"等待播放器启动，首次开启可重新打开抖音";
-    else if (!measured && running>1) detail=@"多个输出同时活动，保留原声";
-    return [NSString stringWithFormat:@"增强档位：+%u%%（目标 %.2f 倍）\n%@\n%@\n本次启动累计：%lu 帧\n输出启动：%lu 次，当前活动：%u\n音频回调：%lu 次，输出接入点：%lu\n\n自动连接前台视频和非互动直播的独占 RemoteIO 输出。草稿、录音、拍摄、编辑及语音通话保留原声。其他输出可能不支持。打开设置时播放可能暂停，请对照累计帧数和最近片段判断。",
+    NSString *state=DY778ABInstalled && binding.successful_writes ? DY778AudioPlaybackScopeStatus() : @"尚未接入音訊輸出";
+    if (!measured && !callbacks) detail=starts ? @"尚無播放回呼，請切換影片後複查" : @"等待播放器啟動，首次開啟可重新開啟抖音";
+    else if (!measured && running>1) detail=@"多個輸出同時活動，保留原聲";
+    return [NSString stringWithFormat:@"增強檔位：+%u%%（目標 %.2f 倍）\n%@\n%@\n本次啟動累計：%lu 幀\n輸出啟動：%lu 次，目前活動：%u\n音訊回呼：%lu 次，輸出接入點：%lu\n\n自動連線前景影片和非互動直播的獨佔 RemoteIO 輸出。草稿、錄音、拍攝、編輯及語音通話保留原聲。其他輸出可能不支援。開啟設定時播放可能暫停，請對照累計幀數和最近片段判斷。",
         percent,1+percent/100.0,state,detail,frames,starts,running,callbacks,(unsigned long)binding.successful_writes];
 }

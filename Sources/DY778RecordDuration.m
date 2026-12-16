@@ -318,6 +318,6 @@ void DY778InstallRecordDuration(void) {
         if (DY778Hook(component,nextPage,replacement,&original)) [DYRHooks addObject:@"nextPage"]; else imp_removeBlock(replacement);
     }
 
-    DY778RecordHook(@"拍摄时长 / 99999 秒",[DYRHooks containsObject:name] &&
+    DY778RecordHook(@"拍攝時長 / 99999 秒",[DYRHooks containsObject:name] &&
         [DYRHooks containsObject:@"ACCRecordFlowServiceImpl/setupMaxLimitTime"]);
 }

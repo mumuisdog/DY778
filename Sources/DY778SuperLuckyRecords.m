@@ -36,7 +36,7 @@ NSDictionary *DY778SLSummary(NSDictionary *snapshot) {
     if ([tasks isKindOfClass:NSArray.class]) for (id task in tasks) {
         if (![task isKindOfClass:NSDictionary.class] || conditions.count>=32) continue;
         NSString *desc=SLRText([task objectForKey:@"desc"],1024); if (!desc.length) continue;
-        [conditions addObject:[NSString stringWithFormat:@"%@ · %@",SLRBool([task objectForKey:@"fulfilled"]) ? @"已满足" : @"待完成",desc]];
+        [conditions addObject:[NSString stringWithFormat:@"%@ · %@",SLRBool([task objectForKey:@"fulfilled"]) ? @"已滿足" : @"待完成",desc]];
     }
     NSString *label=SLRText([snapshot objectForKey:@"conditionLabel"],1024); if (label.length) [conditions addObject:label];
     id extras=[product objectForKey:@"text"];
@@ -47,20 +47,20 @@ NSDictionary *DY778SLSummary(NSDictionary *snapshot) {
     if (description.length) [information addObject:description];
     NSString *subtitle=SLRText([detail objectForKey:@"sub_title"],512); if (subtitle.length) [information addObject:subtitle];
     id remaining=[snapshot objectForKey:@"remainingSeconds"];
-    NSString *countdown=@"等待活动时间";
+    NSString *countdown=@"等待活動時間";
     if ([remaining isKindOfClass:NSNumber.class] && isfinite([remaining doubleValue])) {
         NSInteger seconds=(NSInteger)ceil(MAX(0,MIN(86400*7,[remaining doubleValue])));
-        countdown=seconds ? [NSString stringWithFormat:@"%02ld:%02ld 后开奖",(long)(seconds/60),(long)(seconds%60)] : @"本轮已到开奖时间";
+        countdown=seconds ? [NSString stringWithFormat:@"%02ld:%02ld 後開獎",(long)(seconds/60),(long)(seconds%60)] : @"本輪已到開獎時間";
     }
     id watchRemaining=[snapshot objectForKey:@"watchRemainingSeconds"];
     if (SLRBool([snapshot objectForKey:@"watchAdmitted"]) && [watchRemaining isKindOfClass:NSNumber.class] && isfinite([watchRemaining doubleValue])) {
         NSInteger seconds=(NSInteger)ceil(MAX(0,MIN(86400,[watchRemaining doubleValue])));
-        NSString *watch=seconds>0 ? [NSString stringWithFormat:@"还需观看 %02ld:%02ld",(long)(seconds/60),(long)(seconds%60)] : @"观看已计时完成 · 核对资格中";
+        NSString *watch=seconds>0 ? [NSString stringWithFormat:@"還需觀看 %02ld:%02ld",(long)(seconds/60),(long)(seconds%60)] : @"觀看已計時完成 · 核對資格中";
         countdown=[NSString stringWithFormat:@"%@\n%@",watch,countdown];
     }
     NSString *title=SLRText([snapshot objectForKey:@"title"],256);
     if (!title.length) title=SLRText([product objectForKey:@"product_name"],256);
-    return @{@"title":title.length ? title : @"超级福袋",@"information":information.array,@"conditions":conditions.array,@"countdown":countdown,
+    return @{@"title":title.length ? title : @"超級福袋",@"information":information.array,@"conditions":conditions.array,@"countdown":countdown,
         @"message":SLRText([snapshot objectForKey:@"statusText"],1024),@"confirmed":@(SLRBool([snapshot objectForKey:@"hasParticipated"]))};
 }
 @implementation DY778SLRecords

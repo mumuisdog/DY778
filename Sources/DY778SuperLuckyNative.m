@@ -446,7 +446,7 @@ static id SLNService(UIViewController *host,NSString *room,NSString *protocolNam
 - (void)finish:(NSDictionary *)response error:(NSError *)error {
     if(!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{ [self finish:response error:error]; }); return; }
     if(self.finished) return; self.finished=YES;
-    if(!SLNCurrent(self.host,self.room,self.account)) { response=nil; error=SLNError(2,@"直播间或账号已切换"); }
+    if(!SLNCurrent(self.host,self.room,self.account)) { response=nil; error=SLNError(2,@"直播間或帳號已切換"); }
     DY778SLNativeResponse callback=self.response; self.response=nil; self.keeper=nil;
     if(callback) callback(response,SLNStartedError(error,self.started));
 }
@@ -454,7 +454,7 @@ static id SLNService(UIViewController *host,NSString *room,NSString *protocolNam
 static DY778SLNativeCall *SLNCall(UIViewController *host,NSString *room,DY778SLNativeResponse completion) {
     DY778SLNativeCall *call=[DY778SLNativeCall new]; call.host=host; call.room=room; call.account=DY778CurrentAccountID(); call.response=completion;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,20*NSEC_PER_SEC),dispatch_get_main_queue(),^{
-        [call finish:nil error:SLNError(3,@"请求超时，等待核对参与结果")];
+        [call finish:nil error:SLNError(3,@"請求超時，等待核對參與結果")];
     });
     return call;
 }
@@ -470,34 +470,34 @@ NSDictionary *DY778SLNativeTaskContext(UIViewController *host,NSString *room,NSS
     return context;
 }
 BOOL DY778SLNativeRequest(UIViewController *host,NSString *room,NSDictionary *seed,NSString *operation,NSDictionary *body,DY778SLNativeResponse completion) {
-    if(!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{ if(completion) completion(nil,SLNStartedError(SLNError(1,@"原生调用必须在主线程开始"),NO)); }); return NO; }
+    if(!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{ if(completion) completion(nil,SLNStartedError(SLNError(1,@"原生呼叫必須在主執行緒開始"),NO)); }); return NO; }
     DY778SLNativeCall *call=SLNCall(host,room,completion);
-    if(!SLNCurrent(host,room,call.account)) { [call finish:nil error:SLNError(2,@"当前直播间暂不可参与")]; return NO; }
+    if(!SLNCurrent(host,room,call.account)) { [call finish:nil error:SLNError(2,@"目前直播間暫不可參與")]; return NO; }
     NSDictionary *plan=SLNRequestPlan(room,seed,operation,body);
-    if(!plan) { [call finish:nil error:SLNError(4,@"活动或任务参数不完整")]; return NO; }
+    if(!plan) { [call finish:nil error:SLNError(4,@"活動或任務參數不完整")]; return NO; }
     id previousContext=DY778SLPushTaskContext(DY778SLNativeTaskContext(host,room,call.account));
     @try {
         Class requesterClass=NSClassFromString(@"IESLiveCommonNetworkRequester"),modelClass=NSClassFromString(@"IESLiveJSNetworkJsonRequest");
         id requester=[requesterClass new],model=[modelClass new];
         if(!SLNCan(requester,@"request:numToString:callback:","v","@B@")) {
-            [call finish:nil error:SLNError(5,@"当前版本的原生请求接口未就绪")]; return NO;
+            [call finish:nil error:SLNError(5,@"目前版本的原生請求介面未就緒")]; return NO;
         }
         for(NSString *key in plan) if(!SLNSet(model,key,plan[key])) {
-            [call finish:nil error:SLNError(5,@"当前版本的请求参数接口不匹配")]; return NO;
+            [call finish:nil error:SLNError(5,@"目前版本的請求參數介面不匹配")]; return NO;
         }
         call.keeper=@[requester,model];
         void (^callback)(long long,NSDictionary *)=^(long long bridgeCode,NSDictionary *envelope) {
             NSDictionary *raw=SLNDict(SLNJSON([SLNDict(envelope) objectForKey:@"raw"]));
             if(!raw && SLNDict(envelope)[@"status_code"]) raw=SLNDict(envelope);
-            NSError *error=raw ? nil : SLNError(bridgeCode ?: 6,@"服务器未返回完整活动数据");
+            NSError *error=raw ? nil : SLNError(bridgeCode ?: 6,@"伺服器未返回完整活動資料");
             [call finish:raw error:error];
         };
-        if(!SLNCurrent(host,room,call.account)) { [call finish:nil error:SLNError(2,@"直播间或账号已切换")]; return NO; }
+        if(!SLNCurrent(host,room,call.account)) { [call finish:nil error:SLNError(2,@"直播間或帳號已切換")]; return NO; }
         call.started=YES;
 
         ((void (*)(id,SEL,id,BOOL,id))objc_msgSend)(requester,NSSelectorFromString(@"request:numToString:callback:"),model,NO,callback);
         return YES;
-    } @catch(__unused NSException *e) { [call finish:nil error:SLNError(5,@"原生请求接口暂不可用")]; return NO; }
+    } @catch(__unused NSException *e) { [call finish:nil error:SLNError(5,@"原生請求介面暫不可用")]; return NO; }
     @finally { DY778SLRestoreTaskContext(previousContext); }
 }
 BOOL DY778SLNativeWatchHandoff(UIViewController *host,NSString *room,NSDictionary *seed,NSDictionary *body,DY778SLNativeResponse completion) {
@@ -516,7 +516,7 @@ BOOL DY778SLNativeWatchHandoff(UIViewController *host,NSString *room,NSDictionar
         @try { delivered=((BOOL (*)(id,SEL,id,id))objc_msgSend)(events,NSSelectorFromString(@"publishEventWithName:params:"),@"ecom.lottery.task.time",params); }
         @catch (__unused NSException *e) { delivered=NO; }
     }
-    if (completion) completion(@{@"success":@(delivered)},delivered ? nil : SLNStartedError(SLNError(7,@"官方观看任务计时接口未就绪"),NO));
+    if (completion) completion(@{@"success":@(delivered)},delivered ? nil : SLNStartedError(SLNError(7,@"官方觀看任務計時介面未就緒"),NO));
     return delivered;
 }
 static BOOL SLNEditing(UIView *view,NSUInteger *budget) {
@@ -526,36 +526,36 @@ static BOOL SLNEditing(UIView *view,NSUInteger *budget) {
     return NO;
 }
 BOOL DY778SLNativeComment(UIViewController *host,NSString *room,NSString *text,DY778SLNativeActionResponse completion) {
-    if(!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{ if(completion) completion(NO,SLNStartedError(SLNError(1,@"原生调用必须在主线程开始"),NO)); }); return NO; }
+    if(!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{ if(completion) completion(NO,SLNStartedError(SLNError(1,@"原生呼叫必須在主執行緒開始"),NO)); }); return NO; }
     DY778SLNativeCall *call=SLNCall(host,room,^(NSDictionary *result,NSError *error) { if(completion) completion([result[@"success"] boolValue] && !error,error); });
     if(!SLNCurrent(host,room,call.account) || ![text isKindOfClass:NSString.class] || !text.length || text.length>500) {
-        [call finish:nil error:SLNError(7,@"当前直播间或评论口令不可用")]; return NO;
+        [call finish:nil error:SLNError(7,@"目前直播間或評論口令不可用")]; return NO;
     }
     id previousContext=DY778SLPushTaskContext(DY778SLNativeTaskContext(host,room,call.account));
     @try {
         id service=SLNService(host,room,@"IESLiveCommentService");
         NSString *selector=@"sendComment:enterSource:requestSource:trackParams:completion:";
-        if(!SLNCan(service,selector,"v","@q@@@")) { [call finish:nil error:SLNError(8,@"本场评论服务尚未就绪")]; return NO; }
+        if(!SLNCan(service,selector,"v","@q@@@")) { [call finish:nil error:SLNError(8,@"本場評論服務尚未就緒")]; return NO; }
         id injector=DY778LiveRoomValue(service,@"injector"),store=DY778LiveRoomValue(injector,@"store");
         for(id object in @[service,injector ?: NSNull.null,store ?: NSNull.null])
             for(NSString *key in @[@"commentForbidden",@"isBanned",@"isForbidden",@"disableComment",@"disableInputComment"])
-                if([DY778LiveRoomValue(object,key) boolValue]) { [call finish:nil error:SLNError(9,@"本场限制评论，已跳过口令")]; return NO; }
+                if([DY778LiveRoomValue(object,key) boolValue]) { [call finish:nil error:SLNError(9,@"本場限制評論，已跳過口令")]; return NO; }
         NSUInteger budget=250;
         if(SLNCommentDraftBlocks(SLNEditing(host.viewIfLoaded,&budget) || [DY778LiveRoomValue(service,@"isFirstResponder") boolValue],
             [DY778LiveRoomValue(injector,@"keyboardShown") boolValue],
             DY778LiveRoomValue(DY778LiveRoomValue(injector,@"commentContext"),@"plainText"),text)) {
-            [call finish:nil error:SLNError(10,@"正在编辑评论，已保留草稿")]; return NO;
+            [call finish:nil error:SLNError(10,@"正在編輯評論，已保留草稿")]; return NO;
         }
         call.keeper=service;
         void (^callback)(BOOL)=^(BOOL success) {
-            [call finish:@{@"success":@(success)} error:success ? nil : SLNError(11,@"评论未发送成功")];
+            [call finish:@{@"success":@(success)} error:success ? nil : SLNError(11,@"評論未傳送成功")];
         };
-        if(!SLNCurrent(host,room,call.account)) { [call finish:nil error:SLNError(2,@"直播间或账号已切换")]; return NO; }
+        if(!SLNCurrent(host,room,call.account)) { [call finish:nil error:SLNError(2,@"直播間或帳號已切換")]; return NO; }
         call.started=YES;
         ((void (*)(id,SEL,id,long long,id,id,id))objc_msgSend)(service,NSSelectorFromString(selector),text,42,@"super_lottery",
             @{@"request_source":@"super_lottery",@"request_page":@""},callback);
         return YES;
-    } @catch(__unused NSException *e) { [call finish:nil error:SLNError(8,@"评论接口暂不可用")]; return NO; }
+    } @catch(__unused NSException *e) { [call finish:nil error:SLNError(8,@"評論介面暫不可用")]; return NO; }
     @finally { DY778SLRestoreTaskContext(previousContext); }
 }
 id DY778SLNativeGroupFragment(UIViewController *host,NSString *room) {

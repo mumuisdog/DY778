@@ -15,10 +15,10 @@ static NSURL *ServiceURL(NSURL *endpoint, NSString *route, BOOL serviceRoot) {
 }
 
 static NSString *HTTPFailure(NSInteger status, NSError *error) {
-    if (error) return @"连接服务失败，请检查网络和服务地址";
-    if (status==401 || status==403) return [NSString stringWithFormat:@"服务返回 HTTP %ld，请检查 API 密钥及其读取权限",(long)status];
-    if (status==429) return @"服务请求过于频繁，请稍后重试";
-    return [NSString stringWithFormat:@"服务返回 HTTP %ld",(long)status];
+    if (error) return @"連線服務失敗，請檢查網路和服務地址";
+    if (status==401 || status==403) return [NSString stringWithFormat:@"服務返回 HTTP %ld，請檢查 API 金鑰及其讀取權限",(long)status];
+    if (status==429) return @"服務請求過於頻繁，請稍後重試";
+    return [NSString stringWithFormat:@"服務返回 HTTP %ld",(long)status];
 }
 
 static BOOL ValidResponse(id json) {
@@ -45,18 +45,18 @@ void DY778AIFetchModels(NSURL *endpoint, NSString *key, void (^completion)(NSArr
     if (!completion) return;
     endpoint=DY778AIEndpoint(endpoint.absoluteString);
     if (!endpoint) {
-        dispatch_async(dispatch_get_main_queue(),^{completion(nil,@"请先填写有效的服务地址");});
+        dispatch_async(dispatch_get_main_queue(),^{completion(nil,@"請先填寫有效的服務地址");});
         return;
     }
     DY778AIReadService(ServiceURL(endpoint,@"models",NO),key,8*1024*1024,^(id json,NSInteger status,NSError *error) {
         NSArray *models=nil;
         NSString *message=nil;
         if (error || status<200 || status>=300) {
-            if (!error && (status==404 || status==405 || status==501)) message=@"此服务未开放模型列表，可手动填写模型 ID";
+            if (!error && (status==404 || status==405 || status==501)) message=@"此服務未開放模型列表，可手動填寫模型 ID";
             else message=HTTPFailure(status,error);
         } else {
             models=ModelIDs(json);
-            if (!models.count) message=models ? @"此密钥的模型列表为空，可手动填写模型 ID" : @"服务未返回可识别的模型列表，可手动填写模型 ID";
+            if (!models.count) message=models ? @"此金鑰的模型列表為空，可手動填寫模型 ID" : @"服務未返回可識別的模型列表，可手動填寫模型 ID";
         }
         dispatch_async(dispatch_get_main_queue(),^{completion(models,message);});
     });
@@ -110,7 +110,7 @@ static NSString *QuotaText(NSDecimalNumber *points, NSDictionary *site) {
         if (![money isEqual:NSDecimalNumber.notANumber] && (money.doubleValue!=0 || points.doubleValue==0))
             return [NSString stringWithFormat:@"%@ %@",money.stringValue,currency];
     }
-    return [NSString stringWithFormat:@"%@ 额度点",points.stringValue];
+    return [NSString stringWithFormat:@"%@ 額度點",points.stringValue];
 }
 
 static NSDecimalNumber *AccountQuota(NSDictionary *data) {
@@ -122,9 +122,9 @@ static NSString *TokenBalance(NSDictionary *data, NSDictionary *site) {
     if (![data isKindOfClass:NSDictionary.class]) return nil;
     NSMutableArray *labels=[NSMutableArray new];
     NSDecimalNumber *account=AccountQuota(data),*remaining=Amount(data[@"total_available"]);
-    if (account) [labels addObject:[@"账户余额 " stringByAppendingString:QuotaText(account,site)]];
-    if ([data[@"unlimited_quota"] isEqual:@YES]) [labels addObject:@"令牌额度不限"];
-    else if (remaining) [labels addObject:[@"令牌剩余 " stringByAppendingString:QuotaText(remaining,site)]];
+    if (account) [labels addObject:[@"帳戶餘額 " stringByAppendingString:QuotaText(account,site)]];
+    if ([data[@"unlimited_quota"] isEqual:@YES]) [labels addObject:@"令牌額度不限"];
+    else if (remaining) [labels addObject:[@"令牌剩餘 " stringByAppendingString:QuotaText(remaining,site)]];
     return labels.count ? [labels componentsJoinedByString:@" · "] : nil;
 }
 
@@ -140,7 +140,7 @@ static NSString *ReportedBalance(NSString *route, NSDictionary *json) {
         amount=Amount(usage[@"remaining"]);
         NSDecimalNumber *limit=Amount(quota[@"limit"]), *used=Amount(quota[@"used"]);
         if ([amount isEqual:@(-1)]) {
-            if (limit.doubleValue<=0) return @"套餐额度不限";
+            if (limit.doubleValue<=0) return @"套餐額度不限";
             amount=nil;
         }
         if (!amount && limit.doubleValue>0 && used && used.doubleValue>=0) {
@@ -149,25 +149,25 @@ static NSString *ReportedBalance(NSString *route, NSDictionary *json) {
         }
         if (amount.doubleValue<0) return nil;
         id label=usage[@"unit"] ?: quota[@"unit"];
-        unit=Currency(label) ?: (label ? @"（站点单位）" : @"USD");
-        return amount ? [NSString stringWithFormat:@"套餐剩余 %@ %@",amount.stringValue,unit] : nil;
+        unit=Currency(label) ?: (label ? @"（站點單位）" : @"USD");
+        return amount ? [NSString stringWithFormat:@"套餐剩餘 %@ %@",amount.stringValue,unit] : nil;
     } else if ([route isEqual:@"user/balance"] && (json[@"balance"] || data[@"balance"])) {
         NSDictionary *account=json[@"balance"] ? json : data;
         if ([account[@"is_active"] isEqual:@NO] || [json[@"is_active"] isEqual:@NO]) return nil;
         amount=Amount(account[@"balance"]);
-        unit=Currency(account[@"currency"]) ?: Currency(account[@"unit"]) ?: @"（站点单位）";
+        unit=Currency(account[@"currency"]) ?: Currency(account[@"unit"]) ?: @"（站點單位）";
     } else if ([route isEqual:@"dashboard/billing/credit_grants"]) {
         amount=Amount(json[@"total_available"]);
-        unit=Currency(json[@"currency"]) ?: @"（站点单位）";
+        unit=Currency(json[@"currency"]) ?: @"（站點單位）";
     } else if ([route isEqual:@"credits"]) {
         NSDecimalNumber *credits=Amount(data[@"total_credits"]),*usage=Amount(data[@"total_usage"]);
         if (credits && usage) amount=[credits decimalNumberBySubtracting:usage];
-        unit=@"积分";
+        unit=@"積分";
     } else if ([route isEqual:@"key"]) {
         amount=Amount(data[@"limit_remaining"]);
         if (!amount && [data[@"limit"] isEqual:NSNull.null] && [data[@"limit_remaining"] isEqual:NSNull.null])
-            return @"密钥额度不限，账户余额未公开";
-        return amount ? [NSString stringWithFormat:@"密钥剩余 %@ 积分",amount.stringValue] : nil;
+            return @"金鑰額度不限，帳戶餘額未公開";
+        return amount ? [NSString stringWithFormat:@"金鑰剩餘 %@ 積分",amount.stringValue] : nil;
     } else if ([route isEqual:@"user/balance"] && [json[@"balance_infos"] isKindOfClass:NSArray.class]) {
         NSMutableArray *balances=[NSMutableArray new];
         for (id row in json[@"balance_infos"]) {
@@ -176,12 +176,12 @@ static NSString *ReportedBalance(NSString *route, NSDictionary *json) {
             NSDecimalNumber *balance=Amount(row[@"total_balance"]);
             if (currency && balance) [balances addObject:[NSString stringWithFormat:@"%@ %@",balance.stringValue,currency]];
         }
-        return balances.count ? [@"账户余额 " stringByAppendingString:[balances componentsJoinedByString:@" / "]] : nil;
+        return balances.count ? [@"帳戶餘額 " stringByAppendingString:[balances componentsJoinedByString:@" / "]] : nil;
     } else if ([route isEqual:@"user/info"]) {
         amount=Amount(data[@"totalBalance"]);
-        unit=Currency(data[@"currency"]) ?: @"（站点单位）";
+        unit=Currency(data[@"currency"]) ?: @"（站點單位）";
     }
-    return amount ? [NSString stringWithFormat:@"剩余 %@ %@",amount.stringValue,unit] : nil;
+    return amount ? [NSString stringWithFormat:@"剩餘 %@ %@",amount.stringValue,unit] : nil;
 }
 
 static NSArray<NSString *> *BalanceRoutes(NSURL *endpoint) {
@@ -207,18 +207,18 @@ static void ReadBilledUsage(NSURL *usage, NSString *key, NSDecimalNumber *limit,
     DY778AIReadService(usage,key,128*1024,^(id json,NSInteger status,NSError *error) {
         if (error || status<200 || status>=300) { reply(nil,HTTPFailure(status,error)); return; }
         NSDecimalNumber *used=ValidResponse(json) ? Amount(json[@"total_usage"]) : nil;
-        if (!used || used.doubleValue<0) { reply(nil,@"站点返回了账单上限，但未提供累计用量"); return; }
+        if (!used || used.doubleValue<0) { reply(nil,@"站點返回了帳單上限，但未提供累計用量"); return; }
         NSDecimalNumber *hundred=[NSDecimalNumber decimalNumberWithMantissa:100 exponent:0 isNegative:NO];
         NSDecimalNumber *remaining=[limit decimalNumberBySubtracting:[used decimalNumberByDividingBy:hundred]];
-        reply([NSString stringWithFormat:@"账单估算剩余 %@（站点单位）",remaining.stringValue],nil);
+        reply([NSString stringWithFormat:@"帳單估算剩餘 %@（站點單位）",remaining.stringValue],nil);
     });
 }
 
 static void TryBalance(NSURL *endpoint, NSString *key, NSArray<NSString *> *routes, NSUInteger index,
                        NSInteger denied, DY778AIBalanceReply reply) {
     if (index==routes.count) {
-        if (denied==403) reply(nil,@"余额查询被拒绝（HTTP 403），请核对站点的余额接口和密钥查询权限");
-        else reply(nil,denied ? HTTPFailure(denied,nil) : @"此服务未提供可识别的余额接口，可到中转站账户页查看");
+        if (denied==403) reply(nil,@"餘額查詢被拒絕（HTTP 403），請核對站點的餘額介面和金鑰查詢權限");
+        else reply(nil,denied ? HTTPFailure(denied,nil) : @"此服務未提供可識別的餘額介面，可到中轉站帳戶頁查看");
         return;
     }
     NSString *path=routes[index];
@@ -233,14 +233,14 @@ static void TryBalance(NSURL *endpoint, NSString *key, NSArray<NSString *> *rout
         if (status>=200 && status<300 && ValidResponse(json)) {
             NSDictionary *data=[json[@"data"] isKindOfClass:NSDictionary.class] ? json[@"data"] : nil;
             if ([route isEqual:@"api/usage/token/"] && TokenBalance(data,nil)) {
-                if (!AccountQuota(data) && [data[@"unlimited_quota"] isEqual:@YES]) reply(@"令牌额度不限，账户余额未公开",nil);
+                if (!AccountQuota(data) && [data[@"unlimited_quota"] isEqual:@YES]) reply(@"令牌額度不限，帳戶餘額未公開",nil);
                 else ReadTokenBalance(endpoint,data,reply);
                 return;
             } else if ([route isEqual:@"dashboard/billing/subscription"] && [json[@"object"] isEqual:@"billing_subscription"]) {
                 NSDecimalNumber *limit=Amount(json[@"hard_limit_usd"]);
 
                 if ([limit isEqual:@100000000] && [Amount(json[@"system_hard_limit_usd"]) isEqual:limit]) {
-                    reply(@"令牌额度不限，账户余额未公开",nil); return;
+                    reply(@"令牌額度不限，帳戶餘額未公開",nil); return;
                 }
                 if (limit) {
                     NSString *usage=[path.stringByDeletingLastPathComponent stringByAppendingString:@"/usage"];
@@ -262,6 +262,6 @@ void DY778AIFetchBalance(NSURL *endpoint, NSString *key, DY778AIBalanceReply com
         dispatch_async(dispatch_get_main_queue(),^{completion(balance,error);});
     };
     endpoint=DY778AIEndpoint(endpoint.absoluteString);
-    if (!endpoint) { finish(nil,@"请先填写有效的服务地址"); return; }
+    if (!endpoint) { finish(nil,@"請先填寫有效的服務地址"); return; }
     TryBalance(endpoint,key,BalanceRoutes(endpoint),0,0,finish);
 }

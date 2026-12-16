@@ -39,17 +39,17 @@ static dispatch_block_t LRPointsStart(id service, NSString *url, NSDictionary *p
             }
 
             if (error || !body || ![status isKindOfClass:NSNumber.class] || status.integerValue<200 || status.integerValue>=300) {
-                reply(nil,DY778RadarError(502,@"未取得有效的积分 HTTP 回执，已暂停本次领取。")); return;
+                reply(nil,DY778RadarError(502,@"未取得有效的積分 HTTP 回執，已暫停本次領取。")); return;
             }
             reply(body,nil);
         });
     };
     SEL selector=NSSelectorFromString(@"requestForJSONWithResponse:params:method:needCommonParams:callback:");
     @try {
-        if (beginSubmission && !beginSubmission()) { reply(nil,DY778RadarError(-999,@"领取任务状态已变更。")); return nil; }
+        if (beginSubmission && !beginSubmission()) { reply(nil,DY778RadarError(-999,@"領取任務狀態已變更。")); return nil; }
         ((id (*)(id,SEL,id,id,id,BOOL,void (^)(id,id,id)))objc_msgSend)(service,selector,url,parameters,@"GET",YES,callback);
     } @catch (__unused NSException *exception) {
-        finished=YES;reply(nil,DY778RadarError(503,@"积分请求入口异常，已暂停本次领取。"));
+        finished=YES;reply(nil,DY778RadarError(503,@"積分請求入口異常，已暫停本次領取。"));
     }
     return [^{finished=YES;} copy];
 }
@@ -74,7 +74,7 @@ static dispatch_block_t LRAWEPointsStart(NSString *url, NSDictionary *parameters
             NSDictionary *body = DY778LivePointsNormalizeResponse(first) ?: DY778LivePointsNormalizeResponse(second);
 
             if (error || !body[@"status_code"]) {
-                reply(nil, error ?: DY778RadarError(502, @"积分请求缺少业务回执。"));
+                reply(nil, error ?: DY778RadarError(502, @"積分請求缺少業務回執。"));
                 return;
             }
             reply(body, nil);
@@ -83,12 +83,12 @@ static dispatch_block_t LRAWEPointsStart(NSString *url, NSDictionary *parameters
     NSMutableDictionary *params = [parameters mutableCopy] ?: [NSMutableDictionary new];
     params[@"request_tag_from"] = @"lynx";
     @try {
-        if (beginSubmission && !beginSubmission()) { reply(nil,DY778RadarError(-999,@"领取任务状态已变更。")); return nil; }
+        if (beginSubmission && !beginSubmission()) { reply(nil,DY778RadarError(-999,@"領取任務狀態已變更。")); return nil; }
         SEL sel = NSSelectorFromString(@"getWithURLString:params:needCommonParams:completion:");
         ((id (*)(id,SEL,id,id,BOOL,void (^)(id,id)))objc_msgSend)(NSClassFromString(@"AWENetworkService"),sel,url,params,YES,callback);
     } @catch (__unused NSException *exception) {
         finished = YES;
-        reply(nil,DY778RadarError(503,@"积分请求入口异常，等待回读领取状态。"));
+        reply(nil,DY778RadarError(503,@"積分請求入口異常，等待回讀領取狀態。"));
     }
     return [^{ finished = YES; } copy];
 }
@@ -110,26 +110,26 @@ static LRTransportStart LRBridgeTransport(NSString *url, NSString *method, NSDic
         BOOL configured=DY778RadarSet(model,@"url",url)&&DY778RadarSet(model,@"method",method)&&DY778RadarSet(model,@"params",parameters)&&DY778RadarSet(model,@"responseType",@"json")&&DY778RadarSet(model,@"needCommonParams",@YES);
 
         if ([method isEqual:@"POST"]) configured = configured && DY778RadarSet(model,@"body",@{});
-        if(!configured){reply(nil,DY778RadarError(503,@"直播请求模型不兼容。"));return nil;}
+        if(!configured){reply(nil,DY778RadarError(503,@"直播請求模型不相容。"));return nil;}
         __block BOOL stopped=NO;
 
         void (^callback)(id)=^(id result){dispatch_async(dispatch_get_main_queue(),^{
             if(stopped||!current()||(guard&&!guard()))return;
             id client=DY778RadarRead(result,@"clientCode"),http=DY778RadarRead(result,@"httpCode"),body=DY778RadarRead(result,@"response");
 
-            if(![client isKindOfClass:NSNumber.class]||[client integerValue]!=0||![http isKindOfClass:NSNumber.class]||[http integerValue]<200||[http integerValue]>=300){reply(nil,DY778RadarError(502,@"直播业务请求未成功，已停止本次提交。"));return;}
+            if(![client isKindOfClass:NSNumber.class]||[client integerValue]!=0||![http isKindOfClass:NSNumber.class]||[http integerValue]<200||[http integerValue]>=300){reply(nil,DY778RadarError(502,@"直播業務請求未成功，已停止本次提交。"));return;}
             if(LRIsPointsRequest(url)) body=DY778LivePointsNormalizeResponse(body);
             else if([body isKindOfClass:NSString.class])body=[NSJSONSerialization JSONObjectWithData:[body dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];
-            if(![body isKindOfClass:NSDictionary.class]){reply(nil,DY778RadarError(502,@"直播业务回执格式不可用。"));return;}
+            if(![body isKindOfClass:NSDictionary.class]){reply(nil,DY778RadarError(502,@"直播業務回執格式不可用。"));return;}
             reply(body,nil);
         });};
         @try{
             SEL selector=NSSelectorFromString(@"callWithParamModel:completionHandler:");
-            if (beginSubmission && !beginSubmission()) { reply(nil,DY778RadarError(-999,@"领取任务状态已变更。")); return nil; }
+            if (beginSubmission && !beginSubmission()) { reply(nil,DY778RadarError(-999,@"領取任務狀態已變更。")); return nil; }
 
             ((void(*)(id,SEL,id,void(^)(id)))objc_msgSend)(bridge,selector,model,callback);
         }
-        @catch(__unused NSException *exception){reply(nil,DY778RadarError(503,@"直播请求适配异常，已暂停。"));}
+        @catch(__unused NSException *exception){reply(nil,DY778RadarError(503,@"直播請求適配異常，已暫停。"));}
 
         return [^{stopped=YES;(void)bridge;(void)model;} copy];
     };
@@ -161,9 +161,9 @@ static dispatch_block_t LRStartAttempts(NSArray<LRTransportStart> *attempts, NSU
 }
 
 void DY778LiveRequestWithSubmission(NSString *url,NSString *method,NSDictionary *parameters,NSString *owner,DY778RadarIsCurrent guard,DY778RadarIsCurrent beginSubmission,DY778RadarReply completion) {
-    if(!LRAllowed(url,method)){completion(nil,DY778RadarError(400,@"直播请求不在已核对的业务范围内。"));return;}
+    if(!LRAllowed(url,method)){completion(nil,DY778RadarError(400,@"直播請求不在已核對的業務範圍內。"));return;}
     [DY778RadarNetwork.shared perform:[NSURL URLWithString:url].path owner:owner start:^dispatch_block_t(DY778RadarReply reply,DY778RadarIsCurrent current){
-        if(!current() || (guard&&!guard())){reply(nil,DY778RadarError(-999,@"任务上下文已变更。"));return nil;}
+        if(!current() || (guard&&!guard())){reply(nil,DY778RadarError(-999,@"任務上下文已變更。"));return nil;}
         NSMutableArray<LRTransportStart> *attempts = [NSMutableArray new];
         BOOL points = LRIsPointsRequest(url);
         BOOL readOnly = points && [@[@"enter",@"refresh",@"status"] containsObject:[NSURL URLWithString:url].lastPathComponent];
@@ -182,7 +182,7 @@ void DY778LiveRequestWithSubmission(NSString *url,NSString *method,NSDictionary 
             LRTransportStart bridge = LRBridgeTransport(url,method,parameters,current,guard,beginSubmission);
             if (bridge) [attempts addObject:bridge];
         }
-        if (!attempts.count) { reply(nil,DY778RadarError(503,@"39.9直播请求入口不可用。")); return nil; }
+        if (!attempts.count) { reply(nil,DY778RadarError(503,@"39.9直播請求入口不可用。")); return nil; }
         return LRStartAttempts(attempts,0,url,current,guard,reply);
     } completion:completion];
 }

@@ -19,7 +19,7 @@
 
 NSString *const DY778Version = @"1.1-7";
 #ifndef DY778_BUILD_TIME
-#define DY778_BUILD_TIME "未记录"
+#define DY778_BUILD_TIME "未記錄"
 #endif
 NSString *const DY778BuildTime = @DY778_BUILD_TIME;
 NSNotificationName const DY778PreferencesChangedNotification = @"DY778PreferencesChanged";
@@ -38,7 +38,7 @@ NSDictionary *DY778DefaultValues(void) {
         @"recall.retentionDays": @0, @"recall.maxRecords": @0,
         @"recall.notifications": @NO, @"recall.notificationPreview": @NO,
         @"recall.tintBubble": @NO, @"recall.plainBubbleOnSkin": @NO, @"recall.bubbleColor": @"#4A3038", @"recall.position": @"right",
-        @"edit.enabled": @NO, @"edit.badge": @YES, @"edit.badgeText": @"编辑历史", @"edit.position": @"right", @"edit.archiveEntry": @YES,
+        @"edit.enabled": @NO, @"edit.badge": @YES, @"edit.badgeText": @"編輯歷史", @"edit.position": @"right", @"edit.archiveEntry": @YES,
         @"edit.tintBubble": @NO, @"edit.bubbleColor": @"#3A6558",
         @"edit.notifications": @NO, @"edit.notificationPreview": @NO,
         @"edit.retentionDays": @0, @"edit.maxRecords": @0,
@@ -197,7 +197,7 @@ static NSString *DY778NormalizeMarker(NSString *value, NSString *fallback) {
     return text.length ? text : fallback;
 }
 NSString *DY778RecallMarkerText(void) { return DY778NormalizeMarker(DY778String(@"recall.badgeText"), @"已撤回"); }
-NSString *DY778EditMarkerText(void) { return DY778NormalizeMarker(DY778String(@"edit.badgeText"), @"编辑历史"); }
+NSString *DY778EditMarkerText(void) { return DY778NormalizeMarker(DY778String(@"edit.badgeText"), @"編輯歷史"); }
 void DY778Set(NSString *key, id value) {
     if (!key.length) return;
 
@@ -257,7 +257,7 @@ void DY778Set(NSString *key, id value) {
     }
     if ([key isEqual:@"playback.longPressRate"] || [key isEqual:@"playback.defaultRate"]) value = @(round([value doubleValue] * 100) / 100);
     if ([key isEqual:@"recall.badgeText"]) value = DY778NormalizeMarker(value, @"已撤回");
-    if ([key isEqual:@"edit.badgeText"]) value = DY778NormalizeMarker(value, @"编辑历史");
+    if ([key isEqual:@"edit.badgeText"]) value = DY778NormalizeMarker(value, @"編輯歷史");
     if (value) [DY778Preferences() setObject:value forKey:key];
     else [DY778Preferences() removeObjectForKey:key];
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -544,7 +544,7 @@ void DY778StyleController(UIViewController *controller) {
     back.titleLabel.adjustsFontForContentSizeCategory = YES; back.tintColor = DY778Accent();
     back.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
     back.contentEdgeInsets = UIEdgeInsetsMake(0, 0, 0, 12); back.titleEdgeInsets = UIEdgeInsetsMake(0, 6, 0, -6);
-    back.accessibilityLabel = @"返回上一层";
+    back.accessibilityLabel = @"返回上一層";
     [back addTarget:self action:@selector(dy778_back:) forControlEvents:UIControlEventTouchUpInside];
     CGFloat width = MAX(74, ceil([@"返回" sizeWithAttributes:@{NSFontAttributeName:back.titleLabel.font}].width) + 36);
     back.frame = CGRectMake(0, 0, width, 44);
@@ -795,7 +795,7 @@ NSAttributedString *DY778WarningText(NSString *text, UIFont *font, UIColor *colo
     UIControl *backdrop = [[UIControl alloc] initWithFrame:self.view.bounds];
     backdrop.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [backdrop addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
-    backdrop.accessibilityLabel = @"关闭提示";
+    backdrop.accessibilityLabel = @"關閉提示";
     [self.view addSubview:backdrop];
     UIView *card = [UIView new]; self.card = card;
     card.translatesAutoresizingMaskIntoConstraints = NO;
@@ -825,7 +825,7 @@ NSAttributedString *DY778WarningText(NSString *text, UIFont *font, UIColor *colo
     confirm.layer.cornerRadius = 15;
     [confirm addTarget:self action:@selector(confirm) forControlEvents:UIControlEventTouchUpInside];
     UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem];
-    [cancel setTitle:@"暂不操作" forState:UIControlStateNormal]; cancel.tintColor = UIColor.secondaryLabelColor;
+    [cancel setTitle:@"暫不操作" forState:UIControlStateNormal]; cancel.tintColor = UIColor.secondaryLabelColor;
     cancel.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     [cancel addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[icon, heading, body, confirm]];
@@ -858,7 +858,7 @@ NSAttributedString *DY778WarningText(NSString *text, UIFont *font, UIColor *colo
         [confirm.heightAnchor constraintGreaterThanOrEqualToConstant:50]
     ]];
     if (self.confirmAction && !self.compact) [cancel.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
-    if (self.confirmDelay > 0) { confirm.enabled = NO; confirm.alpha = .45; [confirm setTitle:[NSString stringWithFormat:@"确定（%.0f）", ceil(self.confirmDelay)] forState:UIControlStateNormal]; }
+    if (self.confirmDelay > 0) { confirm.enabled = NO; confirm.alpha = .45; [confirm setTitle:[NSString stringWithFormat:@"確定（%.0f）", ceil(self.confirmDelay)] forState:UIControlStateNormal]; }
 }
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
@@ -887,7 +887,7 @@ NSAttributedString *DY778WarningText(NSString *text, UIFont *font, UIColor *colo
 - (void)updateCountdown {
     NSInteger remaining = MAX(0, (NSInteger)ceil(self.confirmAfter - CACurrentMediaTime()));
     self.confirmButton.enabled = remaining == 0; self.confirmButton.alpha = remaining ? .45 : 1;
-    [self.confirmButton setTitle:remaining ? [NSString stringWithFormat:@"确定（%ld）", (long)remaining] : (self.confirmTitle ?: @"确定") forState:UIControlStateNormal];
+    [self.confirmButton setTitle:remaining ? [NSString stringWithFormat:@"確定（%ld）", (long)remaining] : (self.confirmTitle ?: @"確定") forState:UIControlStateNormal];
     if (!remaining) { [self.countdownTimer invalidate]; self.countdownTimer = nil; }
 }
 - (void)viewDidDisappear:(BOOL)animated { [super viewDidDisappear:animated]; [self.countdownTimer invalidate]; self.countdownTimer = nil; }
@@ -908,7 +908,7 @@ void DY778ConfirmDelayedEmphasized(UIViewController *source, NSString *title, NS
         UIViewController *top = DY778FrontController(source ?: DY778TopController());
         if (!top || [top isKindOfClass:DY778NoticeController.class]) return;
         DY778NoticeController *notice = [DY778NoticeController new];
-        notice.noticeTitle = title; notice.noticeMessage = message; notice.confirmTitle = @"确定";
+        notice.noticeTitle = title; notice.noticeMessage = message; notice.confirmTitle = @"確定";
         notice.warningPhrases = warnings;
         notice.confirmAction = action; notice.confirmDelay = MAX(0, delay); notice.compact = YES;
         notice.modalPresentationStyle = UIModalPresentationOverFullScreen;

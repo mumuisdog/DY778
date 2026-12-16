@@ -343,7 +343,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
     [self retireBattle:battle]; self.battle=battle; self.active=NO; self.provisional=NO;
     self.teams=nil; self.seats=nil; self.teamScores=nil; self.settled=NO; self.profiles=nil; self.updated=nil; self.unboundTeams=nil; self.unboundTime=0;
     self.stateTime=time; self.armyTime=0; self.openedTime=time; self.nextBattle=nil; self.nextProfiles=nil;
-    self.status=@"当前没有可确认的进行中 PK"; return YES;
+    self.status=@"目前沒有可確認的進行中 PK"; return YES;
 }
 
 - (NSDictionary *)contributionIndexForAnchor:(NSString *)anchor {
@@ -355,7 +355,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
         NSString *uid=DY778LAIdentifier(member[@"uid"]), *score=DY778LASignedInteger(member[@"contribution"]);
         if (!uid || !score.length) continue;
         NSMutableDictionary *row=[member mutableCopy]; row[@"uid"]=uid; row[@"score"]=score;
-        row[@"source"]=@"pk_contribution"; row[@"sourceLabel"]=self.settled ? @"PK结算" : @"本场PK";
+        row[@"source"]=@"pk_contribution"; row[@"sourceLabel"]=self.settled ? @"PK結算" : @"本場PK";
         row[@"battle"]=self.battle; row[@"anchor"]=anchor; row[@"finished"]=@(self.finished); index[uid]=row;
         }
     } return index;
@@ -417,7 +417,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
         seats=merged;
     }
     [self recordBattleReferences:refs]; self.seats=seats; self.teamScores=LAWebTeamScores(seats); self.seatTime=time;
-    self.teams=LASectionsWithSeats(self.teams,seats); self.updated=NSDate.date; self.status=@"正在接收本场 PK 精确分值与贡献";
+    self.teams=LASectionsWithSeats(self.teams,seats); self.updated=NSDate.date; self.status=@"正在接收本場 PK 精確分值與貢獻";
     return YES;
 }
 - (BOOL)consumeWebFinish:(NSDictionary *)fields clock:(uint64_t)time {
@@ -451,7 +451,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
     self.unboundTeams=nil; self.unboundTime=0; [self retireBattle:self.battle];
     BOOL changed=!wasSettled || ![oldTeams isEqual:self.teams] || ![oldSeats isEqual:self.seats];
     if (changed) self.updated=NSDate.date;
-    self.status=@"PK 已结束 · 已定格最终结算"; return changed;
+    self.status=@"PK 已結束 · 已定格最終結算"; return changed;
 }
 
 - (BOOL)consumeTeamfight:(NSString *)method fields:(NSDictionary *)fields clock:(uint64_t)time {
@@ -470,7 +470,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
     if (changed || !active) { self.teams=nil; self.profiles=nil; self.updated=nil; self.armyTime=0; self.openedTime=time; }
     if (changed || !self.battle) self.battle=battle;
     self.boundBattle=battle; self.active=active; self.stateTime=time; self.provisional=NO; self.unboundTeams=nil; self.unboundTime=0;
-    if (!active) { self.seats=nil; self.teamScores=nil; [self retireBattle:battle]; self.status=@"当前没有可确认的进行中 PK"; return YES; }
+    if (!active) { self.seats=nil; self.teamScores=nil; [self retireBattle:battle]; self.status=@"目前沒有可確認的進行中 PK"; return YES; }
     NSArray *roster=LATeamfightRoster(info);
     if (roster.count) {
         NSMutableDictionary *previous=[NSMutableDictionary new]; for (NSDictionary *team in self.teams) previous[team[@"id"]]=team;
@@ -488,7 +488,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
         self.teams=LASectionsWithSeats(base,sides);
         self.updated=sides.count ? NSDate.date : nil;
     }
-    self.status=sides.count ? @"正在接收本场 PK 精确队分" : @"正在接收本场 PK 贡献与成员名单"; return YES;
+    self.status=sides.count ? @"正在接收本場 PK 精確隊分" : @"正在接收本場 PK 貢獻與成員名單"; return YES;
 }
 - (BOOL)consume:(NSString *)method payload:(NSData *)payload room:(NSString *)room {
     BOOL webSeats=[method isEqual:@"LinkMicMethod"] || [method isEqual:@"WebcastLinkMicMethod"], webFinish=[method isEqual:@"WebcastLinkMicBattleFinishMethod"] || [method isEqual:@"WebcastLinkMicBattleFinish"];
@@ -531,7 +531,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
             self.teams=(!hadBattle && self.unboundTime>=self.openedTime) ? self.unboundTeams : nil;
             self.armyTime=self.teams.count ? self.unboundTime : 0; self.updated=self.teams.count ? NSDate.date : nil;
             self.unboundTeams=nil; self.unboundTime=0; self.profiles=profiles;
-            self.status=@"正在接收本场 PK 贡献与成员名单"; return YES;
+            self.status=@"正在接收本場 PK 貢獻與成員名單"; return YES;
         }
         if (!self.active || (state.length && !explicitlyActive)) return NO;
         uint64_t opened=(!self.battleStartTime && began) ? MIN(self.openedTime,began) : self.openedTime;
@@ -586,7 +586,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
         [self recordBattleReferences:refs];
         if (!active) { self.seats=nil; self.teamScores=nil; [self retireBattle:battle]; }
         else self.teams=LASectionsWithSeats(self.teams,self.seats);
-        self.status=active ? @"正在接收本场 PK 贡献" : @"当前没有可确认的进行中 PK";
+        self.status=active ? @"正在接收本場 PK 貢獻" : @"目前沒有可確認的進行中 PK";
         return YES;
     }
     NSDictionary *v2=DY778LAProto(DY778LAProtoBytes(fields,LAField(@"HTSLiveLinkMicArmies",@"rankListV2")));
@@ -630,7 +630,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
         if (time<self.unboundTime) return NO;
 
         self.unboundTeams=teams; self.unboundTime=time; self.teams=LARosterOnly(teams);
-        self.status=@"已收到成员名单，正在确认场次"; return YES;
+        self.status=@"已收到成員名單，正在確認場次"; return YES;
     }
     if (!self.battle) {
         self.battle=bound; self.provisional=YES; self.active=YES;
@@ -639,7 +639,7 @@ static NSArray *LAWebReferences(NSDictionary *fields,NSArray *numbers) {
     }
     if (self.provisional && !bound) return NO;
     if (bound) [self recordBoundBattle:bound channel:channel start:began];
-    self.status=@"正在接收本场 PK 贡献";
+    self.status=@"正在接收本場 PK 貢獻";
     self.armyTime=time; self.teams=LASectionsWithSeats(teams,self.seats); self.updated=NSDate.date;
     return YES;
 }

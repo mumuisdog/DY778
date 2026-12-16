@@ -378,7 +378,7 @@ static void PKHookLifecycle(Class cls, NSString *name, NSHashTable *table, BOOL 
     });
     BOOL installed = DY778Hook(cls, selector, hook, &original);
     if (!installed) imp_removeBlock(hook);
-    DY778RecordHook([@"连线主播人数 / " stringByAppendingString:name], installed);
+    DY778RecordHook([@"連線主播人數 / " stringByAppendingString:name], installed);
 }
 
 void DY778SeatPKInstall(void) {

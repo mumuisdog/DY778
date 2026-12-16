@@ -93,9 +93,9 @@ static NSHashTable<UIView *> *DY778EntryViews;
 @end
 
 static NSDictionary *DY778EntryTitles(void) {
-    return @{@"liveInfo.duration": @"开播时长", @"liveTools.identityPosition": @"直播身份", @"liveAnalysis.entryPosition": @"直播数据",
-        @"redEnvelope.entryPosition": @"红包助手", @"superLucky.entryPosition": @"超级福袋",
-        @"lucky.entry": @"福袋助手", @"liveTools.cardIdentity": @"卡片身份", @"liveTools.schedulerPosition": @"定时弹幕"};
+    return @{@"liveInfo.duration": @"開播時長", @"liveTools.identityPosition": @"直播身份", @"liveAnalysis.entryPosition": @"直播資料",
+        @"redEnvelope.entryPosition": @"紅包助手", @"superLucky.entryPosition": @"超級福袋",
+        @"lucky.entry": @"福袋助手", @"liveTools.cardIdentity": @"卡片身份", @"liveTools.schedulerPosition": @"定時彈幕"};
 }
 
 BOOL DY778LiveClockIsCollected(void) {
@@ -230,8 +230,8 @@ BOOL DY778LiveEntryHidden(UIControl *entry, BOOL requestedHidden, NSString *iden
     NSString *title=identifier ? DY778EntryTitles()[identifier] : nil;
     if (!title) return requestedHidden;
     if ([identifier isEqualToString:@"liveTools.identityPosition"]) {
-        NSString *cardStatus=DY778Bool(@"liveTools.cardIdentity") ? @"卡片入口开" : @"卡片入口关";
-        detail=[NSString stringWithFormat:@"%@ · %@",detail.length ? detail : @"账号",cardStatus];
+        NSString *cardStatus=DY778Bool(@"liveTools.cardIdentity") ? @"卡片入口開" : @"卡片入口關";
+        detail=[NSString stringWithFormat:@"%@ · %@",detail.length ? detail : @"帳號",cardStatus];
     }
     DY778LiveEntryRecord *record=objc_getAssociatedObject(entry,&DY778EntryRecordKey);
     if (!record) {
@@ -276,7 +276,7 @@ void DY778LiveEntryRefresh(UIControl *entry) {
             self.cardIdentityRecord.icon=[UIImage systemImageNamed:@"person.crop.circle.badge.checkmark"];
             self.cardIdentityRecord.synthetic=YES;
         }
-        self.cardIdentityRecord.detail=DY778Bool(@"liveTools.cardIdentity") ? @"已开启 · 点卡片选身份" : @"已关闭 · 点此开启";
+        self.cardIdentityRecord.detail=DY778Bool(@"liveTools.cardIdentity") ? @"已開啟 · 點卡片選身份" : @"已關閉 · 點此開啟";
         [records addObject:self.cardIdentityRecord];
     }
     if (self.roomID.length && DY778LiveClockIsCollected()) {
@@ -287,7 +287,7 @@ void DY778LiveEntryRefresh(UIControl *entry) {
             self.clockRecord.icon=[UIImage systemImageNamed:@"clock.fill"];
             self.clockRecord.synthetic=YES;
         }
-        self.clockRecord.detail=DY778LiveClockDigits(self.host,self.roomID) ?: @"暂无开播时间";
+        self.clockRecord.detail=DY778LiveClockDigits(self.host,self.roomID) ?: @"暫無開播時間";
         [records addObject:self.clockRecord];
     } else self.clockRecord=nil;
     NSArray *order=@[@"liveTools.identityPosition",@"liveTools.cardIdentity",@"liveInfo.duration",@"liveAnalysis.entryPosition",@"redEnvelope.entryPosition",@"lucky.entry",@"superLucky.entryPosition",@"liveTools.schedulerPosition"];
@@ -320,8 +320,8 @@ void DY778LiveEntryRefresh(UIControl *entry) {
         self.button=[[DY778LiveFloatingButton alloc] initWithFrame:CGRectMake(0,0,44,44)];
         self.button.positionKey=@"liveEntries.collectionPosition"; self.button.defaultPosition=CGPointMake(1,.4);
         self.button.symbol.image=[UIImage systemImageNamed:@"square.grid.2x2.fill"];
-        self.button.detail.text=@"工具"; self.button.accessibilityLabel=@"直播悬浮入口";
-        self.button.accessibilityHint=@"点按展开，拖动调整位置";
+        self.button.detail.text=@"工具"; self.button.accessibilityLabel=@"直播懸浮入口";
+        self.button.accessibilityHint=@"點按展開，拖動調整位置";
         [self.button addTarget:self action:@selector(toggle) forControlEvents:UIControlEventTouchUpInside];
     }
     if (self.button.superview!=self.root) [self.root addSubview:self.button];
@@ -392,7 +392,7 @@ void DY778LiveEntryRefresh(UIControl *entry) {
         [tile addTarget:self action:@selector(selectEntry:) forControlEvents:UIControlEventTouchUpInside]; [scroll addSubview:tile]; [tiles addObject:tile];
     }
     self.tiles=tiles; [self layoutTiles];
-    menu.accessibilityViewIsModal=YES; [root addSubview:menu]; self.button.accessibilityValue=@"已展开";
+    menu.accessibilityViewIsModal=YES; [root addSubview:menu]; self.button.accessibilityValue=@"已展開";
     if (!UIAccessibilityIsReduceMotionEnabled()) {
         panel.alpha=0; panel.transform=CGAffineTransformMakeScale(.96,.96);
         [UIView animateWithDuration:.2 animations:^{ panel.alpha=1; panel.transform=CGAffineTransformIdentity; }];
@@ -404,14 +404,14 @@ void DY778LiveEntryRefresh(UIControl *entry) {
     if (record.synthetic && [record.identifier isEqualToString:@"liveInfo.duration"]) {
         if (record!=self.clockRecord || !DY778LiveClockIsCollected() || ![self active]) { [self close]; return; }
         NSString *digits=DY778LiveClockDigits(self.host,self.roomID);
-        DY778Toast(digits.length ? [@"开播时长 " stringByAppendingString:digits] : @"暂未取得本场开播时间");
+        DY778Toast(digits.length ? [@"開播時長 " stringByAppendingString:digits] : @"暫未取得本場開播時間");
         return;
     }
     if ([record.identifier isEqualToString:@"liveTools.cardIdentity"] && record.synthetic) {
         if (![self active]) { [self close]; return; }
         BOOL enabled=!DY778Bool(@"liveTools.cardIdentity");
         DY778Set(@"liveTools.cardIdentity",@(enabled));
-        DY778Toast(enabled ? @"直播卡片身份入口已开启" : @"直播卡片身份入口已关闭");
+        DY778Toast(enabled ? @"直播卡片身份入口已開啟" : @"直播卡片身份入口已關閉");
         [self queueRefresh];
         return;
     }
@@ -458,7 +458,7 @@ void DY778LiveEntriesClockReady(void) {
 void DY778LiveEntriesUpdateClock(UIViewController *host, NSString *roomID, NSString *digits) {
     DY778LiveEntryCollection *collection=objc_getAssociatedObject(host.viewIfLoaded,&DY778EntryCollectionKey);
     if (!collection.menu || !collection.clockRecord || collection.host!=host || ![collection.roomID isEqual:roomID] || !DY778LiveClockIsCollected()) return;
-    NSString *detail=digits.length ? digits : @"暂无开播时间";
+    NSString *detail=digits.length ? digits : @"暫無開播時間";
     if ([collection.clockRecord.detail isEqual:detail]) return;
     collection.clockRecord.detail=detail;
     for (DY778LiveEntryTile *tile in collection.tiles) if (tile.record==collection.clockRecord) {

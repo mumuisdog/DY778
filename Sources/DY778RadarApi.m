@@ -84,33 +84,33 @@ static NSDictionary *DY778RadarContactPage(NSArray *contacts, NSString *account)
 static void DY778RadarLoadContacts(NSString *owner, DY778RadarReply completion) {
     [DY778RadarNetwork.shared perform:@"AWEIMUserDBManager.localContactList" owner:owner start:^dispatch_block_t(DY778RadarReply reply, DY778RadarIsCurrent current) {
         id database = DY778RadarContactDatabase();
-        if (!database) { reply(nil, DY778RadarError(503, @"当前抖音版本的联系人服务不可用。")); return nil; }
+        if (!database) { reply(nil, DY778RadarError(503, @"目前抖音版本的聯絡人服務不可用。")); return nil; }
         NSString *account = DY778RadarCurrentAccount();
         NSUInteger accountGeneration = DY778AccountScopeGeneration();
         BOOL (^ownerMatches)(void) = ^BOOL {
             NSString *databaseOwner = DY778RadarString(DY778RadarRead(database, @"currentDataBaseUid"));
             return databaseOwner.length && [databaseOwner isEqual:account] && DY778AccountScopeMatches(account,accountGeneration);
         };
-        if (!ownerMatches()) { reply(nil, DY778RadarError(-999, @"联系人仍在切换账号，请稍后刷新。")); return nil; }
+        if (!ownerMatches()) { reply(nil, DY778RadarError(-999, @"聯絡人仍在切換帳號，請稍後重新整理。")); return nil; }
         // 联系人回调只接受一个数组参数。
         void (^finishRead)(id) = ^(id raw) {
             NSArray *snapshot = [raw isKindOfClass:NSArray.class] ? [raw copy] : nil;
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-                if (!ownerMatches()) { reply(nil, DY778RadarError(-999, @"联系人读取已暂停。")); return; }
+                if (!ownerMatches()) { reply(nil, DY778RadarError(-999, @"聯絡人讀取已暫停。")); return; }
                 NSArray *contacts = snapshot.count ? snapshot : (DY778RadarFollowedContacts(database) ?: snapshot);
                 NSDictionary *page = contacts && ownerMatches() ? DY778RadarContactPage(contacts, account) : nil;
-                reply(page, page ? nil : DY778RadarError(502, @"联系人尚未就绪，可先打开抖音消息页，再返回刷新。"));
+                reply(page, page ? nil : DY778RadarError(502, @"聯絡人尚未就緒，可先開啟抖音訊息頁，再返回重新整理。"));
             });
         };
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             NSArray *local = ownerMatches() ? DY778RadarLocalContacts(database) : nil;
             dispatch_async(dispatch_get_main_queue(), ^{
-                if (!current()) { reply(nil, DY778RadarError(-999, @"联系人读取已暂停。")); return; }
+                if (!current()) { reply(nil, DY778RadarError(-999, @"聯絡人讀取已暫停。")); return; }
                 if (local.count) { finishRead(local); return; }
                 if (DY778RadarHasMethod(database, @"localContactListWithReadScene:completion:", "v", "q@")) {
                     DY778RadarCall(database, @"localContactListWithReadScene:completion:", @[@0, [^(id contacts) {
                         dispatch_async(dispatch_get_main_queue(), ^{
-                            if (!current()) { reply(nil, DY778RadarError(-999, @"联系人读取已暂停。")); return; }
+                            if (!current()) { reply(nil, DY778RadarError(-999, @"聯絡人讀取已暫停。")); return; }
                             finishRead(contacts ?: local);
                         });
                     } copy]]);
@@ -134,7 +134,7 @@ static void DY778RadarLoadContacts(NSString *owner, DY778RadarReply completion) 
 @implementation DY778RadarLinkResolver
 - (void)open:(NSURL *)url current:(DY778RadarIsCurrent)current completion:(DY778RadarReply)completion {
     self.completion = completion; self.current = current;
-    if (!current() || !DY778RadarLookupURLAllowed(url)) { [self finish:nil error:DY778RadarError(-999, @"链接解析已暂停。")]; return; }
+    if (!current() || !DY778RadarLookupURLAllowed(url)) { [self finish:nil error:DY778RadarError(-999, @"連結解析已暫停。")]; return; }
     NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
     config.timeoutIntervalForRequest = 12; config.timeoutIntervalForResource = 14;
     config.HTTPCookieStorage = nil; config.HTTPShouldSetCookies = NO; config.URLCache = nil;
@@ -147,14 +147,14 @@ static void DY778RadarLoadContacts(NSString *owner, DY778RadarReply completion) 
 }
 - (void)finish:(NSDictionary *)target error:(NSError *)error {
     DY778RadarReply callback = self.completion;
-    if (self.current && !self.current()) { target = nil; error = DY778RadarError(-999, @"链接解析已暂停。"); }
+    if (self.current && !self.current()) { target = nil; error = DY778RadarError(-999, @"連結解析已暫停。"); }
     [self cancel]; if (callback) callback(target, error);
 }
 - (void)cancel { self.completion = nil; self.current = nil; [self.session invalidateAndCancel]; self.session = nil; self.task = nil; }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request completionHandler:(void (^)(NSURLRequest *))completionHandler {
     NSError *error; NSDictionary *target = DY778RadarLookupURLTarget(request.URL, &error);
-    if (!self.completion || !self.current || !self.current()) { completionHandler(nil); [self finish:nil error:DY778RadarError(-999, @"链接解析已暂停。")]; return; }
-    if (!target || ++self.redirects > 8) { completionHandler(nil); [self finish:nil error:error ?: DY778RadarError(400, @"分享链接跳转过多，请重新复制主页链接。")]; return; }
+    if (!self.completion || !self.current || !self.current()) { completionHandler(nil); [self finish:nil error:DY778RadarError(-999, @"連結解析已暫停。")]; return; }
+    if (!target || ++self.redirects > 8) { completionHandler(nil); [self finish:nil error:error ?: DY778RadarError(400, @"分享連結跳轉過多，請重新複製主頁連結。")]; return; }
     if (target.count) { completionHandler(nil); [self finish:target error:nil]; return; }
 
     NSMutableURLRequest *next = [NSMutableURLRequest requestWithURL:request.URL]; next.HTTPShouldHandleCookies = NO;
@@ -165,12 +165,12 @@ static void DY778RadarLoadContacts(NSString *owner, DY778RadarReply completion) 
     completionHandler(NSURLSessionResponseCancel);
     NSInteger code = [response isKindOfClass:NSHTTPURLResponse.class] ? [(NSHTTPURLResponse *)response statusCode] : 0;
     NSError *error; NSDictionary *target = DY778RadarLookupURLTarget(response.URL, &error);
-    if (code < 200 || code >= 400) error = DY778RadarError(code ?: 502, @"分享链接暂不可用，请检查链接后重试。");
-    if (!error && !target.count) error = DY778RadarError(404, @"链接未返回用户标识，请从对方主页重新复制分享链接。");
+    if (code < 200 || code >= 400) error = DY778RadarError(code ?: 502, @"分享連結暫不可用，請檢查連結後重試。");
+    if (!error && !target.count) error = DY778RadarError(404, @"連結未返回使用者標識，請從對方主頁重新複製分享連結。");
     [self finish:error ? nil : target error:error];
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
-    if (self.completion) [self finish:nil error:error ?: DY778RadarError(502, @"无法展开主页分享链接。")];
+    if (self.completion) [self finish:nil error:error ?: DY778RadarError(502, @"無法展開主頁分享連結。")];
 }
 @end
 
@@ -178,7 +178,7 @@ static void DY778RadarFetchProfile(NSDictionary *target, NSString *handle, NSStr
     NSString *uid = DY778RadarString(target[@"uid"]), *secUID = DY778RadarString(target[@"secUID"]);
     if ((!uid.length && !secUID.length) || (uid.length && (!DY778RadarIdentifier(uid) || [uid isEqual:@"0"])) ||
         (secUID.length && !DY778RadarLookupSecUIDValid(secUID))) {
-        completion(nil, DY778RadarError(400, @"用户标识无效，请重新输入。")); return;
+        completion(nil, DY778RadarError(400, @"使用者標識無效，請重新輸入。")); return;
     }
     NSMutableDictionary *params = [@{@"source": @"other_profile"} mutableCopy];
     if (uid.length) params[@"user_id"] = uid;
@@ -212,7 +212,7 @@ static void DY778RadarFetchProfile(NSDictionary *target, NSString *handle, NSStr
 }
 - (void)finish:(id)value error:(NSError *)error {
     if (self.finished) return;
-    if (![self current]) { value = nil; error = DY778RadarError(-999, @"账号或前台状态已变化，请重新查找。"); }
+    if (![self current]) { value = nil; error = DY778RadarError(-999, @"帳號或前景狀態已變化，請重新查詢。"); }
     self.finished = YES; self.manager = nil;
     DY778RadarReply completion = self.completion; self.completion = nil;
     if (completion) completion(error ? nil : value, error);
@@ -246,8 +246,8 @@ static void DY778RadarFetchProfile(NSDictionary *target, NSString *handle, NSStr
 
         void (^ready)(id, id) = ^(id users, id rawError) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                if (!current() || ![self current]) { reply(nil, DY778RadarError(-999, @"用户搜索已暂停。")); return; }
-                NSError *error = [rawError isKindOfClass:NSError.class] ? rawError : rawError ? DY778RadarError(502, @"抖音搜索回调格式不可识别。") : nil;
+                if (!current() || ![self current]) { reply(nil, DY778RadarError(-999, @"使用者搜尋已暫停。")); return; }
+                NSError *error = [rawError isKindOfClass:NSError.class] ? rawError : rawError ? DY778RadarError(502, @"抖音搜尋回呼格式不可識別。") : nil;
                 if (error) { reply(nil, error); return; }
                 id live = weakManager;
                 NSDictionary *parsed = DY778RadarLookupSearchPage(@{@"users":users ?: @[], @"userArray":DY778RadarRead(live, @"userArray") ?: @[]}, self.handle, &error);
@@ -288,7 +288,7 @@ static void DY778RadarFetchProfile(NSDictionary *target, NSString *handle, NSStr
         NSDictionary *pagination = DY778RadarLookupPagination(value); NSNumber *next = pagination[@"cursor"];
         if ([pagination[@"searchID"] length]) self.searchID = pagination[@"searchID"];
         if (page < 2 && [pagination[@"more"] boolValue] && next.longLongValue > cursor.longLongValue) { [self rawPage:page + 1 cursor:next]; return; }
-        [self finish:nil error:DY778RadarError(self.recognized ? 404 : 502, self.recognized ? @"搜索结果中未匹配到完整抖音号，可改用用户 UID 或主页分享链接。" : @"抖音搜索暂未返回可核对的用户资料，可改用用户 UID 或主页分享链接。")];
+        [self finish:nil error:DY778RadarError(self.recognized ? 404 : 502, self.recognized ? @"搜尋結果中未匹配到完整抖音號，可改用使用者 UID 或主頁分享連結。" : @"抖音搜尋暫未返回可核對的使用者資料，可改用使用者 UID 或主頁分享連結。")];
     }];
 }
 @end
@@ -316,7 +316,7 @@ static void DY778RadarFetchProfile(NSDictionary *target, NSString *handle, NSStr
     DY778RadarLoadContacts(owner, ^(id page, NSError *error) { completion(error ? nil : page[@"users"], error); });
 }
 + (void)likes:(NSDictionary *)target cursor:(NSNumber *)cursor owner:(NSString *)owner completion:(DY778RadarReply)completion {
-    if (!DY778RadarIdentifier(target[@"uid"])) { completion(nil, DY778RadarError(400, @"账号标识无效，请重新添加。")); return; }
+    if (!DY778RadarIdentifier(target[@"uid"])) { completion(nil, DY778RadarError(400, @"帳號標識無效，請重新新增。")); return; }
     id manager = DY778RadarLikesManager(target[@"uid"]);
     DY778RadarSet(manager, @"pageSize", @30); DY778RadarSet(manager, @"count", @30);
     DY778RadarSet(manager, @"maxCursor", cursor); DY778RadarSet(manager, @"minCursor", @0);
@@ -328,16 +328,16 @@ static void DY778RadarFetchProfile(NSDictionary *target, NSString *handle, NSStr
     [DY778RadarNetwork.shared get:url parameters:params owner:owner completion:^(id value, NSError *error) {
         NSDictionary *payload = DY778RadarPayload(value);
         id list = DY778RadarFirst(payload, @[@"aweme_list", @"awemes"]);
-        if (error || ![list isKindOfClass:NSArray.class]) { completion(nil, error ?: DY778RadarError(502, @"喜欢列表暂不可读，保留上次记录。")); return; }
+        if (error || ![list isKindOfClass:NSArray.class]) { completion(nil, error ?: DY778RadarError(502, @"喜歡列表暫不可讀，保留上次記錄。")); return; }
         NSMutableArray *videos = [NSMutableArray array]; NSMutableSet *ids = [NSMutableSet set];
         for (id raw in list) {
             NSDictionary *video = DY778RadarVideo(raw);
-            if (!video) { completion(nil, DY778RadarError(502, @"喜欢作品资料不完整，保留上次基线。")); return; }
+            if (!video) { completion(nil, DY778RadarError(502, @"喜歡作品資料不完整，保留上次基線。")); return; }
             if (![ids containsObject:video[@"id"]]) { [ids addObject:video[@"id"]]; [videos addObject:video]; }
         }
         NSNumber *next = DY778RadarCount(payload[@"max_cursor"]), *hasMore = DY778RadarCount(payload[@"has_more"]);
         if (!hasMore || (hasMore.boolValue && (!next || [next isEqual:cursor]))) {
-            completion(nil, DY778RadarError(502, @"喜欢列表分页暂不可用，保留上次基线。")); return;
+            completion(nil, DY778RadarError(502, @"喜歡列表分頁暫不可用，保留上次基線。")); return;
         }
         completion(@{@"videos": videos, @"cursor": next ?: cursor, @"more": @(hasMore.boolValue)}, nil);
     }];

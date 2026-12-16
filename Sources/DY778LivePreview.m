@@ -745,14 +745,14 @@ static DY778PreviewPreviewState *DY778PreviewStateForController(id controller, B
     self.badgePan.enabled=!pinned;
 
     self.badgeContainer.userInteractionEnabled=!pinned;
-    self.badgeContainer.accessibilityLabel=pinned ? @"直播卡片信息，位置已固定" : @"直播卡片信息，可拖动调整位置";
-    self.badgeContainer.accessibilityHint=pinned ? @"长按取消固定" : @"长按固定位置";
+    self.badgeContainer.accessibilityLabel=pinned ? @"直播卡片資訊，位置已固定" : @"直播卡片資訊，可拖動調整位置";
+    self.badgeContainer.accessibilityHint=pinned ? @"長按取消固定" : @"長按固定位置";
     BOOL identityPinned=[self identityPinned];
     if (identityPinned) self.identityDragging=NO;
     self.identityPan.enabled=!identityPinned;
     ((DY778PreviewPassThroughContainer *)self.identityChoiceControl).passesBackgroundTouches=identityPinned;
     self.identityChoiceControl.userInteractionEnabled=YES;
-    self.identityChoiceControl.accessibilityHint=identityPinned ? @"身份入口已固定，长按取消固定" : @"选择进入身份；拖动调整位置，长按固定";
+    self.identityChoiceControl.accessibilityHint=identityPinned ? @"身份入口已固定，長按取消固定" : @"選擇進入身份；拖動調整位置，長按固定";
 }
 
 - (void)updateIdentityChoiceSelection:(BOOL)guest {
@@ -781,7 +781,7 @@ static DY778PreviewPreviewState *DY778PreviewStateForController(id controller, B
     self.cardGuestChoice=@(guest); self.cardGuestChoiceRoomID=roomID;
     [self updateIdentityChoiceSelection:guest];
     [UISelectionFeedbackGenerator.new selectionChanged];
-    DY778Toast(guest ? @"已选游客身份，轻点卡片进入" : @"已选当前账号，轻点卡片进入");
+    DY778Toast(guest ? @"已選遊客身份，輕點卡片進入" : @"已選目前帳號，輕點卡片進入");
 }
 
 - (BOOL)savePositionForContainer:(UIView *)container prefix:(NSString *)prefix {
@@ -840,7 +840,7 @@ static DY778PreviewPreviewState *DY778PreviewStateForController(id controller, B
     [self updateBadgeInteraction];
     [NSNotificationCenter.defaultCenter postNotificationName:DY778PreferencesChangedNotification object:nil
                                                    userInfo:@{@"key":identity ? @"liveTools.cardIdentity.position" : @"liveInfo.cardPosition"}];
-    DY778ShowToast(@"liveCardPosition",pinned ? @"位置已固定，再次长按可取消" : @"已取消固定，可拖动调整位置",NO,YES);
+    DY778ShowToast(@"liveCardPosition",pinned ? @"位置已固定，再次長按可取消" : @"已取消固定，可拖動調整位置",NO,YES);
 }
 - (void)toggleBadgePin:(UILongPressGestureRecognizer *)gesture { [self togglePreviewPin:gesture identity:NO]; }
 - (void)toggleIdentityPin:(UILongPressGestureRecognizer *)gesture { [self togglePreviewPin:gesture identity:YES]; }
@@ -921,8 +921,8 @@ static DY778PreviewPreviewState *DY778PreviewStateForController(id controller, B
             UIView *choice=[[DY778PreviewPassThroughContainer alloc] initWithFrame:CGRectZero];
             choice.layer.cornerRadius=15; choice.layer.cornerCurve=kCACornerCurveContinuous;
             choice.layer.borderWidth=.5; choice.layer.borderColor=[UIColor.separatorColor colorWithAlphaComponent:.7].CGColor;
-            choice.clipsToBounds=YES; choice.accessibilityLabel=@"直播卡片进入身份";
-            choice.accessibilityHint=@"选择游客或账号后，轻点直播卡片进入该直播间";
+            choice.clipsToBounds=YES; choice.accessibilityLabel=@"直播卡片進入身份";
+            choice.accessibilityHint=@"選擇遊客或帳號後，輕點直播卡片進入該直播間";
             self.identityChoiceControl=choice;
             self.guestIdentityButton=[UIButton buttonWithType:UIButtonTypeSystem];
             self.accountIdentityButton=[UIButton buttonWithType:UIButtonTypeSystem];
@@ -935,10 +935,10 @@ static DY778PreviewPreviewState *DY778PreviewStateForController(id controller, B
             }
             [self.guestIdentityButton setImage:nil forState:UIControlStateNormal];
             [self.accountIdentityButton setImage:nil forState:UIControlStateNormal];
-            [self.guestIdentityButton setTitle:@"游客" forState:UIControlStateNormal];
-            [self.accountIdentityButton setTitle:@"账号" forState:UIControlStateNormal];
-            self.guestIdentityButton.accessibilityLabel=@"选择游客身份进入直播间";
-            self.accountIdentityButton.accessibilityLabel=@"选择当前账号进入直播间";
+            [self.guestIdentityButton setTitle:@"遊客" forState:UIControlStateNormal];
+            [self.accountIdentityButton setTitle:@"帳號" forState:UIControlStateNormal];
+            self.guestIdentityButton.accessibilityLabel=@"選擇遊客身份進入直播間";
+            self.accountIdentityButton.accessibilityLabel=@"選擇目前帳號進入直播間";
         }
         [self ensureIdentityGestures];
         BOOL hasChoice=self.cardGuestChoice && [self.cardGuestChoiceRoomID isEqualToString:self.session.roomID];
@@ -990,7 +990,7 @@ static DY778PreviewPreviewState *DY778PreviewStateForController(id controller, B
         !DY778Bool(@"liveTools.cardIdentity.quickHide") || ![DY778PreviewMounts ownsMount:self]) return;
     self.overlaysCollapsed=!self.overlaysCollapsed;
     [self layoutBadgeInView:self.hostView];
-    DY778ShowToast(@"liveCardVisibility",self.overlaysCollapsed ? @"已隐藏卡片插件信息，双指双击可恢复" : @"已显示卡片插件信息",NO,NO);
+    DY778ShowToast(@"liveCardVisibility",self.overlaysCollapsed ? @"已隱藏卡片插件資訊，雙指雙擊可恢復" : @"已顯示卡片插件資訊",NO,NO);
 }
 
 - (NSArray *)currentSources {

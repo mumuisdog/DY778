@@ -38,7 +38,7 @@ void DY778PresentAccountSwitcher(UIViewController *source) {
     if (!top.viewIfLoaded.window || top.isBeingDismissed || top.isBeingPresented ||
         top.presentedViewController || DY778AccountPresenting || DY778AccountSwitcherVisible(top)) return;
     Class cls = NSClassFromString(@"AWEUserService"); SEL shared = NSSelectorFromString(@"sharedService");
-    if (!DY778AccountMethod(cls, shared, "@", "")) { DY778Toast(@"当前版本的账号切换入口不可用"); return; }
+    if (!DY778AccountMethod(cls, shared, "@", "")) { DY778Toast(@"目前版本的帳號切換入口不可用"); return; }
     DY778InstallAccountSwitchUI();
     DY778AccountPresenting = YES;
     @try {
@@ -50,8 +50,8 @@ void DY778PresentAccountSwitcher(UIViewController *source) {
             ((void (*)(id, SEL, id))objc_msgSend)(service, quick, @{@"enter_from": @"homepage_me", @"enter_method": @"long_press", @"dy778_compact": @YES});
         } else if (DY778AccountMethod(service, full, "v", "@@")) {
             ((void (*)(id, SEL, id, id))objc_msgSend)(service, full, top, @"homepage_me");
-        } else DY778Toast(@"当前版本的账号切换入口不可用");
-    } @catch (__unused NSException *exception) { DY778Toast(@"账号列表暂时无法打开，请稍后重试"); }
+        } else DY778Toast(@"目前版本的帳號切換入口不可用");
+    } @catch (__unused NSException *exception) { DY778Toast(@"帳號列表暫時無法開啟，請稍後重試"); }
     @finally {
 
         dispatch_async(dispatch_get_main_queue(), ^{ DY778AccountPresenting = NO; });

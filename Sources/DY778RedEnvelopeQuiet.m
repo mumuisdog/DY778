@@ -299,7 +299,7 @@ static BOOL DY778REQModernOpen(DY778REQuietSession *session, id manager) {
 
     } @catch (__unused NSException *error) {  }
 unavailable:
-    DY778RecordHook(@"红包静默 / 原生独立路由不可用",NO);
+    DY778RecordHook(@"紅包靜默 / 原生獨立路由不可用",NO);
     [session cancel]; return NO;
 }
 static id DY778REQSettings(DY778REQuietTicket *ticket) {
@@ -563,7 +563,7 @@ static void DY778REQOfficialMounted(id controller, id route) {
     DY778REQuietTicket *previous=DY778REQuietScope; DY778REQuietScope=nil;
     void *officialPrevious=DY778REQOfficialScope; DY778REQOfficialScope=NULL;
     @try { DY778REObserveOfficialContainer(vc); }
-    @catch (__unused NSException *error) { DY778RecordHook(@"红包路由 / 官方容器观察",NO); }
+    @catch (__unused NSException *error) { DY778RecordHook(@"紅包路由 / 官方容器觀察",NO); }
     @finally { DY778REQuietScope=previous; DY778REQOfficialScope=officialPrevious; }
 }
 static id DY778REQOfficialCompletion(id controller, id completion) {
@@ -675,7 +675,7 @@ static id DY778REQRouteSchema(id schema, id config, id controller) {
     if (!([self valid] && _appeared)) { [self cancel]; return NO; }
     if (!router && completion) ((void(^)(void))completion)();
 
-    DY778RecordHook(@"红包运行 / 静默页面已挂载",YES); return YES;
+    DY778RecordHook(@"紅包執行 / 靜默頁面已掛載",YES); return YES;
 }
 - (void)cancel {
     if (_stopped) return;
@@ -770,24 +770,24 @@ static void DY778REQManagerOpen(id manager, SEL cmd) {
 static id DY778REQAioDialogRoute(id router, SEL cmd, id request) {
     DY778REQuietTicket *ticket=DY778REQTicket(nil,request,nil,DY778REModelValue(request,@"schema"));
     if (!ticket) {
-        if (NSThread.isMainThread && DY778REQuietPending) DY778RecordHook(@"红包静默 / AioLink请求归属",NO);
+        if (NSThread.isMainThread && DY778REQuietPending) DY778RecordHook(@"紅包靜默 / AioLink請求歸屬",NO);
         return ((id(*)(id,SEL,id))DY778REQuietOrigAioDialog)(router,cmd,request);
     }
     DY778REQTag(request,ticket);
     if (!DY778REQRouteValid(ticket)) {
 
-        DY778RecordHook(@"红包静默 / 过期AioLink请求已拦截",YES); return nil;
+        DY778RecordHook(@"紅包靜默 / 過期AioLink請求已攔截",YES); return nil;
     }
     if (!ticket.manual && !DY778REQuietAioReady) {
 
-        DY778RecordHook(@"红包静默 / AioLink路由能力",NO); [ticket.session cancel]; return nil;
+        DY778RecordHook(@"紅包靜默 / AioLink路由能力",NO); [ticket.session cancel]; return nil;
     }
     if (!ticket.manual && ticket.nativeStarted && !DY778REQNativePopupSchema(DY778REModelValue(request,@"schema"))) {
 
         [ticket.session cancel]; return nil;
     }
 
-    DY778RecordHook(@"红包静默 / AioLink请求归属",YES);
+    DY778RecordHook(@"紅包靜默 / AioLink請求歸屬",YES);
     DY778REQuietTicket *previous=DY778REQuietScope; DY778REQuietScope=ticket;
     @try { return ((id(*)(id,SEL,id))DY778REQuietOrigAioDialog)(router,cmd,request); }
     @finally { DY778REQuietScope=previous; }
@@ -812,7 +812,7 @@ static void DY778REQRedirectRoute(id router, SEL cmd, id params, id completion) 
         ((void(*)(id,SEL,id,id))DY778REQuietOrigRedirect)(router,cmd,params,observed); return;
     }
     DY778REQTag(params,ticket);
-    if (!DY778REQRouteValid(ticket)) { DY778RecordHook(@"红包静默 / 过期重定向已拦截",YES); return; }
+    if (!DY778REQRouteValid(ticket)) { DY778RecordHook(@"紅包靜默 / 過期重定向已攔截",YES); return; }
     if (!completion || !DY778REQObjectBlock(completion,3)) {
         if (ticket.manual) {
 
@@ -821,16 +821,16 @@ static void DY778REQRedirectRoute(id router, SEL cmd, id params, id completion) 
         if (ticket.nativeStarted) {
 
         }
-        DY778RecordHook(@"红包静默 / 重定向回调ABI",NO); [ticket.session cancel]; return;
+        DY778RecordHook(@"紅包靜默 / 重定向回呼ABI",NO); [ticket.session cancel]; return;
     }
-    DY778RecordHook(@"红包静默 / 重定向票据捕获",YES);
+    DY778RecordHook(@"紅包靜默 / 重定向票據捕獲",YES);
     DY778REQRedirectCompletion nativeFinish=[completion copy];
     __block BOOL nativeDelivered=NO;
     DY778REQRedirectCompletion scoped=[^(NSString *schema, NSDictionary *queryItems, NSError *error) {
         dispatch_block_t deliver=^{
             if (!DY778REQRouteValid(ticket)) {
 
-                DY778RecordHook(@"红包静默 / 过期重定向回调已拦截",YES); return;
+                DY778RecordHook(@"紅包靜默 / 過期重定向回呼已攔截",YES); return;
             }
             if (!ticket.manual && ticket.nativeStarted) {
                 if (nativeDelivered) {  return; }
@@ -841,13 +841,13 @@ static void DY778REQRedirectRoute(id router, SEL cmd, id params, id completion) 
                     [ticket.session cancel]; return;
                 }
             }
-            DY778RecordHook(@"红包静默 / 重定向回调恢复",YES);
+            DY778RecordHook(@"紅包靜默 / 重定向回呼恢復",YES);
             DY778REQuietTicket *previous=DY778REQuietScope; DY778REQuietScope=ticket;
             void *officialPrevious=DY778REQOfficialScope; DY778REQOfficialScope=(__bridge void *)official;
             @try { nativeFinish(schema,queryItems,error); }
             @catch (__unused NSException *exception) {
 
-                DY778RecordHook(@"红包静默 / 重定向回调执行",NO); [ticket.session cancel];
+                DY778RecordHook(@"紅包靜默 / 重定向回呼執行",NO); [ticket.session cancel];
             }
             @finally { DY778REQuietScope=previous; DY778REQOfficialScope=officialPrevious; }
         };
@@ -880,20 +880,20 @@ static id DY778REQCreateRoute(id cls, SEL cmd, id config, id context, id url, id
 static void DY778REQShowRoute(id cls, SEL cmd, id context, id config, id vc, id completion) {
     DY778REQuietTicket *ticket=DY778REQTicket(vc,config,context,nil);
     if (!ticket) {
-        if (NSThread.isMainThread && DY778REQuietPending) DY778RecordHook(@"红包静默 / BDX展示归属",NO);
+        if (NSThread.isMainThread && DY778REQuietPending) DY778RecordHook(@"紅包靜默 / BDX展示歸屬",NO);
         ((void(*)(id,SEL,id,id,id,id))DY778REQuietOrigShow)(cls,cmd,context,config,vc,DY778REQOfficialCompletion(vc,completion));
         DY778REQOfficialMounted(vc,objc_getAssociatedObject(vc,&DY778REQOfficialKey)); return;
     }
-    DY778RecordHook(@"红包静默 / BDX展示归属",YES);
+    DY778RecordHook(@"紅包靜默 / BDX展示歸屬",YES);
     DY778REQTag(vc,ticket);
     if (ticket.manual && DY778REQRouteValid(ticket)) {
         DY778REQInScope(ticket,^{ ((void(*)(id,SEL,id,id,id,id))DY778REQuietOrigShow)(cls,cmd,context,config,vc,DY778REQOfficialCompletion(vc,completion)); });
         DY778REQOfficialMounted(vc,objc_getAssociatedObject(vc,&DY778REQOfficialKey)); return;
     }
     DY778REQuietSession *session=ticket.session;
-    @try { if (!ticket.retired && [session attach:vc router:nil schema:nil context:context completion:completion]) { DY778RecordHook(@"红包静默 / BDX静默挂载",YES); return; } }
+    @try { if (!ticket.retired && [session attach:vc router:nil schema:nil context:context completion:completion]) { DY778RecordHook(@"紅包靜默 / BDX靜默掛載",YES); return; } }
     @catch (__unused NSException *e) {}
-    DY778RecordHook(@"红包静默 / BDX静默挂载",NO);
+    DY778RecordHook(@"紅包靜默 / BDX靜默掛載",NO);
 
     [session cancel];
 }
@@ -908,11 +908,11 @@ static void DY778REQShowVCRoute(id vc, SEL cmd) {
 static void DY778REQTransitionRoute(id router, SEL cmd, id schema, id vc, id from, id context, id completion, id *error) {
     DY778REQuietTicket *ticket=DY778REQTicket(vc,nil,context,schema);
     if (!ticket) {
-        if (NSThread.isMainThread && DY778REQuietPending) DY778RecordHook(@"红包静默 / Annie展示归属",NO);
+        if (NSThread.isMainThread && DY778REQuietPending) DY778RecordHook(@"紅包靜默 / Annie展示歸屬",NO);
         ((void(*)(id,SEL,id,id,id,id,id,id*))DY778REQuietOrigTransition)(router,cmd,schema,vc,from,context,DY778REQOfficialCompletion(vc,completion),error);
         DY778REQOfficialMounted(vc,objc_getAssociatedObject(vc,&DY778REQOfficialKey)); return;
     }
-    DY778RecordHook(@"红包静默 / Annie展示归属",YES);
+    DY778RecordHook(@"紅包靜默 / Annie展示歸屬",YES);
     DY778REQTag(vc,ticket);
     if (ticket.manual && DY778REQRouteValid(ticket)) {
         DY778REQuietTicket *previous=DY778REQuietScope; DY778REQuietScope=ticket;
@@ -922,9 +922,9 @@ static void DY778REQTransitionRoute(id router, SEL cmd, id schema, id vc, id fro
         return;
     }
     DY778REQuietSession *session=ticket.session;
-    @try { if (!ticket.retired && [session attach:vc router:router schema:schema context:context completion:completion]) { DY778RecordHook(@"红包静默 / Annie静默挂载",YES); return; } }
+    @try { if (!ticket.retired && [session attach:vc router:router schema:schema context:context completion:completion]) { DY778RecordHook(@"紅包靜默 / Annie靜默掛載",YES); return; } }
     @catch (__unused NSException *e) {}
-    DY778RecordHook(@"红包静默 / Annie静默挂载",NO);
+    DY778RecordHook(@"紅包靜默 / Annie靜默掛載",NO);
 
     [session cancel];
 }
@@ -994,7 +994,7 @@ static void DY778REQInstall(Class cls, NSString *method, const char *result, con
     if (*original) return;
     SEL sel=NSSelectorFromString(method);
     BOOL ok=DY778REQSignature(cls,sel,result,args) && DY778Hook(cls,sel,replacement,original);
-    DY778RecordHook([@"红包静默 / " stringByAppendingString:method],ok);
+    DY778RecordHook([@"紅包靜默 / " stringByAppendingString:method],ok);
 }
 void DY778REInstallQuietHooks(void) {
     if (!NSThread.isMainThread) return;

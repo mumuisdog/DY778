@@ -81,7 +81,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
             [self abandonPendingAtTime:now]; _key=[key copy];
             if (![_records objectForKey:key]) {
                 [_records setObject:[NSMutableDictionary dictionaryWithDictionary:@{
-                    @"attempts":[NSMutableDictionary new], @"commentTexts":[NSMutableDictionary new], @"status":@"loading", @"statusText":@"正在读取本轮条件",
+                    @"attempts":[NSMutableDictionary new], @"commentTexts":[NSMutableDictionary new], @"status":@"loading", @"statusText":@"正在讀取本輪條件",
                     @"createdAt":@(now), @"nextRead":@(now)}] forKey:key];
                 [_order addObject:key];
 
@@ -131,7 +131,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
     if (SLAFlag(plan,@"watchAdmitted") && SLANumber(plan,@"remainingSeconds")<=SLANumber(plan,@"watchRemainingSeconds")+MAX(2,delay+1)) {
         NSMutableDictionary *skip=[NSMutableDictionary dictionaryWithDictionary:plan];
         [skip setObject:@"skip" forKey:@"action"]; [skip setObject:@"watch-time-insufficient" forKey:@"reason"];
-        [skip setObject:@"剩余时间不足以完成观看任务并按设置等待报名" forKey:@"reasonText"];
+        [skip setObject:@"剩餘時間不足以完成觀看任務並按設定等待報名" forKey:@"reasonText"];
         [skip setObject:@(NO) forKey:@"watchAdmitted"]; return skip;
     }
     return plan;
@@ -149,7 +149,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
             if (wait>0) {
                 [r removeObjectForKey:@"readyTimes"];
                 _nextWakeTime=now+(isfinite(wait) ? wait : 1);
-                [self status:@"waiting" text:@"等待设定的自动参与时间"]; return nil;
+                [self status:@"waiting" text:@"等待設定的自動參與時間"]; return nil;
             }
         }
         double delay=isfinite(_operationDelay) ? MAX(0,MIN(5,_operationDelay)) : 0;
@@ -158,7 +158,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
         if (![ready objectForKey:actionKey]) [ready setObject:@(now) forKey:actionKey];
         if (now-[[ready objectForKey:actionKey] doubleValue]<delay) {
             _nextWakeTime=[[ready objectForKey:actionKey] doubleValue]+delay;
-            [self status:@"waiting" text:@"条件已核对，正在按设置等待操作"]; return nil;
+            [self status:@"waiting" text:@"條件已核對，正在按設定等待操作"]; return nil;
         }
         [ready removeObjectForKey:actionKey];
         [attempts setObject:@"unknown" forKey:actionKey];
@@ -182,7 +182,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
     if (_pending && now-SLANumber(_pending,@"startedAt")>=15) {
         NSString *op=[_pending objectForKey:@"operation"];
         [self abandonPendingAtTime:now];
-        [self status:@"waiting" text:[op isEqual:@"detail"] ? @"详情查询超时，稍后重试" : @"操作回执未确认，正在查询状态；不会重复执行"];
+        [self status:@"waiting" text:[op isEqual:@"detail"] ? @"詳情查詢超時，稍後重試" : @"操作回執未確認，正在查詢狀態；不會重複執行"];
     }
     if (_pending) { _nextWakeTime=SLANumber(_pending,@"startedAt")+15; return nil; }
     NSDictionary *plan=[self planAtTime:now];
@@ -192,7 +192,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
     }
     NSString *action=[plan objectForKey:@"action"];
     if ([action isEqual:@"joined"]) {
-        [self status:@"joined" text:@"已由接口确认参与，请留在直播间等开奖"];
+        [self status:@"joined" text:@"已由介面確認參與，請留在直播間等開獎"];
         return nil;
     }
     if ([action isEqual:@"expired"]) { [self status:@"expired" text:[plan objectForKey:@"reasonText"]]; return nil; }
@@ -203,19 +203,19 @@ static NSDictionary *SLADetail(NSDictionary *response) {
     }
     NSMutableDictionary *attempts=[r objectForKey:@"attempts"];
     if ([action isEqual:@"watch"] && [[attempts objectForKey:@"watchHandoff"] isEqual:@"failed"]) {
-        [self status:@"waiting" text:@"官方观看计时接续未确认，请从直播间福袋入口查看任务"];
+        [self status:@"waiting" text:@"官方觀看計時接續未確認，請從直播間福袋入口查看任務"];
         _nextWakeTime=SLANumber(r,@"nextRead");
         return now>=_nextWakeTime ? [self readAtTime:now] : nil;
     }
     if ([action isEqual:@"watch"] && ![attempts objectForKey:@"watchHandoff"]) {
-        [self status:@"startingWatch" text:@"正在接续官方观看任务"];
+        [self status:@"startingWatch" text:@"正在接續官方觀看任務"];
         return [self command:@"watchHandoff" taskID:nil body:@{@"watch":[plan objectForKey:@"watchData"],
             @"task_id":[plan objectForKey:@"watchTaskID"],@"task_activity_id":[plan objectForKey:@"taskActivityID"],@"remaining":[plan objectForKey:@"watchRemainingSeconds"]} now:now];
     }
     if ([action isEqual:@"watch"]) {
         BOOL estimating=SLANumber(plan,@"watchRemainingSeconds")>0;
         [self status:estimating ? @"watching" : @"verifyingWatch" text:estimating ?
-            @"正在累计观看时长，达标后将自动核对并参与" : @"观看倒计时已结束，正在等待官方确认资格"];
+            @"正在累計觀看時長，達標後將自動核對並參與" : @"觀看倒數計時已結束，正在等待官方確認資格"];
         _nextWakeTime=SLANumber(r,@"nextRead");
         return now>=_nextWakeTime ? [self readAtTime:now] : nil;
     }
@@ -227,37 +227,37 @@ static NSDictionary *SLADetail(NSDictionary *response) {
 
     if (attempt) {
         if ([attempt isEqual:@"failed"] && SLAFlag(plan,@"watchAdmitted")) {
-            [self status:@"skipped" text:@"本轮其他参与任务未完成，已停止等待观看并跳过"];
+            [self status:@"skipped" text:@"本輪其他參與任務未完成，已停止等待觀看並跳過"];
             _nextWakeTime=SLANumber(r,@"nextRead");
             return now>=_nextWakeTime ? [self readAtTime:now] : nil;
         }
-        [self status:@"waiting" text:[attempt isEqual:@"failed"] ? @"本轮操作未成功，已停止重复尝试；可查看官方界面" :
-            @"已执行本轮操作，等待详情确认；不会重复发评论或报名"];
+        [self status:@"waiting" text:[attempt isEqual:@"failed"] ? @"本輪操作未成功，已停止重複嘗試；可查看官方介面" :
+            @"已執行本輪操作，等待詳情確認；不會重複發評論或報名"];
         _nextWakeTime=SLANumber(r,@"nextRead");
         return now>=_nextWakeTime ? [self readAtTime:now] : nil;
     }
     if ([action isEqual:@"comment"] && [SLAText([plan objectForKey:@"comment"]) length]) {
-        [self status:@"commenting" text:@"正在发送本轮指定评论"];
+        [self status:@"commenting" text:@"正在傳送本輪指定評論"];
         return [self command:action taskID:taskID body:@{@"content":[plan objectForKey:@"comment"]} now:now];
     }
     if ([action isEqual:@"shopFans"]) {
         NSString *buttonLabel=SLAText([plan objectForKey:@"buttonLabel"]);
-        [self status:@"joiningShopFans" text:@"正在处理本场购物粉丝团与关注条件"];
+        [self status:@"joiningShopFans" text:@"正在處理本場購物粉絲團與關注條件"];
         return [self command:action taskID:taskID body:@{@"room_id":_room,@"activity_id":[_seed objectForKey:@"activityID"],
             @"task_type":@6,@"buttonLabel":buttonLabel ?: @""} now:now];
     }
     if ([action isEqual:@"startWatch"]) {
-        [self status:@"startingWatch" text:@"正在开启官方观看任务，确认后开始倒计时"];
+        [self status:@"startingWatch" text:@"正在開啟官方觀看任務，確認後開始倒數計時"];
         return [self command:action taskID:taskID body:@{@"room_id":_room,@"activity_id":[_seed objectForKey:@"activityID"],
             @"has_participate":@(SLAFlag([r objectForKey:@"detail"],@"has_participate")),@"task_ids":[plan objectForKey:@"taskIDsCSV"] ?: @""} now:now];
     }
     if ([action isEqual:@"participate"]) {
         NSString *ids=[plan objectForKey:@"taskIDsCSV"] ?: @"";
-        [self status:@"participating" text:@"条件已满足，正在提交报名"];
+        [self status:@"participating" text:@"條件已滿足，正在提交報名"];
         return [self command:action taskID:nil body:@{@"room_id":_room,@"activity_id":[_seed objectForKey:@"activityID"],
             @"has_participate":@(SLAFlag([r objectForKey:@"detail"],@"has_participate")),@"task_ids":ids} now:now];
     }
-    [self status:@"waiting" text:@"本轮条件尚未确认，可从直播间原有福袋入口查看"];
+    [self status:@"waiting" text:@"本輪條件尚未確認，可從直播間原有福袋入口查看"];
     _nextWakeTime=SLANumber(r,@"nextRead");
     return now>=_nextWakeTime ? [self readAtTime:now] : nil;
 }
@@ -277,7 +277,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
             [r setObject:@(errors) forKey:@"readErrors"]; [r setObject:@(now+(errors<3 ? 5 : 30)) forKey:@"nextRead"];
 
             [r setObject:@(YES) forKey:@"needsRead"];
-            [self status:@"waiting" text:error.localizedDescription ?: @"详情接口尚未返回有效条件，稍后重试"];
+            [self status:@"waiting" text:error.localizedDescription ?: @"詳情介面尚未返回有效條件，稍後重試"];
             return YES;
         }
         [r setObject:detail forKey:@"detail"]; [r setObject:@(now) forKey:@"detailAt"];
@@ -294,9 +294,9 @@ static NSDictionary *SLADetail(NSDictionary *response) {
 
             [r setObject:@(now+(remaining>0 ? MIN(15,remaining) : checks<=3 ? 1 : 3)) forKey:@"nextRead"];
             [self status:remaining>0 ? @"watching" : @"verifyingWatch" text:remaining>0 ?
-                @"正在累计观看时长，达标后将自动核对并参与" : @"观看倒计时已结束，正在等待官方确认资格"];
-        } else if ([[plan objectForKey:@"action"] isEqual:@"joined"]) [self status:@"joined" text:@"已由接口确认参与，请留在直播间等开奖"];
-        else [self status:@"ready" text:[plan objectForKey:@"reasonText"] ?: @"已取得本轮条件"];
+                @"正在累計觀看時長，達標後將自動核對並參與" : @"觀看倒數計時已結束，正在等待官方確認資格"];
+        } else if ([[plan objectForKey:@"action"] isEqual:@"joined"]) [self status:@"joined" text:@"已由介面確認參與，請留在直播間等開獎"];
+        else [self status:@"ready" text:[plan objectForKey:@"reasonText"] ?: @"已取得本輪條件"];
         return YES;
     }
     BOOL success=NO;
@@ -310,7 +310,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
         [[r objectForKey:@"commentTexts"] setObject:[[command objectForKey:@"body"] objectForKey:@"content"] forKey:[command objectForKey:@"actionKey"]];
     [r setObject:@(now) forKey:@"schedulerDue"];
     if ([op isEqual:@"watchHandoff"]) {
-        if (!success) [self status:@"waiting" text:@"官方观看计时接续未确认，请从直播间福袋入口开启任务"];
+        if (!success) [self status:@"waiting" text:@"官方觀看計時接續未確認，請從直播間福袋入口開啟任務"];
         [r setObject:@(now+1) forKey:@"nextRead"]; [r setObject:@(YES) forKey:@"needsRead"];
         return YES;
     }
@@ -322,7 +322,7 @@ static NSDictionary *SLADetail(NSDictionary *response) {
         [r setObject:@(deferred) forKey:@"deferredCount"];
         [r setObject:@(YES) forKey:@"needsRead"];
         [r setObject:@(now+(deferred<3 ? 5 : 30)) forKey:@"nextRead"];
-        [self status:@"waiting" text:[error.localizedDescription stringByAppendingString:@"；尚未发送操作，稍后重新检查"]];
+        [self status:@"waiting" text:[error.localizedDescription stringByAppendingString:@"；尚未傳送操作，稍後重新檢查"]];
         return YES;
     }
     [r setObject:@(success) forKey:@"fastVerification"];
@@ -330,11 +330,11 @@ static NSDictionary *SLADetail(NSDictionary *response) {
     NSString *statusText=nil;
     if ([op isEqual:@"shopFans"] && success) {
         NSString *follow=[response objectForKey:@"followAction"];
-        statusText=[follow isEqual:@"dispatched"] ? @"入团与主播关注操作已提交，正在核对官方条件" :
-            [follow isEqual:@"already"] ? @"主播已关注，正在核对购物粉丝团条件" : @"入团任务已提交，正在核对关注与任务状态";
+        statusText=[follow isEqual:@"dispatched"] ? @"入團與主播關注操作已提交，正在核對官方條件" :
+            [follow isEqual:@"already"] ? @"主播已關注，正在核對購物粉絲團條件" : @"入團任務已提交，正在核對關注與任務狀態";
     }
-    if (!statusText) statusText=success ? @"操作已返回成功，正在重新查询本轮状态" :
-        error.localizedDescription ?: @"本轮操作未成功，将查询状态且不重复发送";
+    if (!statusText) statusText=success ? @"操作已返回成功，正在重新查詢本輪狀態" :
+        error.localizedDescription ?: @"本輪操作未成功，將查詢狀態且不重複傳送";
     [self status:@"waiting" text:statusText];
     return YES;
 }
@@ -380,23 +380,23 @@ static NSDictionary *SLADetail(NSDictionary *response) {
     NSDictionary *r=[self record], *plan=[self planAtTime:_now];
     NSMutableDictionary *result=[NSMutableDictionary dictionaryWithDictionary:plan ?: @{}];
     [result setObject:_active ? [r objectForKey:@"status"] ?: @"waiting" : @"paused" forKey:@"status"];
-    [result setObject:_active ? [r objectForKey:@"statusText"] ?: @"等待当前直播间的超级福袋活动信息" : @"助手未运行，请开启后留在当前直播间" forKey:@"statusText"];
+    [result setObject:_active ? [r objectForKey:@"statusText"] ?: @"等待目前直播間的超級福袋活動資訊" : @"助手未執行，請開啟後留在目前直播間" forKey:@"statusText"];
     if ([r objectForKey:@"detail"]) [result setObject:[r objectForKey:@"detail"] forKey:@"detail"];
     [result setObject:_room ?: @"" forKey:@"roomID"];
     [result setObject:_account ?: @"" forKey:@"accountID"];
     if (!_active || !SLAFlag(plan,@"watchStarted") || [[[r objectForKey:@"attempts"] objectForKey:@"watchHandoff"] isEqual:@"failed"] || SLAFlag(r,@"needsRead") || [[r objectForKey:@"status"] isEqual:@"skipped"]) [result setObject:@(NO) forKey:@"watchAdmitted"];
     if ([[r objectForKey:@"status"] isEqual:@"skipped"] && SLAFlag(plan,@"watchAdmitted"))
-        [result setObject:[r objectForKey:@"statusText"] ?: @"其他参与任务未完成，已跳过" forKey:@"reasonText"];
+        [result setObject:[r objectForKey:@"statusText"] ?: @"其他參與任務未完成，已跳過" forKey:@"reasonText"];
     if ([[[r objectForKey:@"attempts"] objectForKey:@"watchHandoff"] isEqual:@"failed"] && [[plan objectForKey:@"action"] isEqual:@"watch"]) {
         [result setObject:@"waiting" forKey:@"status"];
-        [result setObject:@"官方观看计时接续未确认，请从直播间福袋入口查看任务" forKey:@"statusText"];
+        [result setObject:@"官方觀看計時接續未確認，請從直播間福袋入口查看任務" forKey:@"statusText"];
     }
     if (SLAFlag(r,@"needsRead")) {
         [result setObject:@(NO) forKey:@"hasParticipated"];
         if (_active) {
             [result setObject:@"waiting" forKey:@"status"];
             if (![[r objectForKey:@"status"] isEqual:@"waiting"])
-                [result setObject:@"正在重新确认本轮条件与参与状态" forKey:@"statusText"];
+                [result setObject:@"正在重新確認本輪條件與參與狀態" forKey:@"statusText"];
         }
     }
     return result;

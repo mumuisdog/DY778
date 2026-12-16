@@ -330,7 +330,7 @@ static NSArray *DY778MessageMedia(id message, NSDictionary *content) {
             NSString *mime = DY778Identifier(DY778Read(attachment, @"mimeType")) ?: @"";
             NSString *kind = DY778MediaKind(mime, extension, DY778Identifier(DY778Read(attachment, @"displayType")));
             NSMutableDictionary *item = [@{@"kind": kind, @"mime": mime, @"extension": extension ?: @"",
-                @"name": path.lastPathComponent ?: url.lastPathComponent ?: @"消息附件"} mutableCopy];
+                @"name": path.lastPathComponent ?: url.lastPathComponent ?: @"訊息附件"} mutableCopy];
             if (path) item[@"sourcePath"] = path;
             if (remote) item[@"remoteURL"] = remote;
             if ([DY778Identifier(DY778Read(attachment, @"algorithm")) length]) item[@"encrypted"] = @YES;
@@ -405,7 +405,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
         dispatch_queue_set_specific(_queue, DY778StoreQueueKey, (void *)DY778StoreQueueKey, NULL);
         _cache = [NSCache new]; _cache.countLimit = 256;
         _recalledKeys = [NSMutableSet set]; _archivedKeys = [NSMutableSet set]; _forgottenKeys = [NSMutableSet set];
-        _clearingAccounts = [NSMutableSet set]; _pendingRecords = [NSMutableDictionary dictionary]; _profiles = [NSMutableDictionary dictionary]; _notifiedKeys = [NSMutableSet set]; _status = @"正在准备本地记录";
+        _clearingAccounts = [NSMutableSet set]; _pendingRecords = [NSMutableDictionary dictionary]; _profiles = [NSMutableDictionary dictionary]; _notifiedKeys = [NSMutableSet set]; _status = @"正在準備本地記錄";
         dispatch_async(_queue, ^{ [self openDatabase]; });
     }
     return self;
@@ -414,13 +414,13 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
     NSFileManager *manager = NSFileManager.defaultManager;
     self.root = DY778ArchiveDirectory(@"Recall");
     if (!self.root) {
-        @synchronized (self) { self.status = @"本地记录目录不可写"; } return;
+        @synchronized (self) { self.status = @"本地記錄目錄不可寫"; } return;
     }
     NSString *databasePath = [[self.root URLByAppendingPathComponent:@"messages.sqlite"] path];
     sqlite3 *database = NULL;
     if (sqlite3_open_v2(databasePath.UTF8String, &database, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOMUTEX, NULL) != SQLITE_OK) {
         if (database) sqlite3_close(database);
-        @synchronized (self) { self.status = @"本地记录数据库暂不可用"; } return;
+        @synchronized (self) { self.status = @"本地記錄資料庫暫不可用"; } return;
     }
     self.database = database;
     sqlite3_busy_timeout(database, 1500);
@@ -437,7 +437,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
         "WHEN EXISTS(SELECT 1 FROM forgotten WHERE key=NEW.key) BEGIN SELECT RAISE(IGNORE); END;";
     if (sqlite3_exec(database, schema, NULL, NULL, NULL) != SQLITE_OK) {
         sqlite3_close(database); self.database = NULL;
-        @synchronized (self) { self.status = @"本地记录初始化失败"; } return;
+        @synchronized (self) { self.status = @"本地記錄初始化失敗"; } return;
     }
     NSMutableSet *columns = [NSMutableSet set]; sqlite3_stmt *columnQuery = NULL;
     if (sqlite3_prepare_v2(database, "PRAGMA table_info(messages)", -1, &columnQuery, NULL) == SQLITE_OK)
@@ -484,7 +484,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
     sqlite3_finalize(notices); for (NSDictionary *notice in oldNotices) [self linkRecallForRecord:notice];
     [self maintenance];
     [self reloadKeys];
-    @synchronized (self) { self.status = @"本机保存 · 已开启数据保护"; }
+    @synchronized (self) { self.status = @"本機儲存 · 已開啟資料保護"; }
     dispatch_async(dispatch_get_main_queue(), ^{ [NSNotificationCenter.defaultCenter postNotificationName:DY778RecallChangedNotification object:nil]; });
 }
 - (void)reloadKeys {
@@ -652,7 +652,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
                     [self.pendingRecords removeObjectForKey:key];
                     if (![self isForgotten:key]) [self.cache setObject:persisted ?: captured forKey:key];
                 }
-                if (!saved) self.status = @"本地存储失败，请检查剩余空间";
+                if (!saved) self.status = @"本地儲存失敗，請檢查剩餘空間";
             }
             BOOL deliver = NO;
             @synchronized(self) {
@@ -748,7 +748,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
             @synchronized (self) {
                 [self.clearingAccounts removeObject:account];
                 if (removed) [self.forgottenKeys unionSet:keysToForget];
-                if (!removed) { [self.forgottenKeys minusSet:requested]; self.status = @"删除未完成，请检查存储空间后重试"; }
+                if (!removed) { [self.forgottenKeys minusSet:requested]; self.status = @"刪除未完成，請檢查儲存空間後重試"; }
                 [self.cache removeAllObjects];
             }
             [self reloadKeys];
@@ -756,7 +756,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 DY778ScheduleRecallNotification();
                 if (removed) { if (completion) completion(); }
-                else DY778Toast(@"删除未完成，请稍后重试");
+                else DY778Toast(@"刪除未完成，請稍後重試");
             });
         });
     }
@@ -795,7 +795,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
                 NSDictionary *profile = [self profileForAccount:account conversation:conversation] ?: @{};
                 NSString *name = [record[@"conversationName"] length] ? record[@"conversationName"] : ([record[@"senderName"] length] ? record[@"senderName"] : profile[@"name"]);
                 BOOL hasName = name.length > 0;
-                if (!name.length) name = [NSString stringWithFormat:@"%@ · %@", [profile[@"group"] boolValue] ? @"群聊" : @"联系人", [record[@"sender"] length] ? record[@"sender"] : conversation];
+                if (!name.length) name = [NSString stringWithFormat:@"%@ · %@", [profile[@"group"] boolValue] ? @"群聊" : @"聯絡人", [record[@"sender"] length] ? record[@"sender"] : conversation];
                 NSString *avatar = [record[@"conversationAvatar"] length] ? record[@"conversationAvatar"] : ([record[@"senderAvatar"] length] ? record[@"senderAvatar"] : profile[@"avatar"]);
                 [result addObject:@{@"conversation": conversation, @"account": account, @"sender": record[@"sender"] ?: @"", @"hasName": @(hasName), @"name": name, @"avatar": avatar ?: @"",
                     @"group": profile[@"group"] ?: @NO, @"count": @(sqlite3_column_int64(statement, 1)), @"time": @(sqlite3_column_double(statement, 2)), @"summary": DY778RecordSummary(record ?: @{})}];
@@ -846,7 +846,7 @@ static NSDictionary *DY778DecodeRow(sqlite3_stmt *statement) {
         }
         @synchronized(self) { if (!valid) [self.forgottenKeys minusSet:keys]; [self.cache removeAllObjects]; }
         [self reloadKeys]; if (valid) [self pruneMedia];
-        dispatch_async(dispatch_get_main_queue(), ^{ DY778ScheduleRecallNotification(); if (valid) { if (completion) completion(); } else DY778Toast(@"删除未完成，请重试"); });
+        dispatch_async(dispatch_get_main_queue(), ^{ DY778ScheduleRecallNotification(); if (valid) { if (completion) completion(); } else DY778Toast(@"刪除未完成，請重試"); });
     });
 }
 - (void)pruneMedia {
@@ -941,7 +941,7 @@ static void DY778AddMessageURL(NSMutableArray *media, id value, NSString *kind, 
     }
 }
 static void DY778AddNativeMedia(NSMutableArray *media, id value, NSString *kind, NSString *field, BOOL encrypted, NSInteger quality) {
-    for (NSString *url in DY778AvatarURLs(value)) [media addObject:@{@"kind": kind, @"name": [kind isEqual:@"audio"] ? @"语音" : @"图片", @"remoteURL": url,
+    for (NSString *url in DY778AvatarURLs(value)) [media addObject:@{@"kind": kind, @"name": [kind isEqual:@"audio"] ? @"語音" : @"圖片", @"remoteURL": url,
         @"encrypted": @(encrypted), @"quality": @(quality), @"field": field, @"native": @YES}];
 }
 static void DY778AddLocalMedia(NSMutableArray *media, id value, NSString *kind) {
@@ -950,7 +950,7 @@ static void DY778AddLocalMedia(NSMutableArray *media, id value, NSString *kind) 
     NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
     if (![attributes[NSFileType] isEqual:NSFileTypeRegular] || ![attributes[NSFileSize] unsignedLongLongValue]) return;
     for (NSDictionary *item in media) if ([item[@"sourcePath"] isEqual:path]) return;
-    [media addObject:@{@"kind": kind, @"name": [kind isEqual:@"audio"] ? @"语音" : ([kind isEqual:@"video"] ? @"视频" : @"图片"), @"sourcePath": path, @"quality": @800, @"native": @YES}];
+    [media addObject:@{@"kind": kind, @"name": [kind isEqual:@"audio"] ? @"語音" : ([kind isEqual:@"video"] ? @"影片" : @"圖片"), @"sourcePath": path, @"quality": @800, @"native": @YES}];
 }
 static NSString *DY778DownloadedPath(id download, id message) {
     NSString *identifier = DY778Identifier(DY778Read(download, @"messageID"));
@@ -1017,21 +1017,21 @@ static void DY778ObserveMessageContextNow(id viewModel) {
     BOOL sticker = [className containsString:@"Giphy"] || [className containsString:@"ShanMeng"];
     if (sticker) {
         card[@"kind"] = @"sticker"; card[@"title"] = DY778FirstString(presentation, @[@"giphyName", @"hintContent"]);
-        DY778AddMessageURL(media, DY778Read(presentation, @"animateURL"), @"image", @"动态表情", YES);
+        DY778AddMessageURL(media, DY778Read(presentation, @"animateURL"), @"image", @"動態表情", YES);
         DY778AddMessageURL(media, DY778Read(presentation, @"giphyURL"), @"image", @"表情", YES);
-        DY778AddMessageURL(media, DY778Read(presentation, @"displayIconURL"), @"image", @"表情预览", YES);
-        DY778AddMessageURL(media, DY778Read(presentation, @"audioUrl"), @"audio", @"表情声音", YES);
+        DY778AddMessageURL(media, DY778Read(presentation, @"displayIconURL"), @"image", @"表情預覽", YES);
+        DY778AddMessageURL(media, DY778Read(presentation, @"audioUrl"), @"audio", @"表情聲音", YES);
         id results = DY778Read(presentation, @"randomInteractiveEmojiResultInfos");
         if ([results isKindOfClass:NSArray.class]) for (id result in results) {
             NSString *name = DY778FirstString(result, @[@"displayName"]);
             if (name.length) card[@"detail"] = name;
-            DY778AddMessageURL(media, DY778Read(result, @"imageUrl"), @"image", name.length ? name : @"互动表情结果", YES);
+            DY778AddMessageURL(media, DY778Read(result, @"imageUrl"), @"image", name.length ? name : @"互動表情結果", YES);
         }
     }
     if ([presentation isKindOfClass:NSClassFromString(@"AWEIMShareGoodsMessage")]) {
         card[@"kind"] = @"goods"; card[@"title"] = DY778FirstString(presentation, @[@"title"]);
         card[@"detail"] = DY778FirstString(presentation, @[@"priceDesc"]);
-        DY778AddSharedURL(media, DY778Read(presentation, @"iconURLModel"), @"image", @"商品图片");
+        DY778AddSharedURL(media, DY778Read(presentation, @"iconURLModel"), @"image", @"商品圖片");
     } else if ([presentation isKindOfClass:NSClassFromString(@"AWEIMShareLiveMessage")]) {
         card[@"kind"] = @"live"; card[@"title"] = DY778FirstString(presentation, @[@"roomDescription", @"pushDetail"]);
         card[@"author"] = DY778FirstString(presentation, @[@"roomOwnerName"]); card[@"id"] = DY778FirstString(presentation, @[@"roomID"]);
@@ -1073,7 +1073,7 @@ static void DY778ObserveMessageContextNow(id viewModel) {
             DY778AddSharedURL(media, DY778Read(video, @"originCover"), @"image", @"作品原始封面");
             DY778AddSharedURL(media, DY778Read(video, @"coverURL"), @"image", @"作品封面");
             id images = DY778Read(aweme, @"images");
-            if ([images isKindOfClass:NSArray.class]) { NSUInteger n=0; for (id image in images) DY778AddSharedURL(media, image, @"image", [NSString stringWithFormat:@"图集 · 第 %lu 张", (unsigned long)++n]); }
+            if ([images isKindOfClass:NSArray.class]) { NSUInteger n=0; for (id image in images) DY778AddSharedURL(media, image, @"image", [NSString stringWithFormat:@"圖集 · 第 %lu 張", (unsigned long)++n]); }
         }
         extra[@"share"] = share;
     }
@@ -1481,14 +1481,14 @@ NSUInteger DY778RecallCount(void) {
 #pragma mark - Archive presentation
 
 static NSString *DY778DateText(NSTimeInterval timestamp) {
-    if (timestamp <= 0) return @"时间未知";
+    if (timestamp <= 0) return @"時間未知";
     NSDateFormatter *formatter = [NSDateFormatter new];
     formatter.locale = [NSLocale localeWithLocaleIdentifier:@"zh_CN"];
     formatter.dateFormat = @"yyyy-MM-dd HH:mm:ss";
     return [formatter stringFromDate:[NSDate dateWithTimeIntervalSince1970:timestamp]];
 }
 static NSString *DY778MediaTitle(NSDictionary *media) {
-    return @{@"image": @"图片", @"audio": @"语音", @"video": @"视频", @"file": @"文件"}[media[@"kind"]] ?: @"附件";
+    return @{@"image": @"圖片", @"audio": @"語音", @"video": @"影片", @"file": @"檔案"}[media[@"kind"]] ?: @"附件";
 }
 static NSString *DY778MediaSymbol(NSDictionary *media) {
     return @{@"image": @"photo", @"audio": @"waveform", @"video": @"play.rectangle", @"file": @"doc"}[media[@"kind"]] ?: @"doc";
@@ -1519,7 +1519,7 @@ static UITableViewCell *DY778ArchiveCell(NSString *title, NSString *detail, NSSt
 @end
 @implementation DY778RawMessageController
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title = @"完整消息数据"; DY778StyleController(self);
+    [super viewDidLoad]; self.title = @"完整訊息資料"; DY778StyleController(self);
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(checkAccount) name:UIApplicationDidBecomeActiveNotification object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(checkAccount) name:DY778AccountScopeChangedNotification object:nil];
     UITextView *text = [[UITextView alloc] initWithFrame:self.view.bounds];
@@ -1530,7 +1530,7 @@ static UITableViewCell *DY778ArchiveCell(NSString *title, NSString *detail, NSSt
     NSData *data = [NSJSONSerialization dataWithJSONObject:self.record ?: @{} options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:nil];
     text.text = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     [self.view addSubview:text];
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"复制" style:UIBarButtonItemStylePlain target:self action:@selector(copyData)];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"複製" style:UIBarButtonItemStylePlain target:self action:@selector(copyData)];
 }
 - (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; [self checkAccount]; }
 - (void)dealloc { [NSNotificationCenter.defaultCenter removeObserver:self]; }
@@ -1543,7 +1543,7 @@ static UITableViewCell *DY778ArchiveCell(NSString *title, NSString *detail, NSSt
 - (void)copyData {
     if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { [self checkAccount]; return; }
     NSData *data = [NSJSONSerialization dataWithJSONObject:self.record ?: @{} options:NSJSONWritingPrettyPrinted error:nil];
-    UIPasteboard.generalPasteboard.string = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]; DY778SuccessToast(@"消息数据已复制");
+    UIPasteboard.generalPasteboard.string = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]; DY778SuccessToast(@"訊息資料已複製");
 }
 @end
 
@@ -1569,7 +1569,7 @@ static UITableViewCell *DY778ArchiveCell(NSString *title, NSString *detail, NSSt
 - (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)task didWriteData:(int64_t)bytesWritten totalBytesWritten:(int64_t)totalBytesWritten totalBytesExpectedToWrite:(int64_t)totalBytesExpectedToWrite {
     double limit = 32 * 1024 * 1024; // 有上限的临时预览，仅此用途。
     if (limit > 0 && (totalBytesWritten > limit || totalBytesExpectedToWrite > limit)) {
-        self.failure = [NSError errorWithDomain:@"DY778Media" code:2 userInfo:@{NSLocalizedDescriptionKey: @"附件超过单次预览大小限制，本次加载已停止"}];
+        self.failure = [NSError errorWithDomain:@"DY778Media" code:2 userInfo:@{NSLocalizedDescriptionKey: @"附件超過單次預覽大小限制，本次載入已停止"}];
         [task cancel];
     }
 }
@@ -1578,7 +1578,7 @@ static UITableViewCell *DY778ArchiveCell(NSString *title, NSString *detail, NSSt
     NSDictionary *downloadAttributes = [NSFileManager.defaultManager attributesOfItemAtPath:location.path error:nil];
     double limit = 32 * 1024 * 1024; // 有上限的临时预览，仅此用途。
     if (limit > 0 && [downloadAttributes fileSize] > limit) {
-        self.failure = [NSError errorWithDomain:@"DY778Media" code:2 userInfo:@{NSLocalizedDescriptionKey: @"附件超过单次预览大小限制，本次加载已停止"}];
+        self.failure = [NSError errorWithDomain:@"DY778Media" code:2 userInfo:@{NSLocalizedDescriptionKey: @"附件超過單次預覽大小限制，本次載入已停止"}];
         return;
     }
     NSInteger status = [(NSHTTPURLResponse *)task.response statusCode];
@@ -1595,7 +1595,7 @@ static UITableViewCell *DY778ArchiveCell(NSString *title, NSString *detail, NSSt
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
     if (!self.delivered) {
-        NSError *resolved = self.failure ?: error ?: [NSError errorWithDomain:@"DY778Media" code:1 userInfo:@{NSLocalizedDescriptionKey: @"媒体地址已失效或服务器拒绝访问"}];
+        NSError *resolved = self.failure ?: error ?: [NSError errorWithDomain:@"DY778Media" code:1 userInfo:@{NSLocalizedDescriptionKey: @"媒體地址已失效或伺服器拒絕訪問"}];
         dispatch_async(dispatch_get_main_queue(), ^{ if (self.completion) self.completion(nil, resolved); self.completion = nil; });
     }
     [session finishTasksAndInvalidate]; self.session = nil; self.task = nil;
@@ -1609,7 +1609,7 @@ static void DY778OpenArchivedWork(UIViewController *source, NSDictionary *record
     Method method = class_getClassMethod(router, selector); char result[16] = {0}, argument[16] = {0};
     if (method) { method_getReturnType(method, result, sizeof(result)); method_getArgumentType(method, 2, argument, sizeof(argument)); }
     if (!method || method_getNumberOfArguments(method) != 3 || !strchr("Bc", result[0]) || argument[0] != '@') {
-        DY778ShowNotice(source, @"暂时无法打开作品", @"当前作品入口不可用，请稍后重试。"); return;
+        DY778ShowNotice(source, @"暫時無法開啟作品", @"目前作品入口不可用，請稍後重試。"); return;
     }
     UINavigationController *navigation = source.navigationController;
     BOOL pluginNavigation = [navigation isKindOfClass:NSClassFromString(@"DY778NavigationController")];
@@ -1620,8 +1620,8 @@ static void DY778OpenArchivedWork(UIViewController *source, NSDictionary *record
         @try { accepted = ((BOOL (*)(id, SEL, id))objc_msgSend)(router, selector, [@"aweme://aweme/detail/" stringByAppendingString:identifier]); }
         @catch (__unused NSException *exception) {}
         if (!accepted) {
-            if (presenter && !presenter.presentedViewController) [presenter presentViewController:navigation animated:NO completion:^{ DY778Toast(@"作品入口未打开，请稍后重试"); }];
-            else DY778Toast(@"作品入口未打开，请稍后重试");
+            if (presenter && !presenter.presentedViewController) [presenter presentViewController:navigation animated:NO completion:^{ DY778Toast(@"作品入口未開啟，請稍後重試"); }];
+            else DY778Toast(@"作品入口未開啟，請稍後重試");
         }
     };
     if (presenter && !navigation.isBeingDismissed) [navigation dismissViewControllerAnimated:YES completion:open];
@@ -1664,17 +1664,17 @@ static void DY778OpenArchivedWork(UIViewController *source, NSDictionary *record
 - (void)configureRecord:(NSDictionary *)record full:(BOOL)full {
     record = DY778RecallEnrichRecord(record);
     self.recordKey = record[@"key"];
-    self.senderLabel.text = [record[@"senderName"] length] ? record[@"senderName"] : ([record[@"conversationName"] length] ? record[@"conversationName"] : @"对方");
+    self.senderLabel.text = [record[@"senderName"] length] ? record[@"senderName"] : ([record[@"conversationName"] length] ? record[@"conversationName"] : @"對方");
     self.bodyLabel.text = DY778RecordSummary(record); self.bodyLabel.numberOfLines = 0;
     self.mediaView.hidden = full || (![record[@"media"] count] && !DY778RecallWorkIdentifier(record).length && ![@[@"image", @"audio", @"video"] containsObject:record[@"card"][@"kind"] ?: @""]);
     NSString *comment = record[@"comment"][@"text"];
     if (!full && comment.length) {
         NSString *author = record[@"comment"][@"author"];
-        self.bodyLabel.text = [NSString stringWithFormat:@"分享评论%@\n%@", author.length ? [@" · " stringByAppendingString:author] : @"", comment];
+        self.bodyLabel.text = [NSString stringWithFormat:@"分享評論%@\n%@", author.length ? [@" · " stringByAppendingString:author] : @"", comment];
     }
     self.bubble.hidden = !self.mediaView.hidden && !comment.length;
     if (!self.mediaView.hidden) [self.mediaView configureRecord:record];
-    self.timeLabel.text = [NSString stringWithFormat:@"%@ · %@\n%@", [record[@"systemRecallNotice"] boolValue] ? @"撤回提示" : @"对方已撤回", [record[@"available"] boolValue] ? @"内容已保留" : @"未取得原文", DY778DateText([record[@"createdAt"] doubleValue])];
+    self.timeLabel.text = [NSString stringWithFormat:@"%@ · %@\n%@", [record[@"systemRecallNotice"] boolValue] ? @"撤回提示" : @"對方已撤回", [record[@"available"] boolValue] ? @"內容已保留" : @"未取得原文", DY778DateText([record[@"createdAt"] doubleValue])];
     NSString *avatar = [record[@"senderAvatar"] length] ? record[@"senderAvatar"] : record[@"conversationAvatar"];
     NSString *identity = [NSString stringWithFormat:@"%@/%@", record[@"account"] ?: @"", record[@"sender"] ?: @""];
     DY778LoadAvatarURLs(self.portrait, [record[@"senderAvatarURLs"] count] ? record[@"senderAvatarURLs"] : @[avatar ?: @""], identity);
@@ -1730,7 +1730,7 @@ static char kDY778ArchivePlayerStatus;
 @implementation DY778RecallDetailController
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title = @"撤回消息"; DY778StyleController(self); self.record = DY778RecallEnrichRecord(self.record);
+    [super viewDidLoad]; self.title = @"撤回訊息"; DY778StyleController(self); self.record = DY778RecallEnrichRecord(self.record);
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(checkAccount) name:UIApplicationDidBecomeActiveNotification object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(checkAccount) name:DY778AccountScopeChangedNotification object:nil];
     self.tableView.backgroundColor = DY778Background(); self.tableView.rowHeight = UITableViewAutomaticDimension;
@@ -1759,12 +1759,12 @@ static char kDY778ArchivePlayerStatus;
     return 1;
 }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"对方已撤回", @"内容预览", @"消息附件", @"分享与上下文", @"记录信息", @"完整内容"][section];
+    return @[@"對方已撤回", @"內容預覽", @"訊息附件", @"分享與上下文", @"記錄資訊", @"完整內容"][section];
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section == 0 && ![self.record[@"available"] boolValue]) return @"DY778没有接收到这条消息的原始内容，无法从撤回提示中重建正文。";
-    if (section == 2) return @"优先使用抖音现有的本地媒体；无法预览时定位到原消息，并短暂高亮整行。";
-    if (section == 5) return @"未知消息类型也保留原始字段；卡片展示以保存时的数据为准。";
+    if (section == 0 && ![self.record[@"available"] boolValue]) return @"DY778沒有接收到這條訊息的原始內容，無法從撤回提示中重建正文。";
+    if (section == 2) return @"優先使用抖音現有的本地媒體；無法預覽時定位到原訊息，並短暫高亮整行。";
+    if (section == 5) return @"未知訊息類型也保留原始欄位；卡片展示以儲存時的資料為準。";
     return nil;
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -1780,12 +1780,12 @@ static char kDY778ArchivePlayerStatus;
     }
     if (indexPath.section == 2) {
         NSDictionary *media = self.record[@"media"][indexPath.row]; NSString *path = DY778PlayablePath(media);
-        NSString *status = path ? @"原文件可用" : @"点按尝试预览，或定位原消息";
+        NSString *status = path ? @"原檔案可用" : @"點按嘗試預覽，或定位原訊息";
         return DY778ArchiveCell(DY778MediaTitle(media), [NSString stringWithFormat:@"%@\n%@", media[@"name"] ?: @"", status], DY778MediaSymbol(media));
     }
     if (indexPath.section == 4) {
-        if (DY778ArchiveCanLocate(self.record) && indexPath.row == 3) return DY778ArchiveCell(@"在聊天中查看", @"定位原消息并高亮整行", @"text.bubble");
-        NSArray *titles = @[@"发送时间", @"撤回时间", @"发送者 · 会话"];
+        if (DY778ArchiveCanLocate(self.record) && indexPath.row == 3) return DY778ArchiveCell(@"在聊天中查看", @"定位原訊息並高亮整行", @"text.bubble");
+        NSArray *titles = @[@"傳送時間", @"撤回時間", @"傳送者 · 會話"];
         NSString *senderName = [self.record[@"senderName"] length] ? self.record[@"senderName"] : self.record[@"sender"];
         NSArray *values = @[DY778DateText([self.record[@"createdAt"] doubleValue]), DY778DateText([self.record[@"recalledAt"] doubleValue]),
             [NSString stringWithFormat:@"%@\n%@", senderName ?: @"未知", self.record[@"conversation"] ?: @""]];
@@ -1793,27 +1793,27 @@ static char kDY778ArchivePlayerStatus;
     }
     if (indexPath.section == 3) {
         NSMutableArray *items = [NSMutableArray array];
-        if ([self.record[@"share"] count]) [items addObject:@[@"分享作品", self.record[@"share"][@"title"] ?: @"作品信息已保存", @"play.rectangle"]];
+        if ([self.record[@"share"] count]) [items addObject:@[@"分享作品", self.record[@"share"][@"title"] ?: @"作品資訊已儲存", @"play.rectangle"]];
         if ([self.record[@"comment"] count]) {
             NSDictionary *comment = self.record[@"comment"];
             NSMutableString *text = [NSMutableString stringWithString:comment[@"text"] ?: @""];
             if ([comment[@"author"] length]) [text appendFormat:@"\n作者：%@", comment[@"author"]];
-            if ([comment[@"capturedAt"] doubleValue] > 0) [text appendFormat:@"\n本机留存：%@", DY778DateText([comment[@"capturedAt"] doubleValue])];
-            [text appendString:@"\n已保留收到时的文字，不依赖评论现在是否可见。"];
-            [items addObject:@[[comment[@"transcript"] boolValue] ? @"分享评论 · 语音转写" : @"分享评论", text, @"text.bubble"]];
+            if ([comment[@"capturedAt"] doubleValue] > 0) [text appendFormat:@"\n本機留存：%@", DY778DateText([comment[@"capturedAt"] doubleValue])];
+            [text appendString:@"\n已保留收到時的文字，不依賴評論現在是否可見。"];
+            [items addObject:@[[comment[@"transcript"] boolValue] ? @"分享評論 · 語音轉寫" : @"分享評論", text, @"text.bubble"]];
         }
         if ([self.record[@"quote"] count]) {
             NSDictionary *quote = self.record[@"quote"]; NSString *text = [quote[@"text"] length] ? quote[@"text"] : DY778RecordSummary(@{@"content": quote[@"content"] ?: @{}, @"available": @YES});
-            [items addObject:@[@"引用的消息", text ?: @"", @"quote.bubble"]];
+            [items addObject:@[@"引用的訊息", text ?: @"", @"quote.bubble"]];
         }
         NSArray *item = items[indexPath.row]; UITableViewCell *cell = DY778ArchiveCell(item[0], item[1], item[2]); cell.detailTextLabel.numberOfLines = 0; cell.accessoryType = UITableViewCellAccessoryNone; return cell;
-    }    return DY778ArchiveCell(@"查看完整消息数据", [NSString stringWithFormat:@"消息类型 %@ · 原始内容与附件信息", self.record[@"type"] ?: @"未知"], @"curlybraces");
+    }    return DY778ArchiveCell(@"查看完整訊息資料", [NSString stringWithFormat:@"訊息類型 %@ · 原始內容與附件資訊", self.record[@"type"] ?: @"未知"], @"curlybraces");
 }
 - (UIContextMenuConfiguration *)tableView:(UITableView *)tableView contextMenuConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath point:(CGPoint)point {
     if (indexPath.section != 0) return nil;
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *suggested) {
-        UIAction *copy = [UIAction actionWithTitle:@"复制消息内容" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
-            UIPasteboard.generalPasteboard.string = DY778RecordSummary(self.record); DY778SuccessToast(@"消息内容已复制");
+        UIAction *copy = [UIAction actionWithTitle:@"複製訊息內容" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
+            UIPasteboard.generalPasteboard.string = DY778RecordSummary(self.record); DY778SuccessToast(@"訊息內容已複製");
         }];
         return [UIMenu menuWithTitle:@"" children:@[copy]];
     }];
@@ -1826,12 +1826,12 @@ static char kDY778ArchivePlayerStatus;
     [self openMedia:self.record[@"media"][indexPath.row]];
 }
 - (void)openMedia:(NSDictionary *)media {
-    if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { DY778Toast(@"账号已切换，请重新打开记录"); return; }
+    if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { DY778Toast(@"帳號已切換，請重新開啟記錄"); return; }
     NSString *mediaKey = [NSString stringWithFormat:@"%@|%@|%@", self.record[@"key"] ?: @"", media[@"kind"] ?: @"", media[@"sourcePath"] ?: media[@"cachedPath"] ?: media[@"remoteURL"] ?: @""];
     BOOL cancelPending = (self.pendingAsset || self.download) && [self.activeMediaKey isEqual:mediaKey];
     [self.pendingAsset cancelLoading]; self.pendingAsset = nil; ++self.mediaGeneration;
     [self.download cancel]; self.download = nil; self.activeMediaKey = mediaKey;
-    if (cancelPending) { DY778Toast(@"已取消媒体加载"); return; }
+    if (cancelPending) { DY778Toast(@"已取消媒體載入"); return; }
     if (!self.temporaryFiles) self.temporaryFiles = [NSMutableArray array];
     UIViewController *source = self.mediaSource ?: self;
     NSString *path = DY778PlayablePath(media);
@@ -1846,7 +1846,7 @@ static char kDY778ArchivePlayerStatus;
         [self.download cancel]; self.download = nil;
         [self preview:url media:media]; return;
     }
-    DY778Toast(@"正在加载附件 · 再次点按可取消");
+    DY778Toast(@"正在載入附件 · 再次點按可取消");
     self.download = [DY778ArchiveDownload new];
     NSUInteger generation = self.mediaGeneration; NSDictionary *record = self.record;
     __weak typeof(self) weakSelf = self;
@@ -1865,7 +1865,7 @@ static char kDY778ArchivePlayerStatus;
     if ([media[@"kind"] isEqual:@"audio"] || [media[@"kind"] isEqual:@"video"]) {
         AVURLAsset *asset = [AVURLAsset URLAssetWithURL:url options:nil]; self.pendingAsset = asset;
         NSUInteger generation = self.mediaGeneration; __weak typeof(self) weakSelf = self;
-        DY778Toast(@"正在准备媒体 · 再次点按可取消");
+        DY778Toast(@"正在準備媒體 · 再次點按可取消");
         [asset loadValuesAsynchronouslyForKeys:@[@"playable", @"tracks"] completionHandler:^{
             dispatch_async(dispatch_get_main_queue(), ^{
                 typeof(self) self = weakSelf;
@@ -1895,10 +1895,10 @@ static char kDY778ArchivePlayerStatus;
 - (id<QLPreviewItem>)previewController:(QLPreviewController *)controller previewItemAtIndex:(NSInteger)index { return self.previewURL; }
 - (void)deleteRecord {
     __weak typeof(self) weakSelf = self;
-    DY778Confirm(self, @"删除这条记录？", @"仅删除DY778保存的本地消息记录，删除后无法恢复。", @"删除记录", YES, ^{
+    DY778Confirm(self, @"刪除這條記錄？", @"僅刪除DY778儲存的本地訊息記錄，刪除後無法恢復。", @"刪除記錄", YES, ^{
         typeof(self) self = weakSelf; if (!self) return;
         [[DY778RecallStore shared] removeForAccount:self.record[@"account"] key:self.record[@"key"] completion:^{
-            [self.navigationController popViewControllerAnimated:YES]; DY778SuccessToast(@"记录已删除");
+            [self.navigationController popViewControllerAnimated:YES]; DY778SuccessToast(@"記錄已刪除");
         }];
     });
 }
@@ -1929,7 +1929,7 @@ static char kDY778ArchivePlayerStatus;
 - (void)prepareForReuse { [super prepareForReuse]; self.conversationIdentity = nil; }
 - (void)configure:(NSDictionary *)person {
     self.nameLabel.text = person[@"name"]; self.messageLabel.text = person[@"summary"];
-    self.countLabel.text = [NSString stringWithFormat:@"%@ 条撤回记录 · %@", person[@"count"] ?: @0, DY778DateText([person[@"time"] doubleValue])];
+    self.countLabel.text = [NSString stringWithFormat:@"%@ 條撤回記錄 · %@", person[@"count"] ?: @0, DY778DateText([person[@"time"] doubleValue])];
     NSString *identity = [NSString stringWithFormat:@"%@/%@", person[@"account"] ?: @"", person[@"conversation"] ?: @""]; self.conversationIdentity = identity;
     DY778LoadAvatar(self.portrait, person[@"avatar"], identity);
     if ([person[@"group"] boolValue] || ([person[@"hasName"] boolValue] && [person[@"avatar"] length])) return;
@@ -1957,7 +1957,7 @@ static char kDY778ArchivePlayerStatus;
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
     [super viewDidLoad]; DY778StyleController(self);
-    self.title = self.conversationID.length ? @"撤回记录" : @"撤回记录 · 联系人";
+    self.title = self.conversationID.length ? @"撤回記錄" : @"撤回記錄 · 聯絡人";
     self.tableView.backgroundColor = DY778Background(); self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 96;
     self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag; self.tableView.showsVerticalScrollIndicator = NO;
     [self.tableView registerClass:DY778ArchivePersonCell.class forCellReuseIdentifier:@"person"];
@@ -1965,7 +1965,7 @@ static char kDY778ArchivePlayerStatus;
     self.mediaPresenter = [DY778RecallDetailController new]; self.mediaPresenter.mediaSource = self;
     self.search = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, CGRectGetWidth(self.tableView.bounds), 58)];
     self.search.delegate = self; self.search.searchBarStyle = UISearchBarStyleMinimal;
-    self.search.placeholder = self.conversationID.length ? @"搜索已加载的消息" : @"搜索联系人、群名";
+    self.search.placeholder = self.conversationID.length ? @"搜尋已載入的訊息" : @"搜尋聯絡人、群名";
     self.search.backgroundColor = DY778Background(); self.search.tintColor = DY778Accent();
     self.tableView.tableHeaderView = self.search;
     if (self.conversationID.length) self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"ellipsis.circle"] style:UIBarButtonItemStylePlain target:self action:@selector(manageConversation)];
@@ -2011,15 +2011,15 @@ static char kDY778ArchivePlayerStatus;
     self.filtered = filtered;
     if (!filtered.count && !self.loading) {
         UILabel *empty = [UILabel new]; empty.textAlignment = NSTextAlignmentCenter; empty.numberOfLines = 0; empty.textColor = UIColor.secondaryLabelColor; empty.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
-        empty.text = query.length ? @"没有找到匹配内容\n可以更换关键词" : @"暂无撤回记录\n已收到的消息会在对方撤回后保存在这里"; self.tableView.backgroundView = empty;
+        empty.text = query.length ? @"沒有找到匹配內容\n可以更換關鍵詞" : @"暫無撤回記錄\n已收到的訊息會在對方撤回後儲存在這裡"; self.tableView.backgroundView = empty;
     } else self.tableView.backgroundView = nil;
     [self.tableView reloadData];
 }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return self.filtered.count + (self.more ? 1 : 0); }
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return [NSString stringWithFormat:self.conversationID.length ? @"已加载 %lu 条记录" : @"%lu 个联系人 / 群聊", (unsigned long)self.filtered.count]; }
-- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section { return self.conversationID.length ? @"文字与分享信息保存在本机；作品通过抖音打开，媒体是否可用取决于原文件和链接。" : @"按联系人和群聊整理，仅显示当前账号的本地记录。"; }
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return [NSString stringWithFormat:self.conversationID.length ? @"已載入 %lu 條記錄" : @"%lu 個聯絡人 / 群聊", (unsigned long)self.filtered.count]; }
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section { return self.conversationID.length ? @"文字與分享資訊儲存在本機；作品透過抖音開啟，媒體是否可用取決於原檔案和連結。" : @"按聯絡人和群聊整理，僅顯示目前帳號的本地記錄。"; }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    if ((NSUInteger)indexPath.row >= self.filtered.count) return DY778ArchiveCell(self.loading ? @"正在加载…" : @"加载更早记录", @"每次加载 100 条，不截断历史记录", @"arrow.down.circle");
+    if ((NSUInteger)indexPath.row >= self.filtered.count) return DY778ArchiveCell(self.loading ? @"正在載入…" : @"載入更早記錄", @"每次載入 100 條，不截斷歷史記錄", @"arrow.down.circle");
     NSDictionary *record = self.filtered[indexPath.row];
     if (!self.conversationID.length) { DY778ArchivePersonCell *cell = [tableView dequeueReusableCellWithIdentifier:@"person" forIndexPath:indexPath]; [cell configure:record]; return cell; }
     DY778ArchiveBubbleCell *cell = [tableView dequeueReusableCellWithIdentifier:@"message" forIndexPath:indexPath];
@@ -2040,7 +2040,7 @@ static char kDY778ArchivePlayerStatus;
     if (!self.conversationID.length || (NSUInteger)indexPath.row >= self.filtered.count) return nil;
     NSDictionary *record = self.filtered[indexPath.row];
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *suggested) {
-        UIAction *detail = [UIAction actionWithTitle:@"查看撤回记录" image:[UIImage systemImageNamed:@"doc.text.magnifyingglass"] identifier:nil handler:^(__unused UIAction *action) {
+        UIAction *detail = [UIAction actionWithTitle:@"查看撤回記錄" image:[UIImage systemImageNamed:@"doc.text.magnifyingglass"] identifier:nil handler:^(__unused UIAction *action) {
             if (![record[@"account"] isEqual:DY778CurrentAccountID()]) return;
             DY778RecallDetailController *controller = [DY778RecallDetailController new]; controller.record = record; DY778PresentController(self, controller);
         }];
@@ -2052,9 +2052,9 @@ static char kDY778ArchivePlayerStatus;
     if ((NSUInteger)indexPath.row >= self.filtered.count) return nil;
     NSDictionary *record = self.filtered[indexPath.row]; __weak typeof(self) weakSelf = self;
     NSString *account = self.account; BOOL single = self.conversationID.length > 0;
-    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"删除" handler:^(UIContextualAction *action, UIView *view, void (^completion)(BOOL)) {
+    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"刪除" handler:^(UIContextualAction *action, UIView *view, void (^completion)(BOOL)) {
         completion(NO); if (![account isEqual:DY778CurrentAccountID()] || ![weakSelf.account isEqual:account]) return;
-        DY778Confirm(weakSelf, single ? @"删除这条记录？" : @"删除此会话全部记录？", @"将删除当前账号的本地消息记录。", @"删除", YES, ^{
+        DY778Confirm(weakSelf, single ? @"刪除這條記錄？" : @"刪除此會話全部記錄？", @"將刪除目前帳號的本地訊息記錄。", @"刪除", YES, ^{
             if (![account isEqual:DY778CurrentAccountID()] || ![weakSelf.account isEqual:account]) return;
             if (single) [[DY778RecallStore shared] removeForAccount:account key:record[@"key"] completion:^{ [weakSelf reloadRecords]; }];
             else [[DY778RecallStore shared] removeConversation:record[@"conversation"] account:account completion:^{ [weakSelf reloadRecords]; }];
@@ -2063,8 +2063,8 @@ static char kDY778ArchivePlayerStatus;
 }
 - (void)manageConversation {
     NSString *account = self.account, *conversation = self.conversationID;
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"此会话的记录" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    [sheet addAction:[UIAlertAction actionWithTitle:@"删除此会话全部记录" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) { DY778Confirm(self, @"删除此会话全部记录？", @"将删除本地消息记录，其他联系人不受影响。", @"删除全部", YES, ^{ if ([account isEqual:DY778CurrentAccountID()]) DY778ClearConversationRecallArchive(conversation); }); }]];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"此會話的記錄" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"刪除此會話全部記錄" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) { DY778Confirm(self, @"刪除此會話全部記錄？", @"將刪除本地訊息記錄，其他聯絡人不受影響。", @"刪除全部", YES, ^{ if ([account isEqual:DY778CurrentAccountID()]) DY778ClearConversationRecallArchive(conversation); }); }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]]; sheet.popoverPresentationController.barButtonItem = self.navigationItem.rightBarButtonItem; [self presentViewController:sheet animated:YES completion:nil];
 }
 @end
@@ -2116,13 +2116,13 @@ static id DY778ChatSectionsHook(id provider, SEL selector) {
     NSMutableArray *items = [NSMutableArray array]; __weak id weakProvider = provider;
     id toggle = DY778NewChatItem(NSClassFromString(@"IESIMChatSettingsItemSwitchViewModel"), @"com.dy778.recall-switch");
     if (toggle) {
-        DY778Write(toggle, @"title", @"此聊天防撤回"); DY778Write(toggle, @"describe", DY778Bool(@"recall.enabled") ? @"DY778 · 单独管理此聊天" : @"先在DY778设置开启防撤回总开关"); DY778Write(toggle, @"isOn", @(DY778RecallEnabledForConversation(conversation)));
+        DY778Write(toggle, @"title", @"此聊天防撤回"); DY778Write(toggle, @"describe", DY778Bool(@"recall.enabled") ? @"DY778 · 單獨管理此聊天" : @"先在DY778設定開啟防撤回總開關"); DY778Write(toggle, @"isOn", @(DY778RecallEnabledForConversation(conversation)));
         __weak id weakToggle = toggle;
         void (^changed)(BOOL) = ^(BOOL on) {
             id activeProvider = weakProvider; if (![account isEqual:DY778CurrentAccountID()] || ![conversation isEqual:DY778ChatConversationID(activeProvider)]) return;
             UIViewController *source = DY778Read(DY778Read(activeProvider, @"context"), @"hostViewController");
-            if (!DY778Bool(@"recall.enabled")) { DY778Write(weakToggle, @"isOn", @NO); DY778ShowNotice(source ?: DY778TopController(), @"先开启防撤回", @"请到抖音设置 → DY778 → 消息防撤回开启总开关。首次开启后，所有聊天默认生效，也可以在这里单独关闭。"); return; }
-            DY778SetConversationRecallEnabled(conversation, on); DY778Write(weakToggle, @"isOn", @(on)); DY778Toast(on ? @"此聊天已开启防撤回" : @"此聊天已关闭防撤回");
+            if (!DY778Bool(@"recall.enabled")) { DY778Write(weakToggle, @"isOn", @NO); DY778ShowNotice(source ?: DY778TopController(), @"先開啟防撤回", @"請到抖音設定 → DY778 → 訊息防撤回開啟總開關。首次開啟後，所有聊天預設生效，也可以在這裡單獨關閉。"); return; }
+            DY778SetConversationRecallEnabled(conversation, on); DY778Write(weakToggle, @"isOn", @(on)); DY778Toast(on ? @"此聊天已開啟防撤回" : @"此聊天已關閉防撤回");
         };
         if (DY778Write(toggle, @"manualSwitchChanged", changed)) [items addObject:toggle];
     }
@@ -2133,15 +2133,15 @@ static id DY778ChatSectionsHook(id provider, SEL selector) {
             if (![account isEqual:DY778CurrentAccountID()] || ![current isEqual:conversation]) return;
             id source = DY778Read(DY778Read(active, @"context"), @"hostViewController"); DY778PresentRecallArchive([source isKindOfClass:UIViewController.class] ? source : DY778TopController(), current);
         };
-        if (item && DY778Write(item, @"title", @"已撤回的消息") && DY778Write(item, @"subtitle", @"查看撤回记录") && DY778Write(item, @"onClicked", open)) { DY778Write(item, @"disableArrow", @NO); [items addObject:item]; }
+        if (item && DY778Write(item, @"title", @"已撤回的訊息") && DY778Write(item, @"subtitle", @"查看撤回記錄") && DY778Write(item, @"onClicked", open)) { DY778Write(item, @"disableArrow", @NO); [items addObject:item]; }
     }
     id editToggle = DY778NewChatItem(NSClassFromString(@"IESIMChatSettingsItemSwitchViewModel"), @"com.dy778.edit-switch");
     if (editToggle) {
-        DY778Write(editToggle, @"title", @"此聊天编辑历史"); DY778Write(editToggle, @"describe", DY778Bool(@"edit.enabled") ? @"记录对方消息的编辑版本" : @"先在 DY778 → 编辑历史开启总开关");
+        DY778Write(editToggle, @"title", @"此聊天編輯歷史"); DY778Write(editToggle, @"describe", DY778Bool(@"edit.enabled") ? @"記錄對方訊息的編輯版本" : @"先在 DY778 → 編輯歷史開啟總開關");
         DY778Write(editToggle, @"isOn", @(DY778EditEnabledForConversation(conversation))); __weak id weakToggle = editToggle;
         void (^changed)(BOOL) = ^(BOOL on) {
             if (![account isEqual:DY778CurrentAccountID()] || ![conversation isEqual:DY778ChatConversationID(weakProvider)]) return;
-            if (!DY778Bool(@"edit.enabled")) { DY778Write(weakToggle, @"isOn", @NO); DY778ShowNotice(DY778TopController(), @"先开启编辑历史", @"在 DY778 → 编辑历史开启记录总开关后，可按会话单独设置。"); return; }
+            if (!DY778Bool(@"edit.enabled")) { DY778Write(weakToggle, @"isOn", @NO); DY778ShowNotice(DY778TopController(), @"先開啟編輯歷史", @"在 DY778 → 編輯歷史開啟記錄總開關後，可按會話單獨設定。"); return; }
             DY778SetConversationEditEnabled(conversation, on); DY778Write(weakToggle, @"isOn", @(on));
         };
         if (DY778Write(editToggle, @"manualSwitchChanged", changed)) [items addObject:editToggle];
@@ -2153,7 +2153,7 @@ static id DY778ChatSectionsHook(id provider, SEL selector) {
             id source = DY778Read(DY778Read(weakProvider, @"context"), @"hostViewController");
             DY778PresentEditHistory([source isKindOfClass:UIViewController.class] ? source : DY778TopController(), conversation, nil);
         };
-        if (item && DY778Write(item, @"title", @"查看编辑历史") && DY778Write(item, @"subtitle", @"原文、编辑版本与时间") && DY778Write(item, @"onClicked", open)) { DY778Write(item, @"disableArrow", @NO); [items addObject:item]; }
+        if (item && DY778Write(item, @"title", @"查看編輯歷史") && DY778Write(item, @"subtitle", @"原文、編輯版本與時間") && DY778Write(item, @"onClicked", open)) { DY778Write(item, @"disableArrow", @NO); [items addObject:item]; }
     }
     DY778RadarAppendChatItem(provider, items);
     DY778SparkAppendChatItem(provider, items);
@@ -2278,16 +2278,16 @@ void DY778InstallRecallHooks(void) {
         for (NSNotificationName name in @[DY778PreferencesChangedNotification, DY778RecallChangedNotification, UIApplicationDidBecomeActiveNotification, DY778AccountScopeChangedNotification])
             [NSNotificationCenter.defaultCenter addObserverForName:name object:nil queue:nil usingBlock:^(__unused NSNotification *note) { DY778RefreshRecallPolicy(); }];
     });
-    DY778RecordHook(@"撤回记录 · 消息身份", DY778RecallHookChecked(NSClassFromString(@"AWEIMMessageViewModel"), @"setupWithMessage:", (IMP)DY778VMSetupHook, (IMP *)&DY778OriginalVMSetup, 3, 'v', '@'));
-    DY778RecordHook(@"撤回记录 · 会话身份", DY778RecallHookChecked(NSClassFromString(@"AWEIMMessageViewModel"), @"setConversation:", (IMP)DY778VMConversationHook, (IMP *)&DY778OriginalVMConversation, 3, 'v', '@'));
+    DY778RecordHook(@"撤回記錄 · 訊息身份", DY778RecallHookChecked(NSClassFromString(@"AWEIMMessageViewModel"), @"setupWithMessage:", (IMP)DY778VMSetupHook, (IMP *)&DY778OriginalVMSetup, 3, 'v', '@'));
+    DY778RecordHook(@"撤回記錄 · 會話身份", DY778RecallHookChecked(NSClassFromString(@"AWEIMMessageViewModel"), @"setConversation:", (IMP)DY778VMConversationHook, (IMP *)&DY778OriginalVMConversation, 3, 'v', '@'));
     Class message = NSClassFromString(@"TIMXOMessage");
-    DY778RecordHook(@"编辑历史 · 编辑版本", DY778RecallHookChecked(message, @"setEditInfo:", (IMP)DY778SetEditInfoHook, (IMP *)&DY778OriginalSetEditInfo, 3, 'v', '@'));
-    DY778RecordHook(@"防撤回 · 原始内容", DY778RecallHookChecked(message, @"content", (IMP)DY778ContentHook, (IMP *)&DY778OriginalContent, 2, '@', 0));
-    DY778RecordHook(@"防撤回 · 内容更新", DY778RecallHookChecked(message, @"setContent:", (IMP)DY778SetContentHook, (IMP *)&DY778OriginalSetContent, 3, 'v', '@'));
-    DY778RecordHook(@"防撤回 · 状态读取", DY778RecallHookChecked(message, @"recalled", (IMP)DY778RecalledHook, (IMP *)&DY778OriginalRecalled, 2, 'B', 0));
-    DY778RecordHook(@"防撤回 · 撤回状态", DY778RecallHookChecked(message, @"setRecalled:", (IMP)DY778SetRecalledHook, (IMP *)&DY778OriginalSetRecalled, 3, 'v', 'B'));
+    DY778RecordHook(@"編輯歷史 · 編輯版本", DY778RecallHookChecked(message, @"setEditInfo:", (IMP)DY778SetEditInfoHook, (IMP *)&DY778OriginalSetEditInfo, 3, 'v', '@'));
+    DY778RecordHook(@"防撤回 · 原始內容", DY778RecallHookChecked(message, @"content", (IMP)DY778ContentHook, (IMP *)&DY778OriginalContent, 2, '@', 0));
+    DY778RecordHook(@"防撤回 · 內容更新", DY778RecallHookChecked(message, @"setContent:", (IMP)DY778SetContentHook, (IMP *)&DY778OriginalSetContent, 3, 'v', '@'));
+    DY778RecordHook(@"防撤回 · 狀態讀取", DY778RecallHookChecked(message, @"recalled", (IMP)DY778RecalledHook, (IMP *)&DY778OriginalRecalled, 2, 'B', 0));
+    DY778RecordHook(@"防撤回 · 撤回狀態", DY778RecallHookChecked(message, @"setRecalled:", (IMP)DY778SetRecalledHook, (IMP *)&DY778OriginalSetRecalled, 3, 'v', 'B'));
     DY778RecordHook(@"防撤回 · 召回正文", DY778RecallHookChecked(message, @"setRecalledContent:", (IMP)DY778RecalledContentHook, (IMP *)&DY778OriginalSetRecalledContent, 3, 'v', '@'));
     DY778RecordHook(@"防撤回 · 模型快照", DY778RecallHookChecked(message, @"applyAttributesFromModel:", (IMP)DY778ApplyHook, (IMP *)&DY778OriginalApply, 3, 'v', '@'));
     DY778RecordHook(@"防撤回 · V2 模型快照", DY778RecallHookChecked(message, @"applyAttributesFromModelV2:", (IMP)DY778ApplyV2Hook, (IMP *)&DY778OriginalApplyV2, 3, 'v', '@'));
-    DY778RecordHook(@"聊天信息 · 撤回记录入口", DY778RecallHookChecked(NSClassFromString(@"IESIMChatSettingsListViewModelProviderComponent"), @"createSectionViewModels", (IMP)DY778ChatSectionsHook, (IMP *)&DY778OriginalChatSections, 2, '@', 0));
+    DY778RecordHook(@"聊天資訊 · 撤回記錄入口", DY778RecallHookChecked(NSClassFromString(@"IESIMChatSettingsListViewModelProviderComponent"), @"createSectionViewModels", (IMP)DY778ChatSectionsHook, (IMP *)&DY778OriginalChatSections, 2, '@', 0));
 }

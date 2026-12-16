@@ -112,7 +112,7 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
 - (void)cancel {
     [self cancelHot];
     ++self.generation; self.awaitingIdentity=NO;
-    if (self.busy) [self finish:@"更新已暂停，已取得的数据仍保留"];
+    if (self.busy) [self finish:@"更新已暫停，已取得的資料仍保留"];
 }
 - (void)cancelHot {
     ++self.hotGeneration; if (!self.hotPending) return;
@@ -131,7 +131,7 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
         }
         if ((LAPresent(row[@"uid"]) && LAPresent(detail[@"uid"]) && !LASamePerson(row,detail)) ||
             (current && LAPresent(detail[@"room"]) && ![detail[@"room"] isEqual:self.room])) {
-            v[@"error"]=@"主播或直播间已变化"; return v;
+            v[@"error"]=@"主播或直播間已變化"; return v;
         }
         LAOverlayFields(v,detail,LAProfileFields());
         BOOL sameRoom=[row[@"room"] isEqual:detail[@"room"]];
@@ -201,7 +201,7 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
         NSMutableDictionary *row=[self.rankRows[i] mutableCopy];
         [row removeObjectsForKeys:@[@"rank",@"popularity",@"popularityReading",@"help",@"updated_at",@"rankNeedsLogin",@"hotUnavailable"]]; self.rankRows[i]=row;
     }
-    self.status=@"新一小时已开始，正在更新人气"; [self publish:NO];
+    self.status=@"新一小時已開始，正在更新人氣"; [self publish:NO];
 }
 - (BOOL)applyHot:(NSDictionary *)value {
     NSDictionary *data=DY778LAObject(value[@"data"]);
@@ -269,24 +269,24 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
     [self expireHour]; if (self.hotPending || !read) return;
     self.hotPending=YES; NSUInteger generation=++self.hotGeneration;
     uint64_t hour=(uint64_t)NSDate.date.timeIntervalSince1970/3600;
-    if (!self.busy) self.status=@"正在刷新精确人气…"; [self publish:NO]; __weak typeof(self) weak=self;
+    if (!self.busy) self.status=@"正在重新整理精確人氣…"; [self publish:NO]; __weak typeof(self) weak=self;
     read(@"hot",@{},^(NSDictionary *value,NSError *error) {
         DY778LABoard *b=weak; if (!b.hotPending || b.hotGeneration!=generation) return;
         if (hour!=(uint64_t)NSDate.date.timeIntervalSince1970/3600 || error.code==409) {
-            [b finishHot:generation message:error.localizedDescription ?: @"新一小时已开始，等待本小时人气"]; return;
+            [b finishHot:generation message:error.localizedDescription ?: @"新一小時已開始，等待本小時人氣"]; return;
         }
         BOOL accepted=!error && [b applyHot:value];
         if ((accepted && LAPresent(b.current[@"updated_at"])) || (!accepted && b.hotTimestamp)) {
-            [b finishHot:generation message:accepted ? @"精确人气已更新 · 每 10 秒刷新" : @"精确人气暂未更新，保留本小时快照"]; return;
+            [b finishHot:generation message:accepted ? @"精確人氣已更新 · 每 10 秒重新整理" : @"精確人氣暫未更新，保留本小時快照"]; return;
         }
 
         if (b.busy || !LAPresent(b.current[@"uid"])) {
-            [b finishHot:generation message:accepted ? @"已更新精确 TOP100，当前房间暂未上榜" : error.localizedDescription ?: @"精确人气暂未返回"]; return;
+            [b finishHot:generation message:accepted ? @"已更新精確 TOP100，目前房間暫未上榜" : error.localizedDescription ?: @"精確人氣暫未返回"]; return;
         }
         read(@"rank",@{@"room_id":b.room,@"anchor_id":b.current[@"uid"],@"sec_anchor_id":DY778LAText(b.current[@"sec"]),@"ranklist_type":@"3"},^(NSDictionary *fallback,NSError *rankError) {
             DY778LABoard *target=weak; if (!target.hotPending || target.hotGeneration!=generation) return;
             if (!rankError && hour==(uint64_t)NSDate.date.timeIntervalSince1970/3600) [target applyRanksPreservingHot:fallback];
-            [target finishHot:generation message:rankError.localizedDescription ?: @"精确 TOP100 未覆盖当前房间，已读取房间人气"];
+            [target finishHot:generation message:rankError.localizedDescription ?: @"精確 TOP100 未覆蓋目前房間，已讀取房間人氣"];
         });
     });
 }
@@ -295,7 +295,7 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
     self.busy=YES; self.reader=read; self.awaitingIdentity=NO; self.rankError=nil;
     self.hotAccepted=NO; self.refreshHour=(uint64_t)NSDate.date.timeIntervalSince1970/3600;
     self.failures=0; self.streak=0; self.index=0; NSUInteger g=++self.generation;
-    self.rankLoading=YES; self.status=@"正在读取精确人气榜"; [self publish:NO]; __weak typeof(self) weak=self;
+    self.rankLoading=YES; self.status=@"正在讀取精確人氣榜"; [self publish:NO]; __weak typeof(self) weak=self;
     read(@"hot",@{},^(NSDictionary *value,NSError *error) {
         DY778LABoard *b=weak; if (![b accept:g]) return;
         if (error.code==409) { [b finish:error.localizedDescription]; return; }
@@ -310,23 +310,23 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
     if (LAPresent(self.current[@"uid"])) { [self loadRank:g skip:nil]; return; }
     if (!sec.length) {
         if (self.hotAccepted && self.rows.count) { self.rankLoading=NO; [self loadRooms:g skip:nil]; return; }
-        self.awaitingIdentity=YES; [self finish:@"等待房间提供主播信息"]; return;
+        self.awaitingIdentity=YES; [self finish:@"等待房間提供主播資訊"]; return;
     }
-    self.loadingSec=sec; self.status=@"正在读取当前主播"; [self publish:NO]; __weak typeof(self) weak=self;
+    self.loadingSec=sec; self.status=@"正在讀取目前主播"; [self publish:NO]; __weak typeof(self) weak=self;
     self.reader(@"room",@{@"sec_user_id":sec},^(NSDictionary *v,NSError *e){
         DY778LABoard *b=weak; if (![b accept:g]) return;
         [b applyRoom:e ? nil : DY778LARoom(v) error:e sec:sec]; b.loadingSec=nil;
         if (LAPresent(b.current[@"uid"])) [b loadRank:g skip:e ? nil : sec];
         else if (b.hotAccepted && b.rows.count) { b.rankLoading=NO; [b loadRooms:g skip:sec]; }
-        else { b.awaitingIdentity=!e; [b finish:e.localizedDescription ?: @"未取得当前主播标识"]; }
+        else { b.awaitingIdentity=!e; [b finish:e.localizedDescription ?: @"未取得目前主播標識"]; }
     });
 }
 - (void)loadRank:(NSUInteger)g skip:(NSString *)skip {
-    self.rankLoading=YES; self.status=@"正在更新人气榜"; [self publish:NO];
+    self.rankLoading=YES; self.status=@"正在更新人氣榜"; [self publish:NO];
     __weak typeof(self) weak=self;
     self.reader(@"rank",@{@"room_id":self.room,@"anchor_id":self.current[@"uid"],@"sec_anchor_id":DY778LAText(self.current[@"sec"]),@"ranklist_type":@"3"},^(NSDictionary *v,NSError *e){
         DY778LABoard *b=weak; if (![b accept:g]) return; b.rankLoading=NO; b.rankError=LALoginRequired(e) ? nil : e.localizedDescription;
-        if (b.refreshHour!=(uint64_t)NSDate.date.timeIntervalSince1970/3600) { [b finish:@"新一小时已开始，等待本小时人气"]; return; }
+        if (b.refreshHour!=(uint64_t)NSDate.date.timeIntervalSince1970/3600) { [b finish:@"新一小時已開始，等待本小時人氣"]; return; }
         if (LALoginRequired(e) && !b.hotAccepted) {
             NSMutableDictionary *current=[b.current mutableCopy]; current[@"rankNeedsLogin"]=@YES; b.current=current;
             for (NSUInteger i=0;i<b.rankRows.count;i++) {
@@ -348,12 +348,12 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
 - (void)next:(NSUInteger)g {
     if (![self accept:g]) return;
     if (self.index==self.queue.count) {
-        NSString *message=self.rankError ?: (self.failures ? [NSString stringWithFormat:@"%lu 位未更新，保留上次结果",(unsigned long)self.failures] :
-            self.rows.count ? [NSString stringWithFormat:@"榜上 %lu 位 · 本轮更新完成",(unsigned long)self.rows.count] : @"本次未返回上榜主播");
+        NSString *message=self.rankError ?: (self.failures ? [NSString stringWithFormat:@"%lu 位未更新，保留上次結果",(unsigned long)self.failures] :
+            self.rows.count ? [NSString stringWithFormat:@"榜上 %lu 位 · 本輪更新完成",(unsigned long)self.rows.count] : @"本次未返回上榜主播");
         [self finish:message]; return;
     }
     NSString *sec=self.queue[self.index]; self.loadingSec=sec;
-    self.status=[NSString stringWithFormat:@"更新房间数据  %lu / %lu",(unsigned long)(self.index+1),(unsigned long)self.queue.count];
+    self.status=[NSString stringWithFormat:@"更新房間資料  %lu / %lu",(unsigned long)(self.index+1),(unsigned long)self.queue.count];
     [self publish:NO]; __weak typeof(self) weak=self;
     NSDictionary *row=[self rowForSec:sec];
     if (!row) { self.index++; [self next:g]; return; }
@@ -373,7 +373,7 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
         if (e) {
             b.failures++; b.streak++;
             if (LARefused(e) || b.streak>=3) {
-                [b finish:[@"更新暂停 · " stringByAppendingString:e.localizedDescription ?: @"请求未完成"]];
+                [b finish:[@"更新暫停 · " stringByAppendingString:e.localizedDescription ?: @"請求未完成"]];
                 return;
             }
         } else b.streak=0;
@@ -388,16 +388,16 @@ static BOOL LARefused(NSError *e) { return e && (e.code==401 || e.code==403 || e
 @end
 
 NSString *DY778LAJumpIssue(NSDictionary *selected, NSDictionary *latest, NSDictionary *verified, NSString *hostRoom) {
-    if (!latest || !LASamePerson(selected,latest)) return @"榜单已更新，请重新选择主播";
-    if (latest[@"live"] && ![latest[@"live"] boolValue]) return @"这位主播已下播";
+    if (!latest || !LASamePerson(selected,latest)) return @"榜單已更新，請重新選擇主播";
+    if (latest[@"live"] && ![latest[@"live"] boolValue]) return @"這位主播已下播";
     if (verified[@"error"]) return verified[@"error"];
-    if (![verified[@"live"] boolValue]) return @"主播当前未开播或房间未公开";
+    if (![verified[@"live"] boolValue]) return @"主播目前未開播或房間未公開";
     NSDictionary *owner=@{@"uid":verified[@"roomOwnerUID"] ?: @"",@"sec":verified[@"roomOwnerSec"] ?: @""};
-    if (!LASamePerson(selected,owner)) return @"房间归属尚未确认，请刷新榜单";
+    if (!LASamePerson(selected,owner)) return @"房間歸屬尚未確認，請重新整理榜單";
     NSString *room=DY778LAIdentifier(verified[@"room"]);
-    if (!room) return @"未取得直播间标识";
-    if ([hostRoom isEqual:room]) return @"你已在这个直播间";
+    if (!room) return @"未取得直播間標識";
+    if ([hostRoom isEqual:room]) return @"你已在這個直播間";
     if ((LAPresent(selected[@"room"]) && ![room isEqual:selected[@"room"]]) || (LAPresent(latest[@"room"]) && ![room isEqual:latest[@"room"]]))
-        return @"主播已更换直播间，请刷新后重新选择";
+        return @"主播已更換直播間，請重新整理後重新選擇";
     return nil;
 }

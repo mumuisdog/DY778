@@ -4,7 +4,7 @@
 #import <string.h>
 #import <CoreFoundation/CoreFoundation.h>
 
-NSString * const DY778FansName = @"星牌查询";
+NSString * const DY778FansName = @"星牌查詢";
 NSString * const DY778FansVersion = @"1.1-7";
 NSString * const DY778FansPreferencesChanged = @"DY778Fans.PreferencesChanged";
 
@@ -83,7 +83,7 @@ BOOL DY778FansSecUID(NSString *text) {
 }
 BOOL DY778FansEnabled(NSString *key) { return DY778Bool(@"fans.enabled"); }
 NSError *DY778FansError(NSInteger code, NSString *message) {
-    return [NSError errorWithDomain:@"DY778Fans" code:code userInfo:@{NSLocalizedDescriptionKey: message ?: @"暂时无法查询"}];
+    return [NSError errorWithDomain:@"DY778Fans" code:code userInfo:@{NSLocalizedDescriptionKey: message ?: @"暫時無法查詢"}];
 }
 NSString *DY778FansAccount(void) {
     return DY778CurrentAccountID() ?: @"";

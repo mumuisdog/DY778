@@ -74,8 +74,8 @@ BOOL DY778LAConfigureSession(NSURLSessionConfiguration *config, NSURL *destinati
     return YES;
 }
 NSString *DY778LACredentialSummary(BOOL auth) {
-    if ([LARecord()[@"paused"] boolValue]) return @"已清除 · 点按重新获取";
-    return DY778LAVisitorID().length ? @"直播访客标识已就绪" : @"开启时自动获取，也可点按获取";
+    if ([LARecord()[@"paused"] boolValue]) return @"已清除 · 點按重新取得";
+    return DY778LAVisitorID().length ? @"直播訪客標識已就緒" : @"開啟時自動取得，也可點按取得";
 }
 static BOOL LAStoreVisitor(NSArray *cookies) {
     NSHTTPCookie *visitor=DY778LAMatchingCookies(cookies,LALiveURL())[@"ttwid"];
@@ -98,7 +98,7 @@ void DY778LAAcceptSiteCookies(NSHTTPURLResponse *response, NSString *owner) {
 }
 void DY778LAClearCredential(BOOL auth) {
     if (LAWriteRecord(@"guest",@{@"owner":@"guest",@"paused":@YES})) LANotifyCredentials(YES);
-    else DY778Toast(@"未能清除本机副本，请解锁后重试");
+    else DY778Toast(@"未能清除本機副本，請解鎖後重試");
 }
 @interface DY778LAVisitorBootstrap : NSObject <NSURLSessionDataDelegate>
 @property(nonatomic,strong) NSURLSession *session;
@@ -188,12 +188,12 @@ void DY778LiveAnalysisClearCredentials(void) {
     [LABootstrap.session invalidateAndCancel];
 }
 void DY778LAAcquireCredential(UIViewController *source,BOOL auth) {
-    if (!DY778LAAccountReady()) { DY778Toast(@"请先开启直播数据分析，等待账号切换完成"); return; }
-    if (LABootstrap) { DY778Toast(@"正在更新访客标识"); return; }
-    if (!LAWriteRecord(@"guest",@{@"owner":@"guest"})) { DY778Toast(@"请解锁后重试"); return; }
+    if (!DY778LAAccountReady()) { DY778Toast(@"請先開啟直播資料分析，等待帳號切換完成"); return; }
+    if (LABootstrap) { DY778Toast(@"正在更新訪客標識"); return; }
+    if (!LAWriteRecord(@"guest",@{@"owner":@"guest"})) { DY778Toast(@"請解鎖後重試"); return; }
     LANotifyCredentials(YES);
     DY778LARetryVisitorOnNextRequest();
     DY778LAPrepareSession(^{
-        if (DY778LAAccountReady()) DY778Toast(DY778LAVisitorID().length ? @"直播访客标识已更新" : @"访客标识暂不可用，请稍后重试");
+        if (DY778LAAccountReady()) DY778Toast(DY778LAVisitorID().length ? @"直播訪客標識已更新" : @"訪客標識暫不可用，請稍後重試");
     });
 }

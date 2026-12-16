@@ -27,18 +27,18 @@ static id DY778FansLibrarySnapshot(id value) {
 }
 NSArray<NSDictionary *> *DY778FansLibraryNormalize(NSArray<NSDictionary *> *entries, NSError **error) {
     if (![entries isKindOfClass:NSArray.class] || entries.count > 300) {
-        if (error) *error = DY778FansError(400, @"主播库最多可保存 300 位主播。"); return nil;
+        if (error) *error = DY778FansError(400, @"主播庫最多可儲存 300 位主播。"); return nil;
     }
     NSMutableArray *normalized = [NSMutableArray array]; NSMutableSet *keys = [NSMutableSet set];
     for (id entry in entries) {
-        if (![entry isKindOfClass:NSDictionary.class]) { if (error) *error = DY778FansError(400,@"主播资料格式无效。"); return nil; }
-        if (entry[@"enabled"] && ![entry[@"enabled"] isKindOfClass:NSNumber.class]) { if (error) *error = DY778FansError(400,@"主播启用状态无效。"); return nil; }
+        if (![entry isKindOfClass:NSDictionary.class]) { if (error) *error = DY778FansError(400,@"主播資料格式無效。"); return nil; }
+        if (entry[@"enabled"] && ![entry[@"enabled"] isKindOfClass:NSNumber.class]) { if (error) *error = DY778FansError(400,@"主播啟用狀態無效。"); return nil; }
         NSDictionary *limits=@{@"id":@300,@"handle":@64,@"uid":@80,@"secUID":@256,@"name":@128};
-        for (NSString *key in limits) if (DY778FansString(entry[key]).length > [limits[key] unsignedIntegerValue]) { if (error) *error=DY778FansError(400,@"主播资料字段过长，请检查输入。"); return nil; }
+        for (NSString *key in limits) if (DY778FansString(entry[key]).length > [limits[key] unsignedIntegerValue]) { if (error) *error=DY778FansError(400,@"主播資料欄位過長，請檢查輸入。"); return nil; }
         NSString *handle = DY778FansLibraryText(entry[@"handle"], 64), *uid = DY778FansLibraryText(entry[@"uid"], 80), *sec = DY778FansLibraryText(entry[@"secUID"], 256);
         BOOL handleValid = DY778FansASCIIHandle(handle.UTF8String, [handle lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
         if ((handle.length && !handleValid) || (uid.length && !DY778FansUID(uid)) || (sec.length && !DY778FansSecUID(sec)) || (!handle.length && !uid.length && !sec.length)) {
-            if (error) *error = DY778FansError(400,@"请填写准确的抖音号或有效的用户标识，数字抖音号不会自动当作 UID。"); return nil;
+            if (error) *error = DY778FansError(400,@"請填寫準確的抖音號或有效的使用者標識，數字抖音號不會自動當作 UID。"); return nil;
         }
         NSString *identifier = DY778FansLibraryText(entry[@"id"], 300);
         if (!identifier.length) identifier = handle.length ? [@"handle:" stringByAppendingString:handle.lowercaseString] : uid.length ? [@"uid:" stringByAppendingString:uid] : [@"sec:" stringByAppendingString:sec];
@@ -46,7 +46,7 @@ NSArray<NSDictionary *> *DY778FansLibraryNormalize(NSArray<NSDictionary *> *entr
         if (handle.length) [identityKeys addObject:[@"handle:" stringByAppendingString:handle.lowercaseString]];
         if (uid.length) [identityKeys addObject:[@"uid:" stringByAppendingString:uid]];
         if (sec.length) [identityKeys addObject:[@"sec:" stringByAppendingString:sec]];
-        for (NSString *key in identityKeys) if ([keys containsObject:key]) { if (error) *error = DY778FansError(409,@"主播库中有重复主播，请删除重复条目后保存。"); return nil; }
+        for (NSString *key in identityKeys) if ([keys containsObject:key]) { if (error) *error = DY778FansError(409,@"主播庫中有重複主播，請刪除重複條目後儲存。"); return nil; }
         [keys addObjectsFromArray:identityKeys];
         NSString *name = DY778FansLibraryText(entry[@"name"],128), *room = DY778FansLibraryText(entry[@"roomID"],80);
         [normalized addObject:@{@"id":identifier,@"name":name.length ? name : handle.length ? handle : uid.length ? uid : @"主播",@"handle":handle,@"uid":uid,@"secUID":sec,@"avatarURL":DY778FansImageURL(entry[@"avatarURL"]),@"roomID":DY778FansUID(room) ? room : @"0",@"enabled":@(!entry[@"enabled"] || [entry[@"enabled"] boolValue])}];
@@ -212,7 +212,7 @@ void DY778FansLibraryCacheProfile(NSDictionary *entry, NSString *account, NSDict
         id previous = accounts[accountKey]; NSMutableDictionary *records = [previous isKindOfClass:NSDictionary.class] ? [previous mutableCopy] : [NSMutableDictionary dictionary];
         NSMutableDictionary *record = [records[key] isKindOfClass:NSDictionary.class] ? [records[key] mutableCopy] : [NSMutableDictionary dictionary];
         if (person) { record[@"person"] = DY778FansLibrarySnapshot(person); record[@"time"] = @(NSDate.date.timeIntervalSince1970); [record removeObjectForKey:@"failure"]; [record removeObjectForKey:@"failureTime"]; }
-        else { record[@"failure"] = error.localizedDescription ?: @"暂未取得主播资料，稍后再试。"; record[@"failureTime"] = @(NSDate.date.timeIntervalSince1970); }
+        else { record[@"failure"] = error.localizedDescription ?: @"暫未取得主播資料，稍後再試。"; record[@"failureTime"] = @(NSDate.date.timeIntervalSince1970); }
         records[key] = record;
         if (records.count > 400) {
             NSArray *ordered = [records.allKeys sortedArrayUsingComparator:^NSComparisonResult(NSString *a,NSString *b) {

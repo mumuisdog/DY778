@@ -49,9 +49,9 @@
 - (UITableViewStyle)analysisTableStyle { return UITableViewStylePlain; }
 - (void)viewDidLoad {
     [super viewDidLoad]; self.push=[DY778LAPush new]; self.client=[DY778LAClient new]; self.audienceClient=[DY778LAClient new];
-    self.heading.text=@"本场 PK 贡献"; self.localProfiles=[NSMutableDictionary new]; self.lookedUp=[NSMutableSet new]; self.profileRequests=[NSMutableDictionary new];
-    [self.actions addArrangedSubview:DY778LAPill(nil,@"chevron.backward",@"返回主播榜单",self,@selector(back))];
-    self.reconnect=DY778LAPill(@"重连",nil,@"重连这位主播的 PK",self,@selector(connect));
+    self.heading.text=@"本場 PK 貢獻"; self.localProfiles=[NSMutableDictionary new]; self.lookedUp=[NSMutableSet new]; self.profileRequests=[NSMutableDictionary new];
+    [self.actions addArrangedSubview:DY778LAPill(nil,@"chevron.backward",@"返回主播榜單",self,@selector(back))];
+    self.reconnect=DY778LAPill(@"重連",nil,@"重連這位主播的 PK",self,@selector(connect));
     [self.actions addArrangedSubview:self.reconnect]; [self addCloseAction];
     self.scoreDeadlines=[NSMutableDictionary new]; self.disclosure=[DY778LAPKDisclosure new]; self.displayPreferences=DY778LADisplaySnapshot();
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(displayChanged:) name:DY778PreferencesChangedNotification object:nil];
@@ -132,9 +132,9 @@
     self.resolving=NO; self.resolveTicket++;
     if (error.length) { self.roomStatus=error; [self render]; return; }
     if (DY778LAText(room[@"uid"]).length && DY778LAText(self.anchor[@"uid"]).length && ![room[@"uid"] isEqual:self.anchor[@"uid"]]) {
-        self.roomStatus=@"主播标识已变化，请返回榜单"; [self render]; return;
+        self.roomStatus=@"主播標識已變化，請返回榜單"; [self render]; return;
     }
-    if (![room[@"live"] boolValue] || !DY778LAInteger(room[@"room"]).length) { self.roomStatus=@"主播当前未开播或房间未公开"; [self render]; return; }
+    if (![room[@"live"] boolValue] || !DY778LAInteger(room[@"room"]).length) { self.roomStatus=@"主播目前未開播或房間未公開"; [self render]; return; }
     NSMutableDictionary *fresh=[self.anchor mutableCopy];
     for (NSString *k in @[@"room",@"uid",@"sec",@"name",@"checked",@"live"]) if (DY778LAText(room[k]).length) fresh[k]=room[k];
     self.anchor=fresh; self.resolved=YES; self.roomStatus=nil; [self connect];
@@ -147,8 +147,8 @@
         self.resolved=YES; self.roomStatus=nil; [self connect]; return;
     }
     NSString *sec=DY778LAText(self.anchor[@"sec"]);
-    if (!sec.length && !uid && !room) { self.roomStatus=@"缺少主播与房间标识"; [self render]; return; }
-    self.roomStatus=@"正在确认主播房间…"; self.resolving=YES; [self render];
+    if (!sec.length && !uid && !room) { self.roomStatus=@"缺少主播與房間標識"; [self render]; return; }
+    self.roomStatus=@"正在確認主播房間…"; self.resolving=YES; [self render];
     NSUInteger generation=self.generation,ticket=++self.resolveTicket; __weak typeof(self) weak=self;
     void (^reply)(NSDictionary *)=^(NSDictionary *row) {
         if (weak.generation==generation && weak.resolveTicket==ticket && [weak valid]) [weak acceptRoom:row error:row[@"error"]];
@@ -156,12 +156,12 @@
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,14*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         if (weak.generation!=generation || weak.resolveTicket!=ticket || ![weak valid] || !weak.resolving) return;
-        [weak.client cancel]; [weak acceptRoom:nil error:@"确认房间超时，请点击重连再试"];
+        [weak.client cancel]; [weak acceptRoom:nil error:@"確認房間超時，請點擊重連再試"];
     });
     if (sec.length && self.joinRoom && self.joinRoom(sec,reply)) return;
     NSString *route=room ? @"room-detail" : @"room";
     NSDictionary *params=room ? @{@"room_id":room} : sec.length ? @{@"sec_user_id":sec} : @{@"user_id":uid};
-    [self.client get:route params:params completion:^(NSDictionary *v,NSError *e) { reply(e ? @{@"error":e.localizedDescription ?: @"房间查询失败"} : DY778LARoom(v)); }];
+    [self.client get:route params:params completion:^(NSDictionary *v,NSError *e) { reply(e ? @{@"error":e.localizedDescription ?: @"房間查詢失敗"} : DY778LARoom(v)); }];
 }
 - (BOOL)waitingForConnection {
     return self.push.connecting && NSProcessInfo.processInfo.systemUptime<self.initialDeadline;
@@ -180,14 +180,14 @@
 }
 - (void)loadAudience {
     if (self.audienceRequested || ![self valid] || !DY778LAIdentifier(self.anchor[@"uid"]).length) return;
-    self.audienceRequested=YES; self.audienceLoading=YES; self.audienceStatus=@"正在读取在线观众…";
+    self.audienceRequested=YES; self.audienceLoading=YES; self.audienceStatus=@"正在讀取線上觀眾…";
     NSUInteger ticket=++self.audienceGeneration; __weak typeof(self) weak=self;
     [self.audienceClient get:@"audience" params:@{@"room_id":DY778LAText(self.anchor[@"room"]),@"anchor_id":DY778LAText(self.anchor[@"uid"]),@"sec_anchor_id":DY778LAText(self.anchor[@"sec"]),@"rank_type":@"30",@"count":@"100",@"req_from":@"2"} completion:^(NSDictionary *value,NSError *error) {
         DY778LAPKPage *page=weak; if (![page valid] || page.audienceGeneration!=ticket) return;
         page.audienceLoading=NO; page.audienceUpdated=NSDate.date;
-        if (error) page.audienceStatus=(error.code==401 && [error.domain isEqual:@"DY778.LiveAnalysis"]) ? @"当前账号登录状态未就绪" : error.localizedDescription ?: @"在线观众贡献榜暂不可用";
-        else if (!DY778LAAudienceResponseMatches(value,page.anchor[@"room"])) page.audienceStatus=@"房间数据已变化，请重新进入榜单";
-        else { page.audienceRows=DY778LAContributors(value); page.audienceStatus=page.audienceRows.count ? @"在线观众已更新，精确贡献随推送补全" : @"暂未返回在线观众"; }
+        if (error) page.audienceStatus=(error.code==401 && [error.domain isEqual:@"DY778.LiveAnalysis"]) ? @"目前帳號登入狀態未就緒" : error.localizedDescription ?: @"線上觀眾貢獻榜暫不可用";
+        else if (!DY778LAAudienceResponseMatches(value,page.anchor[@"room"])) page.audienceStatus=@"房間資料已變化，請重新進入榜單";
+        else { page.audienceRows=DY778LAContributors(value); page.audienceStatus=page.audienceRows.count ? @"線上觀眾已更新，精確貢獻隨推送補全" : @"暫未返回線上觀眾"; }
         [page scheduleRender];
     }];
 }
@@ -272,22 +272,22 @@
         NSMutableArray *scores=[NSMutableArray new];
         for (NSDictionary *member in members) { NSString *score=DY778LAInteger(member[@"contribution"]); if (score.length) [scores addObject:score]; }
         self.displayTeams=@[@{@"id":DY778LAIdentifier(self.anchor[@"uid"]) ?: DY778LAText(self.anchor[@"room"]),@"name":DY778LAText(self.anchor[@"name"]),
-            @"avatarURLs":DY778LAArray(self.anchor[@"avatarURLs"]),@"members":members,@"visibleSum":scores.count ? DY778LADecimalSum(scores) : @"",@"title":@"在线观众 · 房间贡献"}];
+            @"avatarURLs":DY778LAArray(self.anchor[@"avatarURLs"]),@"members":members,@"visibleSum":scores.count ? DY778LADecimalSum(scores) : @"",@"title":@"線上觀眾 · 房間貢獻"}];
     } else {
         NSArray *previous=sameBattle ? [self.displayTeams valueForKey:@"id"] : nil;
         self.displayTeams=DY778LAPKSections(DY778LAPKStableTeams(teams,previous),self.anchor,profiles);
     }
     [self.disclosure updateScope:[NSString stringWithFormat:@"%@:%@",self.anchor[@"room"],self.displayBattle ?: @""] teams:self.displayTeams];
     [self updateDeadlines];
-    NSString *name=DY778LAText(self.anchor[@"name"]); if (!name.length) name=@"当前主播";
+    NSString *name=DY778LAText(self.anchor[@"name"]); if (!name.length) name=@"目前主播";
     NSString *time=DY778LADisplayEnabled(@"updatedAt") ? DY778LATimeLabel(self.push.updated) : @"";
     if (self.showAudience) {
-        NSString *updated=self.audienceUpdated && DY778LADisplayEnabled(@"updatedAt") ? [NSString stringWithFormat:@" · 北京时间 %@ 更新",DY778LATimeLabel(self.audienceUpdated)] : @"";
-        self.subtitle.text=[NSString stringWithFormat:@"%@ · %@%@",@"暂未收到 PK 数据",self.audienceLoading ? @"正在加载在线观众" : @"当前显示在线观众",updated];
+        NSString *updated=self.audienceUpdated && DY778LADisplayEnabled(@"updatedAt") ? [NSString stringWithFormat:@" · 北京時間 %@ 更新",DY778LATimeLabel(self.audienceUpdated)] : @"";
+        self.subtitle.text=[NSString stringWithFormat:@"%@ · %@%@",@"暫未收到 PK 資料",self.audienceLoading ? @"正在載入線上觀眾" : @"目前顯示線上觀眾",updated];
         DY778LAStyleStatus(self.subtitle,self.audienceLoading ? 0 : 1);
     } else {
-        self.subtitle.text=time.length ? [NSString stringWithFormat:@"%@  ·  北京时间 %@ 更新",name,time] : self.push.teams.count && !battle.length ? [NSString stringWithFormat:@"%@ · 场次待确认",name] : name;
-        if (noBattle) self.subtitle.text=[NSString stringWithFormat:@"%@ · %@%@",name,self.push.battleSettled ? @"本场已结算" : @"PK 已结束",time.length ? [NSString stringWithFormat:@" · %@",time] : @""];
+        self.subtitle.text=time.length ? [NSString stringWithFormat:@"%@  ·  北京時間 %@ 更新",name,time] : self.push.teams.count && !battle.length ? [NSString stringWithFormat:@"%@ · 場次待確認",name] : name;
+        if (noBattle) self.subtitle.text=[NSString stringWithFormat:@"%@ · %@%@",name,self.push.battleSettled ? @"本場已結算" : @"PK 已結束",time.length ? [NSString stringWithFormat:@" · %@",time] : @""];
         DY778LAStyleStatus(self.subtitle,noBattle ? 1 : 0);
     }
     NSMutableDictionary *scoreProfiles=[self.knownProfiles mutableCopy] ?: [NSMutableDictionary new];
@@ -299,15 +299,15 @@
     BOOL waitingRoster=!noBattle && self.push.receiving && NSProcessInfo.processInfo.systemUptime<self.rosterDeadline;
     BOOL waitingConnection=[self waitingForConnection];
     BOOL loading=self.resolving || (!self.roomStatus && (waitingConnection || waitingRoster || (!noBattle && !initialExpired && self.push.receiving) || (self.showAudience && self.audienceLoading)));
-    NSString *title=self.resolving ? @"正在确认主播房间" : self.roomStatus ? @"暂时无法读取榜单" : waitingConnection ? @"正在连接直播间" : loading ? @"正在加载贡献榜" : @"暂未取得贡献榜";
-    NSString *detail=self.roomStatus ?: (loading ? @"数据到达后会自动显示，请稍候" : self.showAudience ? self.audienceStatus : self.push.status) ?: @"可点击右上角重连再试";
+    NSString *title=self.resolving ? @"正在確認主播房間" : self.roomStatus ? @"暫時無法讀取榜單" : waitingConnection ? @"正在連線直播間" : loading ? @"正在載入貢獻榜" : @"暫未取得貢獻榜";
+    NSString *detail=self.roomStatus ?: (loading ? @"資料到達後會自動顯示，請稍候" : self.showAudience ? self.audienceStatus : self.push.status) ?: @"可點擊右上角重連再試";
     if (!loading && !self.roomStatus && !self.showAudience && self.push.receiving && !noBattle) {
-        title=@"等待贡献榜推送";
-        detail=@"连接正常，尚未收到本场贡献快照；收到后自动显示";
+        title=@"等待貢獻榜推送";
+        detail=@"連線正常，尚未收到本場貢獻快照；收到後自動顯示";
     } else if (!loading && !self.roomStatus && !noBattle && initialExpired && !self.push.receiving) {
-        title=@"连接暂不可用"; detail=self.push.status.length ? self.push.status : @"尚未收到有效响应，可点击右上角重连";
+        title=@"連線暫不可用"; detail=self.push.status.length ? self.push.status : @"尚未收到有效回應，可點擊右上角重連";
     } else if (noBattle && !hasRows) {
-        title=@"本场未收到贡献名单"; detail=@"PK 已结束，当前没有可显示的本场贡献快照";
+        title=@"本場未收到貢獻名單"; detail=@"PK 已結束，目前沒有可顯示的本場貢獻快照";
     }
     [self.stateView setTitle:title detail:detail loading:loading && !self.showingRows];
     self.reconnect.enabled=!self.resolving && !waitingConnection;
@@ -357,19 +357,19 @@
 - (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return [self.disclosure rowCount:self.displayTeams[section]]; }
 - (NSString *)badgeForSection:(NSInteger)section {
     NSDictionary *team=self.displayTeams[section]; NSMutableArray *parts=[NSMutableArray new];
-    if (DY778LADisplayEnabled(@"contributorCount")) [parts addObject:[NSString stringWithFormat:@"%lu 位观众",(unsigned long)[team[@"members"] count]]];
+    if (DY778LADisplayEnabled(@"contributorCount")) [parts addObject:[NSString stringWithFormat:@"%lu 位觀眾",(unsigned long)[team[@"members"] count]]];
     NSString *sum=DY778LAText(team[@"visibleSum"]);
-    if ([team[@"mixedSources"] boolValue]) [parts addObject:@"不同来源，未合计"];
+    if ([team[@"mixedSources"] boolValue]) [parts addObject:@"不同來源，未合計"];
     else if (DY778LADisplayEnabled(@"contributorScore") && sum.length && ![sum isEqual:@"未取得"])
-        [parts addObject:[NSString stringWithFormat:@"%@ %@",DY778LAText(team[@"sourceLabel"]).length ? team[@"sourceLabel"] : @"本场 PK",DY778LAGroupedNumber(sum)]];
-    [parts addObject:[self.disclosure isExpanded:team[@"id"]] ? @"收起 ▴" : @"展开 ▾"];
+        [parts addObject:[NSString stringWithFormat:@"%@ %@",DY778LAText(team[@"sourceLabel"]).length ? team[@"sourceLabel"] : @"本場 PK",DY778LAGroupedNumber(sum)]];
+    [parts addObject:[self.disclosure isExpanded:team[@"id"]] ? @"收起 ▴" : @"展開 ▾"];
     return [parts componentsJoinedByString:@" · "];
 }
 - (UIView *)tableView:(UITableView *)table viewForHeaderInSection:(NSInteger)section {
     NSDictionary *team=self.displayTeams[section]; NSString *name=team[@"name"], *title=team[@"title"];
-    if (!title.length && [team[@"home"] boolValue]) title=name.length ? [@"本方 · " stringByAppendingString:name] : @"本方贡献榜";
-    else if (!title.length && name.length) title=[name stringByAppendingString:@"的贡献榜"];
-    else if (!title.length) title=[team[@"id"] length] ? @"对方主播贡献榜" : @"主播归属待确认";
+    if (!title.length && [team[@"home"] boolValue]) title=name.length ? [@"本方 · " stringByAppendingString:name] : @"本方貢獻榜";
+    else if (!title.length && name.length) title=[name stringByAppendingString:@"的貢獻榜"];
+    else if (!title.length) title=[team[@"id"] length] ? @"對方主播貢獻榜" : @"主播歸屬待確認";
     __weak typeof(self) weak=self; NSString *key=team[@"id"];
     return DY778LACollapsibleTeamHeader(title,[self badgeForSection:section],team[@"avatarURLs"],key,[self.disclosure isExpanded:key],^{ [weak toggleTeam:key]; });
 }
@@ -406,21 +406,21 @@
         NSDictionary *group=self.displayTeams[path.section];
         NSString *owner=DY778LAText(group[@"name"]);
         if (owner.length) row[@"groupLabel"]=[NSString stringWithFormat:@"%@ · %@",[group[@"home"] boolValue] ? @"本方" : @"主播",owner];
-        else row[@"groupLabel"]=[group[@"id"] length] ? [@"主播 UID " stringByAppendingString:group[@"id"]] : @"主播归属待确认";
-        if (!DY778LAText(row[@"sourceLabel"]).length) { NSMutableDictionary *copy=[row mutableCopy]; copy[@"sourceLabel"]=noBattle ? @"房间贡献" : @"本场 PK"; row=copy; }
+        else row[@"groupLabel"]=[group[@"id"] length] ? [@"主播 UID " stringByAppendingString:group[@"id"]] : @"主播歸屬待確認";
+        if (!DY778LAText(row[@"sourceLabel"]).length) { NSMutableDictionary *copy=[row mutableCopy]; copy[@"sourceLabel"]=noBattle ? @"房間貢獻" : @"本場 PK"; row=copy; }
         NSArray *key=@[self.displayTeams[path.section][@"id"],row[@"uid"]];
         if (DY778LAPKContributionPending(row[@"contribution"],receiving,[self.scoreDeadlines[key] doubleValue],now)) {
             NSMutableDictionary *copy=[row mutableCopy]; copy[@"pending"]=@YES; row=copy;
         }
         [(DY778LAContributorCell *)cell setGrouped:YES last:(NSUInteger)path.row+1==members.count];
         [(DY778LAContributorCell *)cell bind:row avatarURLs:row[@"avatarURLs"] rank:DY778LAIdentifier(row[@"rank"]) ?: [@(path.row+1) stringValue] pk:[row[@"source"] isEqual:@"pk_contribution"]];
-        cell.accessibilityHint=@"点按查看该观众已记录的礼物明细"; return;
+        cell.accessibilityHint=@"點按查看該觀眾已記錄的禮物明細"; return;
     }
     BOOL waiting=now<self.rosterDeadline;
     BOOL loading=(noBattle ? self.audienceLoading : receiving && waiting);
     NSString *message=self.roomStatus ?: (noBattle ? self.audienceStatus : receiving ?
-        (loading ? @"正在等待本场名单，收到后自动显示" : @"尚未收到该主播的本场名单；新数据到达后自动显示") : self.push.status);
+        (loading ? @"正在等待本場名單，收到後自動顯示" : @"尚未收到該主播的本場名單；新資料到達後自動顯示") : self.push.status);
     [(DY778LAStateCell *)cell setGrouped:YES last:YES];
-    [(DY778LAStateCell *)cell setTitle:loading ? @"正在加载贡献名单" : self.push.battleFinished ? @"本场未收到贡献名单" : @"暂无可显示的成员" detail:message ?: @"收到名单后会自动显示" loading:loading];
+    [(DY778LAStateCell *)cell setTitle:loading ? @"正在載入貢獻名單" : self.push.battleFinished ? @"本場未收到貢獻名單" : @"暫無可顯示的成員" detail:message ?: @"收到名單後會自動顯示" loading:loading];
 }
 @end

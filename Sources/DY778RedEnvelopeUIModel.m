@@ -232,10 +232,10 @@ BOOL DY778REPageStateIsDecisive(DY778REPageState state, NSUInteger claimTargets,
 
 NSString *DY778REPageStatusText(DY778REPageState state) {
     switch (state) {
-        case DY778REPageWon: return @"已中奖，请查看官方奖励详情";
-        case DY778REPageMissed: return @"本次未中奖";
-        case DY778REPageEmpty: return @"红包已抢光";
-        case DY778REPageWaiting: return @"已抢 · 等待开奖";
+        case DY778REPageWon: return @"已中獎，請查看官方獎勵詳情";
+        case DY778REPageMissed: return @"本次未中獎";
+        case DY778REPageEmpty: return @"紅包已搶光";
+        case DY778REPageWaiting: return @"已搶 · 等待開獎";
         default: return nil;
     }
 }
@@ -336,16 +336,16 @@ NSString *DY778RECostNotice(const DY778REEntry *entry, NSDictionary *receipt, BO
         [[receipt objectForKey:@"consumedGiftId"] longLongValue]>0 &&
         [gift isKindOfClass:NSString.class] && gift.length) {
         if (verified) *verified=YES;
-        return [NSString stringWithFormat:@"红包参与成功 · 已花费 1 钻石（%@ × 1）",gift];
+        return [NSString stringWithFormat:@"紅包參與成功 · 已花費 1 鑽石（%@ × 1）",gift];
     }
-    return entry->submittedOneDiamond && entry->participationConfirmed ? @"红包参与成功 · 本次需 1 钻石，扣费待确认" : nil;
+    return entry->submittedOneDiamond && entry->participationConfirmed ? @"紅包參與成功 · 本次需 1 鑽石，扣費待確認" : nil;
 }
 
 NSString *DY778REProgressText(NSUInteger grabbed, NSUInteger total, NSUInteger conditional) {
     total=MIN(total,DY778RE_CAPACITY); grabbed=MIN(grabbed,total); conditional=MIN(conditional,total-grabbed);
-    if (!total) return @"等待新红包";
-    NSString *text=[NSString stringWithFormat:@"已抢 %lu/%lu 个红包",(unsigned long)grabbed,(unsigned long)total];
-    return conditional ? [text stringByAppendingFormat:@" · %lu 个需条件已跳过",(unsigned long)conditional] : text;
+    if (!total) return @"等待新紅包";
+    NSString *text=[NSString stringWithFormat:@"已搶 %lu/%lu 個紅包",(unsigned long)grabbed,(unsigned long)total];
+    return conditional ? [text stringByAppendingFormat:@" · %lu 個需條件已跳過",(unsigned long)conditional] : text;
 }
 
 NSString *DY778REManualClaimBox(id target, NSString *event, NSSet<NSString *> *knownIDs) {

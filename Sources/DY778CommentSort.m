@@ -314,26 +314,26 @@ static UIViewController *DYCSListController(UIViewController *root) {
     DY778ApplyCommentSortAppearance(self.button,mode);
     DY778ApplyButtonAsset(self.button,DY778SortButtonAssetKey(DY778InterfaceStyle()));
     if (![key isEqual:self.menuKey]) {
-        self.button.accessibilityValue=[@{@"default":@"默认",@"popular":@"点赞最多",@"newest":@"时间最近",@"replies":@"回复最多",@"media":@"图片实况"} objectForKey:mode];
+        self.button.accessibilityValue=[@{@"default":@"預設",@"popular":@"點讚最多",@"newest":@"時間最近",@"replies":@"回覆最多",@"media":@"圖片實況"} objectForKey:mode];
         self.menuKey=key; NSMutableArray *actions=[NSMutableArray new];
-        NSArray *options=@[@[@"popular",@"点赞最多",@"hand.thumbsup"],@[@"replies",@"回复最多",@"bubble.left.and.bubble.right"],@[@"newest",@"时间最近",@"clock"],@[@"media",@"图片实况",@"photo.on.rectangle"],@[@"default",@"恢复默认",@"arrow.uturn.backward"]];
+        NSArray *options=@[@[@"popular",@"點讚最多",@"hand.thumbsup"],@[@"replies",@"回覆最多",@"bubble.left.and.bubble.right"],@[@"newest",@"時間最近",@"clock"],@[@"media",@"圖片實況",@"photo.on.rectangle"],@[@"default",@"恢復預設",@"arrow.uturn.backward"]];
         __weak DY778CommentSortPanel *weak=self; __weak DY778CommentSortSession *weakState=state;
         for (NSArray *option in options) {
             UIAction *action=[UIAction actionWithTitle:option[1] image:DY778CommentSortSymbol(option[2]) identifier:nil handler:^(__unused UIAction *a) {
                 DY778CommentSortSession *current=weakState;
                 if (!DY778Bool(@"comments.sortEnabled") || !weak.owner.viewIfLoaded.window || !work.length || !current.supported || ![current.work isEqual:work]) return;
                 DYCSSaveMode(work,option[0]); DYCSApply(current); weak.menuKey=nil; [weak layout];
-                if (!current.eligible) DY778Toast(@"当前列表暂无可排序的评论");
+                if (!current.eligible) DY778Toast(@"目前列表暫無可排序的評論");
             }];
             action.state=[mode isEqual:option[0]] ? UIMenuElementStateOn : UIMenuElementStateOff;
             if (!work.length) action.attributes=UIMenuElementAttributesDisabled;
             [actions addObject:action];
         }
-        [actions addObject:[UIAction actionWithTitle:@"排序按钮外观…" image:DY778CommentSortSymbol(@"paintbrush") identifier:nil handler:^(__unused UIAction *action) {
+        [actions addObject:[UIAction actionWithTitle:@"排序按鈕外觀…" image:DY778CommentSortSymbol(@"paintbrush") identifier:nil handler:^(__unused UIAction *action) {
             UIViewController *owner=weak.owner;
             if (owner.viewIfLoaded.window) DY778PresentCommentSortAppearanceEditor(owner);
         }]];
-        self.button.menu=[UIMenu menuWithTitle:@"已加载评论 · 图片与实况优先" children:actions];
+        self.button.menu=[UIMenu menuWithTitle:@"已載入評論 · 圖片與實況優先" children:actions];
     }
 }
 @end
@@ -478,6 +478,6 @@ void DY778InstallCommentSort(void) {
         if (DY778Hook(list,selector,replacement,&original)) [DYCSHooks addObject:name]; else imp_removeBlock(replacement);
     }
 
-    DY778RecordHook(@"评论排序 / 列表",[DYCSHooks containsObject:@"sections"]);
-    DY778RecordHook(@"评论排序 / 入口",container && [DYCSHooks containsObject:[NSString stringWithFormat:@"%@/viewDidLayoutSubviews",NSStringFromClass(container)]]);
+    DY778RecordHook(@"評論排序 / 列表",[DYCSHooks containsObject:@"sections"]);
+    DY778RecordHook(@"評論排序 / 入口",container && [DYCSHooks containsObject:[NSString stringWithFormat:@"%@/viewDidLayoutSubviews",NSStringFromClass(container)]]);
 }

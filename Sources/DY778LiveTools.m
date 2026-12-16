@@ -83,7 +83,7 @@ BOOL DY778LiveToolsGuardAuthenticatedAction(__unused NSString *action) {
         CFTimeInterval now = CACurrentMediaTime();
         if (now - DY778LiveToolsLastAuthFeedback < .45) return;
         DY778LiveToolsLastAuthFeedback = now;
-        DY778ShowToast(@"liveTools", DY778LiveIdentityBlocksAutomation() ? @"直播身份尚未确认，互动操作已暂停" : @"当前为游客身份，暂不支持此操作", NO, NO);
+        DY778ShowToast(@"liveTools", DY778LiveIdentityBlocksAutomation() ? @"直播身份尚未確認，互動操作已暫停" : @"目前為遊客身份，暫不支援此操作", NO, NO);
         UIImpactFeedbackGenerator *feedback = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
         [feedback prepare];
         [feedback impactOccurred];
@@ -184,80 +184,80 @@ static BOOL DY778LiveToolsFragmentCanSend(id fragment) {
 }
 
 static void DY778LiveToolsSendComment(id self, SEL cmd, id text, id context, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"评论")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"評論")) return;
     ((void (*)(id, SEL, id, id, id))DY778LiveToolsOriginalSendComment)(self, cmd, text, context, completion);
 }
 
 static void DY778LiveToolsSendBarrage(id self, SEL cmd, id text, id context, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"弹幕")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"彈幕")) return;
     ((void (*)(id, SEL, id, id, id))DY778LiveToolsOriginalSendBarrage)(self, cmd, text, context, completion);
 }
 
 static void DY778LiveToolsSendBarrageTrack(id self, SEL cmd, id text, id track, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"弹幕")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"彈幕")) return;
     ((void (*)(id, SEL, id, id, id))DY778LiveToolsOriginalSendBarrageTrack)(self, cmd, text, track, completion);
 }
 
 static void DY778LiveToolsSendCommentWithTrack(id self, SEL cmd, id text, long long enterSource,
                                                id requestSource, id trackParams, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"评论")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"評論")) return;
     ((void (*)(id, SEL, id, long long, id, id, id))DY778LiveToolsOriginalSendCommentWithTrack)(self, cmd,
         text, enterSource, requestSource, trackParams, completion);
 }
 
 static void DY778LiveToolsSendCommentWithContext(id self, SEL cmd, id context, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"评论")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"評論")) return;
     ((void (*)(id, SEL, id, id))DY778LiveToolsOriginalSendCommentWithContext)(self, cmd, context, completion);
 }
 
 static void DY778LiveToolsSendBarrageWithContext(id self, SEL cmd, id context, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"弹幕")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"彈幕")) return;
     ((void (*)(id, SEL, id, id))DY778LiveToolsOriginalSendBarrageWithContext)(self, cmd, context, completion);
 }
 
 static void DY778LiveToolsModuleSendGift(id self, SEL cmd, id params, long long diamondCount, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, long long, id))DY778LiveToolsOriginalModuleSendGift)(self, cmd, params, diamondCount, completion);
 }
 
 static void DY778LiveToolsModuleAdapterSendGift(id self, SEL cmd, id params, long long diamondCount, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, long long, id))DY778LiveToolsOriginalModuleAdapterSendGift)(self, cmd,
         params, diamondCount, completion);
 }
 
 static void DY778LiveToolsGiftSend0(id self, SEL cmd, id gift) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id))DY778LiveToolsOriginalGiftSend0)(self, cmd, gift);
 }
 
 static void DY778LiveToolsGiftSend1(id self, SEL cmd, id gift, unsigned long long count) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, unsigned long long))DY778LiveToolsOriginalGiftSend1)(self, cmd, gift, count);
 }
 
 static void DY778LiveToolsGiftSend2(id self, SEL cmd, id gift, unsigned long long count, id extraTrack) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, unsigned long long, id))DY778LiveToolsOriginalGiftSend2)(self, cmd,
         gift, count, extraTrack);
 }
 
 static void DY778LiveToolsGiftSend3(id self, SEL cmd, id gift, unsigned long long count, id toUser, id extraTrack) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, unsigned long long, id, id))DY778LiveToolsOriginalGiftSend3)(self, cmd,
         gift, count, toUser, extraTrack);
 }
 
 static void DY778LiveToolsGiftSend4(id self, SEL cmd, id gift, unsigned long long count, id toUser, id params,
                                     id extraTrack, id success, id error) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, unsigned long long, id, id, id, id, id))DY778LiveToolsOriginalGiftSend4)(self, cmd,
         gift, count, toUser, params, extraTrack, success, error);
 }
 
 static void DY778LiveToolsGiftStoreSend(id self, SEL cmd, id gift, unsigned long long count, id toUser, id params,
                                         id extraTrack, id success, id error) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, unsigned long long, id, id, id, id, id))DY778LiveToolsOriginalGiftStoreSend)(self, cmd,
         gift, count, toUser, params, extraTrack, success, error);
 }
@@ -265,49 +265,49 @@ static void DY778LiveToolsGiftStoreSend(id self, SEL cmd, id gift, unsigned long
 static void DY778LiveToolsGiftStoreSendConfig(id self, SEL cmd, id gift, id config, long long count,
                                               long long sendType, unsigned long long sendScene, id traceTool,
                                               id extraParams, id callback) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"送礼")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"送禮")) return;
     ((void (*)(id, SEL, id, id, long long, long long, unsigned long long, id, id, id))DY778LiveToolsOriginalGiftStoreSendConfig)(self,
         cmd, gift, config, count, sendType, sendScene, traceTool, extraParams, callback);
 }
 
 static void DY778LiveToolsLiveLogin0(id self, SEL cmd, id userInfo) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id))DY778LiveToolsOriginalLiveLogin0)(self, cmd, userInfo);
 }
 
 static void DY778LiveToolsLiveLogin1(id self, SEL cmd, id userInfo, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id, id))DY778LiveToolsOriginalLiveLogin1)(self, cmd, userInfo, completion);
 }
 
 static void DY778LiveToolsLiveLogin2(id self, SEL cmd, id userInfo, BOOL fifa, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id, BOOL, id))DY778LiveToolsOriginalLiveLogin2)(self, cmd, userInfo, fifa, completion);
 }
 
 static void DY778LiveToolsLiveLogin3(id self, SEL cmd, id userInfo, id themeID, id loginDesc, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id, id, id, id))DY778LiveToolsOriginalLiveLogin3)(self, cmd,
         userInfo, themeID, loginDesc, completion);
 }
 
 static void DY778LiveToolsUserLogin0(id self, SEL cmd, id userInfo) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id))DY778LiveToolsOriginalUserLogin0)(self, cmd, userInfo);
 }
 
 static void DY778LiveToolsUserLogin1(id self, SEL cmd, id userInfo, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id, id))DY778LiveToolsOriginalUserLogin1)(self, cmd, userInfo, completion);
 }
 
 static void DY778LiveToolsUserLogin2(id self, SEL cmd, id userInfo, BOOL fifa, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id, BOOL, id))DY778LiveToolsOriginalUserLogin2)(self, cmd, userInfo, fifa, completion);
 }
 
 static void DY778LiveToolsUserLogin3(id self, SEL cmd, id userInfo, id themeID, id loginDesc, id completion) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"登录")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"登入")) return;
     ((void (*)(id, SEL, id, id, id, id))DY778LiveToolsOriginalUserLogin3)(self, cmd,
         userInfo, themeID, loginDesc, completion);
 }
@@ -334,7 +334,7 @@ static id DY778LiveToolsCommentContext(NSString *text) {
 }
 
 static BOOL DY778LiveToolsSendText(id fragment, NSString *text) {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"弹幕")) return NO;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"彈幕")) return NO;
     if (!fragment || !text.length) return NO;
     id context = DY778LiveToolsCommentContext(text);
     if (!context) return NO;
@@ -598,7 +598,7 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
         !self.guestNoticePending && ![self.guestNoticeRoomID isEqualToString:self.roomID]) {
         self.guestNoticePending=YES;
         NSString *room=[self.roomID copy]; __weak typeof(self) weakSelf=self;
-        DY778ShowToastInWindow(@"liveGuestEntry",@"已以游客身份进入 · 评论、送礼、福袋和红包等互动暂不可用",
+        DY778ShowToastInWindow(@"liveGuestEntry",@"已以遊客身份進入 · 評論、送禮、福袋和紅包等互動暫不可用",
             self.owner.viewIfLoaded.window,^BOOL {
                 DY778LiveToolsState *state=weakSelf;
                 BOOL valid=state && [room isEqualToString:state.roomID] && DY778LiveToolsOwnerIsCurrent(state.owner,room) &&
@@ -631,7 +631,7 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
         self.gesture.cancelsTouchesInView = YES;
         self.gesture.allowableMovement = 18;
         self.gesture.delegate = self;
-        self.gesture.accessibilityLabel = @"双指长按打开定时弹幕";
+        self.gesture.accessibilityLabel = @"雙指長按開啟定時彈幕";
         [root addGestureRecognizer:self.gesture];
     }
     if (DY778Bool(@"liveTools.floatingEntry")) {
@@ -640,11 +640,11 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
             self.entryButton.positionKey=@"liveTools.schedulerPosition";
             self.entryButton.defaultPosition=CGPointMake(0,.45);
             self.entryButton.symbol.image=[UIImage systemImageNamed:@"clock.badge.checkmark"];
-            self.entryButton.accessibilityLabel=@"直播定时弹幕";
+            self.entryButton.accessibilityLabel=@"直播定時彈幕";
             [self.entryButton addTarget:self action:@selector(openEditor) forControlEvents:UIControlEventTouchUpInside];
         }
         if (self.entryButton.superview!=root) [root addSubview:self.entryButton];
-        self.entryButton.detail.text=self.scheduleActive ? @"发送中" : @"弹幕";
+        self.entryButton.detail.text=self.scheduleActive ? @"傳送中" : @"彈幕";
         self.entryButton.hidden=DY778LiveOverlaysHidden(root) || !DY778LiveToolsOwnerIsCurrent(self.owner,self.roomID) || !DY778LiveOverlayTouchAllowed(self.owner,nil);
         [self.entryButton setNeedsLayout]; [self.entryButton fitInParent];
         [root bringSubviewToFront:self.entryButton];
@@ -652,7 +652,7 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
 }
 
 - (void)openEditor {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"定时弹幕")) {
+    if (DY778LiveToolsGuardAuthenticatedAction(@"定時彈幕")) {
         [self stopSchedule];
         return;
     }
@@ -686,7 +686,7 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
 }
 
 - (void)startScheduleWithText:(NSString *)text interval:(NSTimeInterval)interval {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"定时弹幕")) {
+    if (DY778LiveToolsGuardAuthenticatedAction(@"定時彈幕")) {
         [self stopSchedule];
         return;
     }
@@ -697,7 +697,7 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
         !account.length || [account isEqualToString:@"0"] ||
         !DY778LiveToolsRoomMatches(self.roomID.UTF8String, currentRoom.UTF8String) ||
         !DY778LiveToolsFragmentForRoom(self.roomID)) {
-        DY778ShowToast(@"liveTools", @"当前房间或评论通道尚未就绪，请稍后再试", NO, NO);
+        DY778ShowToast(@"liveTools", @"目前房間或評論通道尚未就緒，請稍後再試", NO, NO);
         return;
     }
     self.accountID = account;
@@ -725,7 +725,7 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
     }];
     self.timer.tolerance = MIN(3, self.scheduleInterval * .08);
     [NSRunLoop.mainRunLoop addTimer:self.timer forMode:NSRunLoopCommonModes];
-    DY778ShowToast(@"liveTools", [NSString stringWithFormat:@"定时弹幕已启动 · 每 %@", [self intervalText:self.scheduleInterval]], NO, NO);
+    DY778ShowToast(@"liveTools", [NSString stringWithFormat:@"定時彈幕已啟動 · 每 %@", [self intervalText:self.scheduleInterval]], NO, NO);
 }
 
 - (NSString *)intervalText:(NSTimeInterval)interval {
@@ -758,12 +758,12 @@ static BOOL DY778LiveToolsThreeFingerGesture(UIGestureRecognizer *gesture) {
     }
     if (!fragment || index>=presets.count || !DY778LiveToolsSendText(fragment, presets[index])) {
         [self stopSchedule];
-        DY778ShowToast(@"liveTools", @"评论通道不可用，定时任务已停止", NO, NO);
+        DY778ShowToast(@"liveTools", @"評論通道不可用，定時任務已停止", NO, NO);
         return;
     }
     self.scheduleIndex=index;
     self.sentCount += 1;
-    DY778ShowToast(@"liveTools", @"已提交定时弹幕", NO, NO);
+    DY778ShowToast(@"liveTools", @"已提交定時彈幕", NO, NO);
     UIImpactFeedbackGenerator *feedback = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
     [feedback impactOccurred];
 }
@@ -916,7 +916,7 @@ static void DY778LiveToolsInstallMethod(NSString *className, NSString *selectorN
     if (!DY778LiveToolsValidSignature(cls, selector, result, arguments)) return;
     BOOL installed = DY778Hook(cls, selector, replacement, original);
     if (installed) [DY778LiveToolsInstalledHooks addObject:key];
-    DY778RecordHook([@"直播间工具 / " stringByAppendingString:key], installed);
+    DY778RecordHook([@"直播間工具 / " stringByAppendingString:key], installed);
 }
 
 static void DY778LiveToolsInstallGuestEntryHooks(void) {

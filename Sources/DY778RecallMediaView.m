@@ -158,15 +158,15 @@ static UIImage *DY778DecodePreview(NSData *data) {
     self.messageButton.hidden = !canLocate || self.messageFallback;
     NSString *symbol = [kind isEqual:@"audio"] ? @"waveform" : ([kind isEqual:@"video"] ? @"play.rectangle" : @"photo");
     self.preview.image = nil; self.placeholder.image = [UIImage systemImageNamed:work ? @"play.rectangle" : symbol]; self.placeholder.hidden = NO; self.preview.hidden = !work && !self.selectedMedia && !canLocate;
-    [self.openButton setTitle:self.originalAvailable ? @"在抖音打开原作品 ›" : ([kind isEqual:@"video"] ? @"播放视频" : ([kind isEqual:@"audio"] ? @"播放语音" : ([kind isEqual:@"image"] ? @"查看图片" : @"查看附件"))) forState:UIControlStateNormal];
+    [self.openButton setTitle:self.originalAvailable ? @"在抖音開啟原作品 ›" : ([kind isEqual:@"video"] ? @"播放影片" : ([kind isEqual:@"audio"] ? @"播放語音" : ([kind isEqual:@"image"] ? @"查看圖片" : @"查看附件"))) forState:UIControlStateNormal];
     if (self.messageFallback) [self.openButton setTitle:@"在聊天中查看 ›" forState:UIControlStateNormal];
     self.openButton.hidden = !self.originalAvailable && !self.selectedMedia && !canLocate;
-    self.statusLabel.text = self.originalAvailable ? @"保留分享时的信息" : (work ? @"未取得原作品编号" : (self.selectedMedia ? @"" : @"已保留卡片信息"));
+    self.statusLabel.text = self.originalAvailable ? @"保留分享時的資訊" : (work ? @"未取得原作品編號" : (self.selectedMedia ? @"" : @"已保留卡片資訊"));
     if ([kind isEqual:@"audio"] && !work) {
         self.previewHeight.constant = 56; self.preview.hidden = NO; self.previewURLs = @[];
         NSString *path = self.selectedMedia[@"sourcePath"] ?: self.selectedMedia[@"cachedPath"];
         BOOL local = [path isKindOfClass:NSString.class] && [NSFileManager.defaultManager isReadableFileAtPath:path];
-        self.statusLabel.text = local ? @"可播放抖音现有的本地音频" : (self.messageFallback ? @"点击定位原消息，在聊天中播放" : @"播放使用当前有效的音频地址");
+        self.statusLabel.text = local ? @"可播放抖音現有的本地音訊" : (self.messageFallback ? @"點擊定位原訊息，在聊天中播放" : @"播放使用目前有效的音訊地址");
         return;
     }
     NSMutableOrderedSet *urls = [NSMutableOrderedSet orderedSet];
@@ -191,7 +191,7 @@ static UIImage *DY778DecodePreview(NSData *data) {
                 typeof(self) self = weakSelf; if (!self || self.generation != generation || ![self.record[@"account"] isEqual:DY778CurrentAccountID()]) return;
                 self.videoPreview = nil;
                 if (!preview) { [self loadPreviewAtIndex:0 generation:generation]; return; }
-                self.preview.image = preview; self.placeholder.hidden = YES; [self.spinner stopAnimating]; self.statusLabel.text = @"视频预览 · 点按播放";
+                self.preview.image = preview; self.placeholder.hidden = YES; [self.spinner stopAnimating]; self.statusLabel.text = @"影片預覽 · 點按播放";
             });
         }];
     } else [self loadPreviewAtIndex:0 generation:self.generation];
@@ -201,8 +201,8 @@ static UIImage *DY778DecodePreview(NSData *data) {
     if (index >= self.previewURLs.count || index >= 12) {
         [self.spinner stopAnimating]; self.placeholder.hidden = NO;
         UIImage *nativeImage = DY778ArchivePreviewImage(self.record);
-        if (nativeImage) { self.preview.image = nativeImage; self.placeholder.hidden = YES; self.statusLabel.text = @"聊天中的媒体预览"; return; }
-        self.statusLabel.text = self.originalAvailable ? @"封面暂不可用 · 可打开原作品" : @"预览暂不可用 · 可在聊天中查看";
+        if (nativeImage) { self.preview.image = nativeImage; self.placeholder.hidden = YES; self.statusLabel.text = @"聊天中的媒體預覽"; return; }
+        self.statusLabel.text = self.originalAvailable ? @"封面暫不可用 · 可開啟原作品" : @"預覽暫不可用 · 可在聊天中查看";
         if (!self.originalAvailable && [@[@"image", @"video"] containsObject:self.record[@"card"][@"kind"] ?: @""] && DY778ArchiveCanLocate(self.record)) {
             self.messageFallback = YES; self.messageButton.hidden = YES; [self.openButton setTitle:@"在聊天中查看 ›" forState:UIControlStateNormal];
         }
@@ -212,22 +212,22 @@ static UIImage *DY778DecodePreview(NSData *data) {
     NSString *cacheKey = [NSString stringWithFormat:@"%@|%@", self.record[@"account"] ?: @"", url.absoluteString];
     static NSCache *images; static dispatch_once_t once; dispatch_once(&once, ^{ images = [NSCache new]; images.totalCostLimit = 24 * 1024 * 1024; });
     UIImage *cached = [images objectForKey:cacheKey];
-    if (cached) { self.preview.image = cached; self.placeholder.hidden = YES; [self.spinner stopAnimating]; self.statusLabel.text = self.originalAvailable ? @"保留分享时的信息" : @"已加载预览"; return; }
+    if (cached) { self.preview.image = cached; self.placeholder.hidden = YES; [self.spinner stopAnimating]; self.statusLabel.text = self.originalAvailable ? @"保留分享時的資訊" : @"已載入預覽"; return; }
     [self.spinner startAnimating]; self.placeholder.hidden = YES;
-    self.statusLabel.text = self.originalAvailable ? @"正在加载封面…" : @"正在加载预览…";
+    self.statusLabel.text = self.originalAvailable ? @"正在載入封面…" : @"正在載入預覽…";
     self.loader = [DY778PreviewLoader new]; __weak typeof(self) weakSelf = self;
     [self.loader load:url completion:^(UIImage *loaded) {
         typeof(self) self = weakSelf; if (!self || self.generation != generation || ![self.record[@"account"] isEqual:DY778CurrentAccountID()]) return;
         if (!loaded) { [self loadPreviewAtIndex:index + 1 generation:generation]; return; }
         [images setObject:loaded forKey:cacheKey cost:(NSUInteger)(loaded.size.width * loaded.size.height * loaded.scale * loaded.scale * 4 * MAX(1, loaded.images.count))];
         [self.spinner stopAnimating]; self.preview.image = loaded; self.placeholder.hidden = YES;
-        self.statusLabel.text = self.originalAvailable ? @"保留分享时的信息" : @"已加载预览";
+        self.statusLabel.text = self.originalAvailable ? @"保留分享時的資訊" : @"已載入預覽";
     }];
 }
 
 - (void)openChat { if (self.openMessage) self.openMessage(); }
 - (void)open {
-    if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { DY778Toast(@"账号已切换，请重新打开记录"); return; }
+    if (![self.record[@"account"] isEqual:DY778CurrentAccountID()]) { DY778Toast(@"帳號已切換，請重新開啟記錄"); return; }
     if (self.originalAvailable && self.openOriginal) self.openOriginal();
     else if (self.messageFallback) [self openChat];
     else if (self.openMedia && self.selectedMedia) self.openMedia(self.selectedMedia);

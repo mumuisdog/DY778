@@ -59,7 +59,7 @@
         [_stopButton setTitle:@"停止" forState:UIControlStateNormal];
         _stopButton.titleLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
         _stopButton.tintColor = UIColor.whiteColor; _stopButton.hidden = YES;
-        _stopButton.accessibilityLabel = @"停止当前清理";
+        _stopButton.accessibilityLabel = @"停止目前清理";
         [_stopButton setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
         [_stopButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
         NSLayoutConstraint *stopWidth = [_stopButton.widthAnchor constraintGreaterThanOrEqualToConstant:36];
@@ -336,7 +336,7 @@ static void DY778PresentToast(NSString *channel, NSString *preferenceChannel, NS
         else [card.spinner stopAnimating];
         BOOL roomRoute=[channel isEqualToString:@"liveRoomRoute"];
         [card.stopButton setTitle:roomRoute ? @"取消" : @"停止" forState:UIControlStateNormal];
-        card.stopButton.accessibilityLabel=roomRoute ? @"取消本次直播间跳转" : @"停止当前操作";
+        card.stopButton.accessibilityLabel=roomRoute ? @"取消本次直播間跳轉" : @"停止目前操作";
         [window bringSubviewToFront:DY778ToastHost];
         if (didShow) didShow();
         if (DY778Toasts[channel] != card) return;
@@ -475,10 +475,10 @@ void DY778DismissProgressToast(NSString *channel, NSString *token) {
 void DY778ShowSpeedToast(NSString *token, double rate) {
     if (!token.length) return;
     char label[16]; DY778PlaybackRateLabel(label,sizeof(label),rate);
-    DY778PresentToast(@"playback",@"playback",[NSString stringWithFormat:@"%s 快进中",label],NO,NO,token,0,nil,nil,NO,NO,nil,nil,nil,nil);
+    DY778PresentToast(@"playback",@"playback",[NSString stringWithFormat:@"%s 快進中",label],NO,NO,token,0,nil,nil,NO,NO,nil,nil,nil,nil);
 }
 void DY778ShowSpeedResultToast(BOOL locked, double rate) {
-    NSString *message = locked ? [NSString stringWithFormat:@"已固定 %g 倍速", DY778PlaybackRate(rate)] : @"已恢复原倍速";
+    NSString *message = locked ? [NSString stringWithFormat:@"已固定 %g 倍速", DY778PlaybackRate(rate)] : @"已恢復原倍速";
     DY778PresentToast(@"playback",@"playback",message,NO,NO,nil,2,nil,nil,NO,NO,nil,nil,nil,nil);
 }
 void DY778DismissSpeedToast(NSString *token) {

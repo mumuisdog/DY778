@@ -12,7 +12,7 @@ static atomic_uint_fast64_t DY778APGeneration=1, DY778APGrant, DY778APDeadline, 
 static atomic_bool DY778APInterrupted, DY778APMediaLost, DY778APInactive, DY778APRegistration;
 static NSHashTable *DY778APCreationPages;
 static __weak id DY778APCurrent;
-static NSString *DY778APReason=@"等待前台视频或非互动直播";
+static NSString *DY778APReason=@"等待前景影片或非互動直播";
 @interface DY778APOwner : NSObject { @public atomic_bool released; }
 @property(nonatomic,weak) id owner;
 @property(nonatomic) BOOL displayed;
@@ -66,8 +66,8 @@ static BOOL DY778APReconcileTimer(void) {
         [DY778APTimer invalidate];DY778APTimer=nil;
         atomic_store_explicit(&DY778APGrant,0,memory_order_release);
         DY778APCurrent=nil;
-        DY778APReason=DY778APOwnerOverflow ? @"可见播放器过多，本次启动保持原声" :
-            !enabled ? @"声音增强已关闭" : !active ? @"非前台，声音增强旁路" : @"等待前台视频或非互动直播";
+        DY778APReason=DY778APOwnerOverflow ? @"可見播放器過多，本次啟動保持原聲" :
+            !enabled ? @"聲音增強已關閉" : !active ? @"非前景，聲音增強旁路" : @"等待前景影片或非互動直播";
         return NO;
     }
     if (!DY778APTimer) {
@@ -224,7 +224,7 @@ static void DY778APRefresh(void) {
     uint64_t generation=atomic_load_explicit(&DY778APGeneration,memory_order_acquire);
     AVAudioSession *session=AVAudioSession.sharedInstance;
     UIApplication *app=UIApplication.sharedApplication;
-    NSString *reason=@"等待视频或直播恢复播放";
+    NSString *reason=@"等待影片或直播恢復播放";
     BOOL safe=!DY778APCreationPages.allObjects.count && app.applicationState==UIApplicationStateActive &&
         !atomic_load_explicit(&DY778APInactive,memory_order_acquire) &&
         !atomic_load_explicit(&DY778APInterrupted,memory_order_acquire) &&
@@ -241,7 +241,7 @@ static void DY778APRefresh(void) {
         UIView *view=DY778APConsumerView(owner,&identity); UIWindow *window=view.window;
 
         if (!view) continue;
-        reason=@"播放器所在窗口未激活或画面不可见";
+        reason=@"播放器所在視窗未啟用或畫面不可見";
         if (!window || !window.isKeyWindow || !DY778APVisible(view,window) ||
             ![app.windows containsObject:window] ||
             (window.windowScene && window.windowScene.activationState!=UISceneActivationStateForegroundActive)) continue;
@@ -256,17 +256,17 @@ static void DY778APRefresh(void) {
             safeWindow=@(!obscured && !DY778APForbidden(window.rootViewController,window,0,&budget,NULL));
             [windowSafety setObject:safeWindow forKey:window];
         }
-        if (!safeWindow.boolValue) { reason=@"其他窗口或页面遮挡，暂时保留原声"; continue; }
+        if (!safeWindow.boolValue) { reason=@"其他視窗或頁面遮擋，暫時保留原聲"; continue; }
         record.evidence=generation;
-        if (selected && selectedPlayback!=identity) { selected=nil;reason=@"多个消费播放器同时活动，保守旁路";break; }
+        if (selected && selectedPlayback!=identity) { selected=nil;reason=@"多個消費播放器同時活動，保守旁路";break; }
 
         selected=owner;selectedPlayback=identity;
     }
     if (!selected) {
         atomic_store_explicit(&DY778APGrant,0,memory_order_release);
         DY778APCurrent=nil;
-        DY778APReason=safe ? reason : DY778APCreationPages.allObjects.count ? @"拍摄、草稿或编辑中，保留原声" :
-            session.otherAudioPlaying ? @"检测到其他音频，保留原声" : @"音频会话暂不适合增强";
+        DY778APReason=safe ? reason : DY778APCreationPages.allObjects.count ? @"拍攝、草稿或編輯中，保留原聲" :
+            session.otherAudioPlaying ? @"檢測到其他音訊，保留原聲" : @"音訊會話暫不適合增強";
         return;
     }
     if (generation!=atomic_load_explicit(&DY778APGeneration,memory_order_acquire)) return;
@@ -279,7 +279,7 @@ static void DY778APRefresh(void) {
         generation=next;DY778APCurrent=selectedPlayback;
     }
     atomic_store_explicit(&DY778APRegistration,true,memory_order_release);
-    DY778APReason=DY778APClass(selected,@"IESLivePlayerController") ? @"前台直播正在播放" : @"前台视频正在播放";
+    DY778APReason=DY778APClass(selected,@"IESLivePlayerController") ? @"前景直播正在播放" : @"前景影片正在播放";
     atomic_store_explicit(&DY778APDeadline,DY778APNow()+250000000ull,memory_order_release);
     atomic_store_explicit(&DY778APGrant,generation,memory_order_release);
 }
@@ -460,6 +460,6 @@ void DY778InstallAudioPlaybackScope(void) {
     });
 }
 NSString *DY778AudioPlaybackScopeStatus(void) {
-    if (!NSThread.isMainThread) return DY778AudioPlaybackScopeToken() ? @"消费播放已授权" : @"消费播放旁路";
+    if (!NSThread.isMainThread) return DY778AudioPlaybackScopeToken() ? @"消費播放已授權" : @"消費播放旁路";
     DY778APRefresh();return DY778APReason;
 }

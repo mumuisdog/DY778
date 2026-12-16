@@ -651,7 +651,7 @@ static void DY778StatsProfileRefresh(id self, SEL selector, unsigned long long t
         if (DY778DisplayStatsShouldResetOnPull(DY778Bool(DY778StatsEnabledKey), YES, type, ownHomepage,
                 DY778DisplayStatsSameAccount(YES, owner.UTF8String, account.UTF8String), config.count) && DY778StatsSaveConfig(account, @{})) {
             frame->restored = YES;
-            DY778SuccessToast(@"已恢复当前账号的全部数字");
+            DY778SuccessToast(@"已恢復目前帳號的全部數字");
         }
     }
     DY778StatsOriginalProfileRefresh(self, selector, type, completion);
@@ -724,8 +724,8 @@ static NSArray<NSString *> *DY778StatsVideoFields(void) {
     return @[@"diggCount", @"commentCount", @"favoriteCount", @"shareCount", @"playCount"];
 }
 static NSString *DY778StatsTitle(NSString *field) {
-    return @{@"praise": @"获赞数", @"mutual": @"互关数", @"follow": @"关注数", @"fans": @"粉丝数",
-        @"diggCount": @"点赞数", @"commentCount": @"评论数", @"favoriteCount": @"收藏数", @"shareCount": @"分享数", @"playCount": @"播放数"}[field] ?: @"显示数字";
+    return @{@"praise": @"獲讚數", @"mutual": @"互關數", @"follow": @"關注數", @"fans": @"粉絲數",
+        @"diggCount": @"點讚數", @"commentCount": @"評論數", @"favoriteCount": @"收藏數", @"shareCount": @"分享數", @"playCount": @"播放數"}[field] ?: @"顯示數字";
 }
 static void DY778StatsObserveVideo(id model) {
     if (!NSThread.isMainThread) return;
@@ -770,7 +770,7 @@ static BOOL DY778StatsSaveVideoEntry(NSString *account, NSString *videoID, NSDic
 
 static BOOL DY778StatsCheckEditor(UIViewController *presenter, NSString *account, BOOL (^guard)(void)) {
     if (DY778DisplayStatsSameAccount(YES, account.UTF8String, DY778CurrentAccountID().UTF8String) && (!guard || guard())) return YES;
-    DY778ShowNotice(presenter, @"页面状态已变化", @"当前账号或作品已发生变化，请返回后重新打开要编辑的数字。");
+    DY778ShowNotice(presenter, @"頁面狀態已變化", @"目前帳號或作品已發生變化，請返回後重新開啟要編輯的數字。");
     return NO;
 }
 static void DY778StatsOpenVideoEditor(UIViewController *presenter, NSString *account, NSString *videoID, BOOL (^guard)(void)) {
@@ -785,22 +785,22 @@ static void DY778StatsEditField(UIViewController *presenter, NSString *account, 
     NSDictionary *config = DY778StatsAccountConfig(account), *entry = DY778StatsVideoEntry(account, videoID);
     id values = videoID.length ? entry[@"values"] : config[section];
     NSString *previous = [values isKindOfClass:NSDictionary.class] ? DY778StatsValueString(values[field]) : nil;
-    NSString *message = videoID.length ? @"输入 0–999999999 的整数。留空跟随通用设置；保存后启用此作品的自定义数字。" : @"输入 0–999999999 的整数；留空使用原值。";
+    NSString *message = videoID.length ? @"輸入 0–999999999 的整數。留空跟隨通用設定；儲存後啟用此作品的自訂數字。" : @"輸入 0–999999999 的整數；留空使用原值。";
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
     alert.overrideUserInterfaceStyle = DY778InterfaceStyle(); alert.view.tintColor = DY778Accent();
     [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
         textField.keyboardType = UIKeyboardTypeNumberPad; textField.text = previous;
-        textField.placeholder = videoID.length ? @"留空跟随通用设置" : @"留空使用原值";
+        textField.placeholder = videoID.length ? @"留空跟隨通用設定" : @"留空使用原值";
         textField.clearButtonMode = UITextFieldViewModeWhileEditing;
     }];
     __weak UIAlertController *weakAlert = alert;
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:@"儲存" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         if (!DY778StatsCheckEditor(presenter, account, guard)) return;
         NSString *text = [weakAlert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] ?: @"";
         uint64_t number = 0;
         DY778DisplayStatsInput result = DY778DisplayStatsParse(text.UTF8String, &number);
-        if (result == DY778DisplayStatsInvalid) { DY778Toast(@"请输入 0–999999999 的整数"); return; }
+        if (result == DY778DisplayStatsInvalid) { DY778Toast(@"請輸入 0–999999999 的整數"); return; }
         BOOL saved = NO;
         if (videoID.length) {
             NSMutableDictionary *updated = [DY778StatsVideoEntry(account, videoID) mutableCopy];
@@ -818,9 +818,9 @@ static void DY778StatsEditField(UIViewController *presenter, NSString *account, 
         }
         if (!saved) return;
         if (changed) changed();
-        DY778SuccessToast(result == DY778DisplayStatsCustom ? @"显示数字已更新" : videoID.length ? @"此项已跟随通用设置" : @"此项已恢复原值");
+        DY778SuccessToast(result == DY778DisplayStatsCustom ? @"顯示數字已更新" : videoID.length ? @"此項已跟隨通用設定" : @"此項已恢復原值");
     }]];
-    if (videoID.length && ![presenter isKindOfClass:DY778StatsVideoController.class]) [alert addAction:[UIAlertAction actionWithTitle:@"编辑此作品全部数字" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    if (videoID.length && ![presenter isKindOfClass:DY778StatsVideoController.class]) [alert addAction:[UIAlertAction actionWithTitle:@"編輯此作品全部數字" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         dispatch_async(dispatch_get_main_queue(), ^{
             dispatch_block_t open = ^{ DY778StatsOpenVideoEditor(presenter, account, videoID, guard); };
             if (presenter.presentedViewController == weakAlert) [presenter dismissViewControllerAnimated:YES completion:open];
@@ -934,7 +934,7 @@ static void DY778StatsBindLegacyProfile(id view) {
 }
 
 @implementation DY778StatsVideoController
-- (void)viewDidLoad { [super viewDidLoad]; self.title = @"此作品的显示数字"; }
+- (void)viewDidLoad { [super viewDidLoad]; self.title = @"此作品的顯示數字"; }
 - (BOOL)accountIsCurrent {
     if (!DY778DisplayStatsEditorSessionValid(self.sessionInvalidated, DY778CurrentAccountID().UTF8String, self.accountID.UTF8String)) self.sessionInvalidated = YES;
     return !self.sessionInvalidated;
@@ -950,7 +950,7 @@ static void DY778StatsBindLegacyProfile(id view) {
 - (BOOL)validate {
     if (![self accountIsCurrent]) {
         [self refresh];
-        DY778ShowNotice(self, @"账号信息已变化", @"此编辑页已失效，请返回后重新打开当前账号的作品。");
+        DY778ShowNotice(self, @"帳號資訊已變化", @"此編輯頁已失效，請返回後重新開啟目前帳號的作品。");
         return NO;
     }
     return DY778StatsCheckEditor(self, self.accountID, self.sourceGuard);
@@ -960,28 +960,28 @@ static void DY778StatsBindLegacyProfile(id view) {
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section { return [self accountIsCurrent] && section == 1 ? DY778StatsVideoTitle(self.accountID, self.videoID) : nil; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (![self accountIsCurrent]) return nil;
-    if (section == 0) return @"开启后，此作品直接显示真实数字，忽略单独设置及通用值。其他作品不受影响。";
-    if (section == 1) return @"单独设置优先于通用值。留空跟随通用设置；修改任一项会启用此作品的自定义数字。数字仅在原生已有的位置显示。";
-    return @"“跟随通用设置”会删除此作品的单独配置；“恢复原始数字”还会让此作品忽略通用值。";
+    if (section == 0) return @"開啟後，此作品直接顯示真實數字，忽略單獨設定及通用值。其他作品不受影響。";
+    if (section == 1) return @"單獨設定優先於通用值。留空跟隨通用設定；修改任一項會啟用此作品的自訂數字。數字僅在原生已有的位置顯示。";
+    return @"「跟隨通用設定」會刪除此作品的單獨配置；「恢復原始數字」還會讓此作品忽略通用值。";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     if (![self accountIsCurrent]) {
-        UITableViewCell *cell = DY778RadarCell(@"账号信息已变化", @"请返回后重新打开当前账号的作品。", @"person.crop.circle", NO);
+        UITableViewCell *cell = DY778RadarCell(@"帳號資訊已變化", @"請返回後重新開啟目前帳號的作品。", @"person.crop.circle", NO);
         cell.selectionStyle = UITableViewCellSelectionStyleNone; return cell;
     }
     NSDictionary *entry = DY778StatsVideoEntry(self.accountID, self.videoID);
     if (path.section == 0) {
-        UITableViewCell *cell = DY778RadarCell(@"此作品使用原始数字", nil, @"arrow.counterclockwise", NO);
+        UITableViewCell *cell = DY778RadarCell(@"此作品使用原始數字", nil, @"arrow.counterclockwise", NO);
         UISwitch *toggle = [UISwitch new]; toggle.onTintColor = DY778Accent(); toggle.on = DY778StatsFlag(entry[@"original"]);
         [toggle addTarget:self action:@selector(originalChanged:) forControlEvents:UIControlEventValueChanged];
         cell.accessoryView = toggle; cell.selectionStyle = UITableViewCellSelectionStyleNone; return cell;
     }
-    if (path.section == 2) return DY778RadarCell(path.row == 0 ? @"跟随通用设置" : @"清除并恢复原始数字", nil, path.row == 0 ? @"arrow.uturn.backward" : @"arrow.counterclockwise", NO);
+    if (path.section == 2) return DY778RadarCell(path.row == 0 ? @"跟隨通用設定" : @"清除並恢復原始數字", nil, path.row == 0 ? @"arrow.uturn.backward" : @"arrow.counterclockwise", NO);
     NSString *field = DY778StatsVideoFields()[path.row];
     id values = entry[@"values"];
     NSString *value = [values isKindOfClass:NSDictionary.class] ? DY778StatsValueString(values[field]) : nil;
-    NSString *subtitle = value.length ? value : @"跟随通用设置";
-    if (DY778StatsFlag(entry[@"original"])) subtitle = [subtitle stringByAppendingString:@" · 当前显示原值"];
+    NSString *subtitle = value.length ? value : @"跟隨通用設定";
+    if (DY778StatsFlag(entry[@"original"])) subtitle = [subtitle stringByAppendingString:@" · 目前顯示原值"];
     return DY778RadarCell(DY778StatsTitle(field), subtitle, nil, YES);
 }
 - (void)originalChanged:(UISwitch *)toggle {
@@ -1004,13 +1004,13 @@ static void DY778StatsBindLegacyProfile(id view) {
         return;
     }
     BOOL original = path.row == 1;
-    DY778Confirm(self, original ? @"此作品恢复原始数字？" : @"此作品跟随通用设置？",
-        original ? @"将清除此作品的单独数字，并忽略通用值，恢复真实显示。" : @"将删除此作品的单独配置，改用通用值；未设置通用值的项目显示原值。",
-        original ? @"恢复原始数字" : @"跟随通用设置", YES, ^{
+    DY778Confirm(self, original ? @"此作品恢復原始數字？" : @"此作品跟隨通用設定？",
+        original ? @"將清除此作品的單獨數字，並忽略通用值，恢復真實顯示。" : @"將刪除此作品的單獨配置，改用通用值；未設定通用值的項目顯示原值。",
+        original ? @"恢復原始數字" : @"跟隨通用設定", YES, ^{
             if (![self validate]) return;
             NSDictionary *entry = original ? @{@"original": @YES, @"title": DY778StatsVideoTitle(self.accountID, self.videoID)} : @{};
             DY778StatsSaveVideoEntry(self.accountID, self.videoID, entry); [self refresh];
-            DY778SuccessToast(original ? @"此作品已恢复原始数字" : @"此作品已跟随通用设置");
+            DY778SuccessToast(original ? @"此作品已恢復原始數字" : @"此作品已跟隨通用設定");
         });
 }
 @end
@@ -1020,7 +1020,7 @@ static void DY778StatsBindLegacyProfile(id view) {
 @property(nonatomic, copy) NSArray<NSString *> *videoIDs;
 @end
 @implementation DY778StatsVideoListController
-- (void)viewDidLoad { [super viewDidLoad]; self.title = @"按作品单独设置"; }
+- (void)viewDidLoad { [super viewDidLoad]; self.title = @"按作品單獨設定"; }
 - (BOOL)accountIsCurrent { return DY778DisplayStatsSameAccount(YES, self.accountID.UTF8String, DY778CurrentAccountID().UTF8String); }
 - (void)updateTheme { [super updateTheme]; if (self.isViewLoaded && ![self accountIsCurrent]) [self refresh]; }
 - (void)refresh {
@@ -1041,21 +1041,21 @@ static void DY778StatsBindLegacyProfile(id view) {
 }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return [self accountIsCurrent] ? MAX((NSUInteger)1, self.videoIDs.count) : 1; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    return @"这里列出本次打开过的本人作品和已保存配置的作品。点选作品即可设置其显示数字。";
+    return @"這裡列出本次開啟過的本人作品和已儲存配置的作品。點擊作品即可設定其顯示數字。";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     if (![self accountIsCurrent]) {
-        UITableViewCell *cell = DY778RadarCell(@"账号信息已变化", @"请返回后重新进入，查看当前账号的作品。", @"person.crop.circle", NO);
+        UITableViewCell *cell = DY778RadarCell(@"帳號資訊已變化", @"請返回後重新進入，查看目前帳號的作品。", @"person.crop.circle", NO);
         cell.selectionStyle = UITableViewCellSelectionStyleNone; return cell;
     }
     if (path.row >= (NSInteger)self.videoIDs.count) {
-        UITableViewCell *cell = DY778RadarCell(@"暂无可设置的作品", @"先打开自己的作品，再返回此处进行设置。", @"play.rectangle", NO);
+        UITableViewCell *cell = DY778RadarCell(@"暫無可設定的作品", @"先開啟自己的作品，再返回此處進行設定。", @"play.rectangle", NO);
         cell.selectionStyle = UITableViewCellSelectionStyleNone; return cell;
     }
     NSString *videoID = self.videoIDs[path.row];
     NSDictionary *entry = DY778StatsVideoEntry(self.accountID, videoID);
     id values = entry[@"values"];
-    NSString *state = DY778StatsFlag(entry[@"original"]) ? @"使用原始数字" : [values isKindOfClass:NSDictionary.class] && [values count] ? @"已单独设置" : @"跟随通用设置";
+    NSString *state = DY778StatsFlag(entry[@"original"]) ? @"使用原始數字" : [values isKindOfClass:NSDictionary.class] && [values count] ? @"已單獨設定" : @"跟隨通用設定";
     return DY778RadarCell(DY778StatsVideoTitle(self.accountID, videoID), [NSString stringWithFormat:@"%@ · %@", state, videoID], @"play.rectangle", YES);
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
@@ -1077,7 +1077,7 @@ static UIViewController *DY778StatsVideosController(void) {
 @implementation DY778DisplayStatsSettingsController
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"数字自定义";
+    self.title = @"數字自訂";
     self.accountID = DY778CurrentAccountID();
 }
 - (void)refresh {
@@ -1086,7 +1086,7 @@ static UIViewController *DY778StatsVideosController(void) {
 }
 - (BOOL)validateAccount:(NSString *)account {
     if (account.length && [account isEqualToString:DY778CurrentAccountID()]) return YES;
-    DY778ShowNotice(self, @"账号信息已变化", @"请返回后重新进入，再设置当前账号的显示数字。");
+    DY778ShowNotice(self, @"帳號資訊已變化", @"請返回後重新進入，再設定目前帳號的顯示數字。");
     return NO;
 }
 - (void)saveConfig:(NSDictionary *)config account:(NSString *)account {
@@ -1099,25 +1099,25 @@ static UIViewController *DY778StatsVideosController(void) {
     return section == 1 ? 4 : section == 2 ? 6 : 1;
 }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return section == 1 ? @"个人主页" : section == 2 ? @"本人作品" : nil;
+    return section == 1 ? @"個人主頁" : section == 2 ? @"本人作品" : nil;
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section == 0) return @"开启后，已填写的主页和本人作品数字直接生效。仅改变本机显示，不修改真实数据；不同账号分别保存。";
-    if (section == 1) return @"也可长按本人主页的数字或其下方文字编辑。留空沿用原值，支持 0–999999999 的整数，样式沿用抖音界面。";
-    if (section == 2) return @"通用值用于本人作品；单作品设置优先。点进“按作品单独设置”可分别修改，留空跟随通用值。";
-    return @"关闭总开关会恢复原值并保留设置。启用时，下拉刷新“我”页或点“恢复当前账号原状”，会清除当前账号的全部主页、作品通用及单作品数字设置，恢复真实显示；总开关保持原状态。";
+    if (section == 0) return @"開啟後，已填寫的主頁和本人作品數字直接生效。僅改變本機顯示，不修改真實資料；不同帳號分別儲存。";
+    if (section == 1) return @"也可長按本人主頁的數字或其下方文字編輯。留空沿用原值，支援 0–999999999 的整數，樣式沿用抖音介面。";
+    if (section == 2) return @"通用值用於本人作品；單作品設定優先。點進「按作品單獨設定」可分別修改，留空跟隨通用值。";
+    return @"關閉總開關會恢復原值並保留設定。啟用時，下拉重新整理「我」頁或點「恢復目前帳號原狀」，會清除目前帳號的全部主頁、作品通用及單作品數字設定，恢復真實顯示；總開關保持原狀態。";
 }
 - (NSArray<NSString *> *)fieldsForSection:(NSInteger)section {
     return section == 1 ? @[@"praise", @"mutual", @"follow", @"fans"] : @[@"diggCount", @"commentCount", @"favoriteCount", @"shareCount", @"playCount"];
 }
 - (NSArray<NSString *> *)titlesForSection:(NSInteger)section {
-    return section == 1 ? @[@"获赞数", @"互关数", @"关注数", @"粉丝数"] : @[@"点赞数", @"评论数", @"收藏数", @"分享数", @"播放数"];
+    return section == 1 ? @[@"獲讚數", @"互關數", @"關注數", @"粉絲數"] : @[@"點讚數", @"評論數", @"收藏數", @"分享數", @"播放數"];
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     NSDictionary *config = DY778StatsAccountConfig(self.accountID);
-    if (path.section == 3) return DY778RadarCell(@"恢复当前账号原状", @"清除当前账号的数字设置并恢复真实显示", @"arrow.counterclockwise", NO);
+    if (path.section == 3) return DY778RadarCell(@"恢復目前帳號原狀", @"清除目前帳號的數字設定並恢復真實顯示", @"arrow.counterclockwise", NO);
     if (path.section == 0) {
-        UITableViewCell *cell = DY778RadarCell(@"启用数字自定义", nil, @"number.circle", NO);
+        UITableViewCell *cell = DY778RadarCell(@"啟用數字自訂", nil, @"number.circle", NO);
         UISwitch *toggle = [UISwitch new]; toggle.onTintColor = DY778Accent();
         toggle.on = DY778Bool(DY778StatsEnabledKey);
         toggle.enabled = self.accountID.length > 0;
@@ -1125,13 +1125,13 @@ static UIViewController *DY778StatsVideosController(void) {
         cell.accessoryView = toggle; cell.selectionStyle = UITableViewCellSelectionStyleNone;
         return cell;
     }
-    if (path.section == 2 && path.row == 0) return DY778RadarCell(@"按作品单独设置", @"为不同作品设置数字，或让某一作品恢复原始显示", @"rectangle.stack", YES);
+    if (path.section == 2 && path.row == 0) return DY778RadarCell(@"按作品單獨設定", @"為不同作品設定數字，或讓某一作品恢復原始顯示", @"rectangle.stack", YES);
     NSString *section = path.section == 1 ? @"profile" : @"video";
     NSInteger index = path.row - (path.section == 1 ? 0 : 1);
     NSString *field = [self fieldsForSection:path.section][index];
     id values = config[section];
     id value = [values isKindOfClass:NSDictionary.class] ? values[field] : nil;
-    NSString *subtitle = [value isKindOfClass:NSString.class] ? value : [value isKindOfClass:NSNumber.class] ? [value stringValue] : @"跟随原值";
+    NSString *subtitle = [value isKindOfClass:NSString.class] ? value : [value isKindOfClass:NSNumber.class] ? [value stringValue] : @"跟隨原值";
     NSString *title = [self titlesForSection:path.section][index];
     if (path.section == 2) title = [@"通用" stringByAppendingString:title];
     return DY778RadarCell(title, subtitle, nil, YES);
@@ -1146,10 +1146,10 @@ static UIViewController *DY778StatsVideosController(void) {
     NSString *account = self.accountID;
     if (![self validateAccount:account]) return;
     if (path.section == 3) {
-        DY778Confirm(self, @"恢复当前账号原状？", @"将清除当前账号的主页及全部作品数字设置，恢复真实显示。总开关保持原状态，其他账号不受影响。", @"恢复原状", YES, ^{
+        DY778Confirm(self, @"恢復目前帳號原狀？", @"將清除目前帳號的主頁及全部作品數字設定，恢復真實顯示。總開關保持原狀態，其他帳號不受影響。", @"恢復原狀", YES, ^{
             if (![self validateAccount:account]) return;
             [self saveConfig:@{} account:account];
-            DY778SuccessToast(@"已恢复当前账号的原始显示");
+            DY778SuccessToast(@"已恢復目前帳號的原始顯示");
         });
         return;
     }

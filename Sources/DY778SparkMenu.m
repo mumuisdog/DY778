@@ -67,7 +67,7 @@ static UIImage *DY778SparkMenuImage(NSArray *items) {
 
 static void DY778SparkMenuRestore(UIViewController *source, NSString *account) {
     if (!NSThread.isMainThread || !account.length || ![account isEqual:DY778CurrentAccountID()]) {
-        DY778Toast(@"账号已切换，请重新打开菜单");
+        DY778Toast(@"帳號已切換，請重新開啟選單");
         return;
     }
     if (!source || !source.isViewLoaded || !source.view.window) return;
@@ -75,15 +75,15 @@ static void DY778SparkMenuRestore(UIViewController *source, NSString *account) {
         DY778RestoreSparkForAccount(account);
         return;
     }
-    DY778Confirm(source, @"恢复火花显示？",
-        @"清除当前账号所有聊天的火花自定义，恢复抖音原始显示；不会更改真实火花或其他账号配置。",
-        @"恢复显示", YES, ^{
+    DY778Confirm(source, @"恢復火花顯示？",
+        @"清除目前帳號所有聊天的火花自訂，恢復抖音原始顯示；不會更改真實火花或其他帳號配置。",
+        @"恢復顯示", YES, ^{
             if (![account isEqual:DY778CurrentAccountID()]) {
-                DY778Toast(@"账号已切换，请重新打开菜单");
+                DY778Toast(@"帳號已切換，請重新開啟選單");
                 return;
             }
             if (!DY778SparkHasCustomizationsForAccount(account)) {
-                DY778Toast(@"当前账号暂无自定义火花，无需恢复");
+                DY778Toast(@"目前帳號暫無自訂火花，無需恢復");
                 return;
             }
             DY778RestoreSparkForAccount(account);
@@ -106,7 +106,7 @@ static NSArray *DY778SparkMenuItems(id component, NSArray *items) {
     dispatch_block_t handler = ^{
         DY778SparkMenuRestore(weakSource, account);
     };
-    if (!DY778SparkMenuSetObject(model, @"setTitle:", @"恢复火花显示") ||
+    if (!DY778SparkMenuSetObject(model, @"setTitle:", @"恢復火花顯示") ||
         !DY778SparkMenuSetObject(model, @"setImage:", image) ||
         !DY778SparkMenuSetObject(model, @"setTitleColor:", DY778SparkMenuTitleColor(component)) ||
         !DY778SparkMenuSetObject(model, @"setHandler:", handler) ||

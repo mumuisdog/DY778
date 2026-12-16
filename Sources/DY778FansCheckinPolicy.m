@@ -283,10 +283,10 @@ NSArray *DY778FCVisibleMembers(NSArray *entries,NSArray *selected,NSString *quer
 NSString *DY778FCMemberDisplayDetail(NSDictionary *entry) {
  if(![entry isKindOfClass:NSDictionary.class])return @"";
  NSMutableArray *parts=[NSMutableArray new];
- NSInteger level=[entry[@"level"] integerValue];if(level>0)[parts addObject:[NSString stringWithFormat:@"灯牌 Lv.%ld",(long)level]];
+ NSInteger level=[entry[@"level"] integerValue];if(level>0)[parts addObject:[NSString stringWithFormat:@"燈牌 Lv.%ld",(long)level]];
  NSString *status=FCText(entry[@"lamp_status"]);
- if([status isEqual:@"1"])[parts addObject:@"已点亮"];
- else if([status isEqual:@"2"])[parts addObject:@"已熄灭"];
+ if([status isEqual:@"1"])[parts addObject:@"已點亮"];
+ else if([status isEqual:@"2"])[parts addObject:@"已熄滅"];
  NSString *uid=FCUID(entry[@"uid"]);if(uid)[parts addObject:[NSString stringWithFormat:@"UID %@",uid]];
  return [parts componentsJoinedByString:@" · "];
 }

@@ -136,14 +136,14 @@ static dispatch_queue_t AssetQueue(void) {
 NSString *DY778ImportLiveEntryAsset(NSURL *source,NSString **errorMessage) {
     NSData *data=BoundedFile(source);
     if (!EntryPoster(data)) {
-        if (errorMessage) *errorMessage=@"图片损坏、格式不支持或超限。图片最长边 2048 像素，动图最多 120 帧。";
+        if (errorMessage) *errorMessage=@"圖片損壞、格式不支援或超限。圖片最長邊 2048 像素，動圖最多 120 幀。";
         return nil;
     }
     NSString *token=[@"asset:" stringByAppendingString:NSUUID.UUID.UUIDString];
     NSURL *dest=AssetURL(token);
     if (!dest || ![NSFileManager.defaultManager createDirectoryAtURL:dest.URLByDeletingLastPathComponent
         withIntermediateDirectories:YES attributes:nil error:NULL] || ![data writeToURL:dest options:NSDataWritingAtomic error:NULL]) {
-        if (errorMessage) *errorMessage=@"无法将图标保存到本地。";
+        if (errorMessage) *errorMessage=@"無法將圖示儲存到本地。";
         return nil;
     }
     return token;

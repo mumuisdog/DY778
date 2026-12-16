@@ -47,7 +47,7 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
     if ((self=[super init])) {
         __weak typeof(self) weak=self;
         self.credentialObserver=[NSNotificationCenter.defaultCenter addObserverForName:DY778LAWillInvalidateCredentialsNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(__unused NSNotification *note) {
-            if (weak.reply) [weak finish:nil error:LAError(409,@"账号或凭据已变化，请重新打开面板")];
+            if (weak.reply) [weak finish:nil error:LAError(409,@"帳號或憑證已變化，請重新開啟面板")];
         }];
     } return self;
 }
@@ -67,20 +67,20 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
 }
 - (void)finish:(NSDictionary *)value error:(NSError *)error {
     DY778LAReply reply=self.reply;
-    if (![self current]) { value=nil; error=LAError(409,@"账号或凭据已变化，请重新打开面板"); }
+    if (![self current]) { value=nil; error=LAError(409,@"帳號或憑證已變化，請重新開啟面板"); }
     [self cancel]; if (reply) reply(value,error);
 }
 - (void)get:(NSString *)route params:(NSDictionary *)params completion:(DY778LAReply)reply {
     [self cancel];
     NSDictionary *paths=@{@"hot":@"/webcast/ranklist/hot",@"rank":@"/webcast/ranklist/popularity/",@"room":@"/webcast/room/info_by_user/",@"room-detail":@"/webcast/room/web/enter/",@"audience":@"/webcast/ranklist/audience/",@"club":@"/webcast/fansclub/homepage/"};
-    if (!paths[route]) { if (reply) reply(nil,LAError(400,@"直播分析请求无效")); return; }
+    if (!paths[route]) { if (reply) reply(nil,LAError(400,@"直播分析請求無效")); return; }
     self.reply=reply; self.route=route; self.params=[params copy] ?: @{}; self.webPath=paths[route]; self.webStarted=NO;
     self.owner=DY778CurrentAccountID() ?: @""; self.credentialRevision=DY778LACredentialRevision();
-    if (![self current]) { [self finish:nil error:LAError(409,@"账号正在切换，请稍后刷新")]; return; }
+    if (![self current]) { [self finish:nil error:LAError(409,@"帳號正在切換，請稍後重新整理")]; return; }
     NSUInteger generation=self.generation; __weak typeof(self) weak=self;
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,26*NSEC_PER_SEC),dispatch_get_main_queue(),^{
-        if (weak.generation==generation && weak.reply) [weak finish:nil error:LAError(408,@"读取超时，请点击重试")];
+        if (weak.generation==generation && weak.reply) [weak finish:nil error:LAError(408,@"讀取超時，請點擊重試")];
     });
 
     NSTimeInterval now=NSProcessInfo.processInfo.systemUptime, next=LANextRead;
@@ -96,7 +96,7 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
     });
 }
 - (void)startNative:(NSUInteger)generation {
-    if (![self current]) { [self finish:nil error:LAError(409,@"账号或凭据已变化")]; return; }
+    if (![self current]) { [self finish:nil error:LAError(409,@"帳號或憑證已變化")]; return; }
     __weak typeof(self) weak=self;
     NSString *nativePath=[self.route isEqual:@"rank"] ? @"/webcast/ranklist/hour_detail/" : ([self.route isEqual:@"room-detail"] ? @"/webcast/room/info/" : self.webPath);
     NSMutableDictionary *nativeParams=[self.params mutableCopy];
@@ -117,7 +117,7 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
             DY778LAClient *client=weak;
             if (!client || client.generation!=generation || client.attempt!=attempt || !client.reply) return;
             client.attempt++; client.nativeTask=nil;
-            if (![client current]) { [client finish:nil error:LAError(409,@"账号或凭据已变化")]; return; }
+            if (![client current]) { [client finish:nil error:LAError(409,@"帳號或憑證已變化")]; return; }
             NSString *expected=DY778LAIdentifier(client.params[@"room_id"]);
             NSDictionary *normalized=!error ? DY778LANormalizeResponse(value,client.route,expected,client.authenticated) : nil;
             NSString *audienceType=DY778LAInteger(DY778LAObject(normalized[@"data"])[@"rank_type"]);
@@ -144,11 +144,11 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
 }
 - (void)startWeb {
     if (self.webStarted || !self.reply) return;
-    if (![self current]) { [self finish:nil error:LAError(409,@"账号或凭据已变化")]; return; }
+    if (![self current]) { [self finish:nil error:LAError(409,@"帳號或憑證已變化")]; return; }
     self.webStarted=YES; NSUInteger generation=self.generation; __weak typeof(self) weak=self;
     DY778LAPrepareSession(^{
         DY778LAClient *client=weak; if (!client || client.generation!=generation || !client.reply) return;
-        if (![client current]) { [client finish:nil error:LAError(409,@"账号或凭据已变化")]; return; }
+        if (![client current]) { [client finish:nil error:LAError(409,@"帳號或憑證已變化")]; return; }
         [client readWeb:generation];
     });
 }
@@ -176,8 +176,8 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
         NSString *sign=DY778WebQuerySignature(unsignedQuery,DY778LAUA);
         dispatch_async(dispatch_get_main_queue(),^{
             DY778LAClient *client=weak; if (!client || client.generation!=generation || !client.reply) return;
-            if (![client current]) { [client finish:nil error:LAError(409,@"账号或凭据已变化")]; return; }
-            if (!sign.length) { [client finish:nil error:LAError(503,@"请求签名暂不可用，请稍后重试")]; return; }
+            if (![client current]) { [client finish:nil error:LAError(409,@"帳號或憑證已變化")]; return; }
+            if (!sign.length) { [client finish:nil error:LAError(503,@"請求簽名暫不可用，請稍後重試")]; return; }
             NSString *url=[NSString stringWithFormat:@"%@?%@&a_bogus=%@",endpoint.absoluteString,unsignedQuery,LAEncode(sign)];
             NSMutableURLRequest *request=[NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]];
             [request setValue:DY778LAUA forHTTPHeaderField:@"User-Agent"]; [request setValue:@"https://live.douyin.com/" forHTTPHeaderField:@"Referer"];
@@ -188,32 +188,32 @@ static NSString *LAMSToken(NSURLSessionConfiguration *config,NSURL *endpoint) {
     }});
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request completionHandler:(void(^)(NSURLRequest *))done {
-    done(nil); if (session==self.session) [self finish:nil error:LAError(403,@"当前直播会话需要验证，请稍后刷新")];
+    done(nil); if (session==self.session) [self finish:nil error:LAError(403,@"目前直播會話需要驗證，請稍後重新整理")];
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveResponse:(NSURLResponse *)response completionHandler:(void(^)(NSURLSessionResponseDisposition))done {
     NSInteger code=[response isKindOfClass:NSHTTPURLResponse.class] ? [(NSHTTPURLResponse *)response statusCode] : 0;
     BOOL ok=session==self.session && code==200 && response.expectedContentLength<=4*1024*1024; done(ok ? NSURLSessionResponseAllow : NSURLSessionResponseCancel);
-    if (!ok && session==self.session) [self finish:nil error:LAError(code,code==401 ? @"当前账号会话已失效，请重新登录抖音" : [NSString stringWithFormat:@"HTTP %ld · 读取失败，点击重试",(long)code])];
+    if (!ok && session==self.session) [self finish:nil error:LAError(code,code==401 ? @"目前帳號會話已失效，請重新登入抖音" : [NSString stringWithFormat:@"HTTP %ld · 讀取失敗，點擊重試",(long)code])];
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)data {
     if (session!=self.session) return;
-    if (self.data.length+data.length>4*1024*1024) { [self finish:nil error:LAError(413,@"响应过大，已停止读取")]; return; }
+    if (self.data.length+data.length>4*1024*1024) { [self finish:nil error:LAError(413,@"回應過大，已停止讀取")]; return; }
     [self.data appendData:data];
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
     if (session!=self.session) return;
-    if (error) { [self finish:nil error:LAError(error.code,error.code==NSURLErrorTimedOut ? @"读取超时，请点击重试" : @"连接未完成，请点击重试")]; return; }
+    if (error) { [self finish:nil error:LAError(error.code,error.code==NSURLErrorTimedOut ? @"讀取超時，請點擊重試" : @"連線未完成，請點擊重試")]; return; }
     id value=self.data.length ? [NSJSONSerialization JSONObjectWithData:self.data options:0 error:nil] : nil;
     NSError *refusal=DY778LAResponseError(value);
     if (refusal) { [self finish:nil error:refusal]; return; }
     NSString *code=DY778LAInteger(DY778LAObject(value)[@"status_code"]);
     if ([code isEqual:@"10011"]) {
-        [self finish:nil error:LAError(422,@"接口参数校验未通过（10011），请稍后重试")]; return;
+        [self finish:nil error:LAError(422,@"介面參數校驗未通過（10011），請稍後重試")]; return;
     }
-    if (![code isEqual:@"0"]) { [self finish:nil error:LAError(502,code.length ? [NSString stringWithFormat:@"直播接口暂不可用（%@），点击重试",code] : @"接口未返回有效数据，请稍后重试")]; return; }
+    if (![code isEqual:@"0"]) { [self finish:nil error:LAError(502,code.length ? [NSString stringWithFormat:@"直播介面暫不可用（%@），點擊重試",code] : @"介面未返回有效資料，請稍後重試")]; return; }
     NSString *expected=DY778LAIdentifier(self.params[@"room_id"]);
     NSDictionary *normalized=DY778LANormalizeResponse(value,self.route,expected,self.authenticated);
-    if (!normalized) { [self finish:nil error:LAError(502,@"接口未返回对应房间的数据，请重新刷新")]; return; }
+    if (!normalized) { [self finish:nil error:LAError(502,@"介面未返回對應房間的資料，請重新整理")]; return; }
     if ([task.response isKindOfClass:NSHTTPURLResponse.class] && [self current]) DY778LAAcceptSiteCookies((NSHTTPURLResponse *)task.response,self.owner);
     NSMutableDictionary *marked=[normalized mutableCopy]; if ([self.route isEqual:@"audience"]) marked[@"dy778_rank_type"]=[DY778LAInteger(self.params[@"rank_type"]) isEqual:@"18"] ? @"18" : @"30";
     [self finish:marked error:nil];
@@ -269,10 +269,10 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
     if ((self=[super init])) {
         __weak typeof(self) weak=self;
         self.credentialObserver=[NSNotificationCenter.defaultCenter addObserverForName:DY778LAWillInvalidateCredentialsNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(__unused NSNotification *note) {
-            [weak close]; weak.status=@"账号或会话已变化，请重新打开详情"; [weak emit];
+            [weak close]; weak.status=@"帳號或會話已變化，請重新開啟詳情"; [weak emit];
         }];
         self.backgroundObserver=[NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(__unused NSNotification *note) {
-            [weak close]; weak.status=@"已暂停，返回后可重新连接"; [weak emit];
+            [weak close]; weak.status=@"已暫停，返回後可重新連線"; [weak emit];
         }];
     } return self;
 }
@@ -317,7 +317,7 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
     }
     self.pkActive=nil; self.pkUpdated=nil; self.pkClock=0; self.roomScoreOrder=nil; self.roomScoreTimes=nil;
     self.giftLedger=nil; self.snapshot=nil; self.messageKeys=nil; self.audienceScores=nil; self.roomScores=nil; self.nativeUpdated=nil; self.httpUpdated=nil; self.room=nil; self.visitorID=nil; self.audienceAnchor=nil;
-    self.status=@"连接已暂停，点击重新连接";
+    self.status=@"連線已暫停，點擊重新連線";
 }
 - (void)stop:(NSString *)status { [self close]; self.status=status; [self emit]; }
 - (void)connectRoom:(NSString *)room { [self openRoom:room audience:NO]; }
@@ -342,8 +342,8 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
         self.heartbeatInterval=10;
         self.webID=[NSString stringWithFormat:@"73%017llu",(unsigned long long)(((uint64_t)arc4random()<<32|arc4random())%100000000000000000ULL)];
     }
-    if (!self.room) { self.status=@"请确认主播正在直播"; [self emit]; return; }
-    if (![self current]) { [self stop:@"直播会话暂不可用，请稍后重试"]; return; }
+    if (!self.room) { self.status=@"請確認主播正在直播"; [self emit]; return; }
+    if (![self current]) { [self stop:@"直播會話暫不可用，請稍後重試"]; return; }
     NSUInteger generation=self.generation; __weak typeof(self) weak=self;
     if (!self.nativeObserver) {
     self.nativeObserver=[NSNotificationCenter.defaultCenter addObserverForName:DY778LANativeMessageNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
@@ -354,16 +354,16 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
     DY778LANativeObserve(YES);
     }
     NSUInteger preparation=++self.preparationTicket;
-    self.preparing=YES; self.status=@"正在准备直播会话…"; [self emit];
+    self.preparing=YES; self.status=@"正在準備直播會話…"; [self emit];
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,32*NSEC_PER_SEC),dispatch_get_main_queue(),^{
-        if (weak.generation==generation && weak.preparationTicket==preparation && weak.preparing) [weak socketFailed:@"连接超时，点击重新连接" retry:NO];
+        if (weak.generation==generation && weak.preparationTicket==preparation && weak.preparing) [weak socketFailed:@"連線超時，點擊重新連線" retry:NO];
     });
     DY778LAPrepareSession(^{
         DY778LAStream *push=weak; if (!push || push.generation!=generation || push.preparationTicket!=preparation || !push.preparing) return;
-        if (![push current]) { [push stop:@"会话已变化，请重新打开详情"]; return; }
+        if (![push current]) { [push stop:@"會話已變化，請重新開啟詳情"]; return; }
         push.visitorID=DY778LAVisitorID();
-        if (!push.visitorID.length) { push.preparing=NO; push.status=@"直播消息暂未就绪，点击重新连接"; [push emit]; return; }
+        if (!push.visitorID.length) { push.preparing=NO; push.status=@"直播訊息暫未就緒，點擊重新連線"; [push emit]; return; }
         [push startSocket:[NSURL URLWithString:@"wss://webcast100-ws-web-lf.douyin.com/webcast/im/push/v2/"]];
     });
 }
@@ -387,7 +387,7 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
     [request setValue:@"application/x-protobuf, application/octet-stream, application/json" forHTTPHeaderField:@"Accept"]; LACookieHeader(request,config,endpoint);
     self.fetchSession=[NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:NSOperationQueue.mainQueue];
     self.fetchData=[NSMutableData new]; self.fetchTask=[self.fetchSession dataTaskWithRequest:request];
-    if (!self.receiving && !self.snapshot.updated) self.status=@"正在获取直播消息…";
+    if (!self.receiving && !self.snapshot.updated) self.status=@"正在取得直播訊息…";
     [self emit]; [self.fetchTask resume];
 }
 - (NSDictionary *)fetchQuery {
@@ -402,13 +402,13 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
         NSMutableDictionary *kept=[response mutableCopy]; [kept removeObjectsForKeys:@[@"cursor",@"internal_ext"]]; response=kept;
     }
     [self endFetch];
-    if (![self current]) { [self stop:@"会话已变化，请重新打开详情"]; return; }
+    if (![self current]) { [self stop:@"會話已變化，請重新開啟詳情"]; return; }
     if (!self.polling && !warm) return;
     if (response) {
         self.httpUpdated=NSDate.date; self.fetchFailures=0; [self consumeEnvelope:response acknowledge:NO];
-        self.status=self.snapshot.updated ? self.snapshot.status : @"已接入直播消息，等待本场榜单";
+        self.status=self.snapshot.updated ? self.snapshot.status : @"已接入直播訊息，等待本場榜單";
     } else {
-        self.fetchFailures++; if (!self.receiving) self.status=self.snapshot.updated ? @"连接暂未恢复，保留最后快照" : @"直播消息暂未返回，正在重试…";
+        self.fetchFailures++; if (!self.receiving) self.status=self.snapshot.updated ? @"連線暫未恢復，保留最後快照" : @"直播訊息暫未返回，正在重試…";
     }
     [self emit];
     if (warm && !self.polling) return;
@@ -424,9 +424,9 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
 }
 - (void)startSocket:(NSURL *)endpoint {
     [self endSocket];
-    if (![self current]) { [self stop:@"会话已变化，请重新打开详情"]; return; }
+    if (![self current]) { [self stop:@"會話已變化，請重新開啟詳情"]; return; }
     endpoint=DY778LAWebSocketEndpoint(endpoint.absoluteString);
-    if (!endpoint) { [self socketFailed:@"未取得可用的推送连接，请重试" retry:NO]; return; }
+    if (!endpoint) { [self socketFailed:@"未取得可用的推送連線，請重試" retry:NO]; return; }
     self.preparing=NO; self.socketEndpoint=endpoint;
     NSURLComponents *scope=[NSURLComponents componentsWithURL:endpoint resolvingAgainstBaseURL:NO]; scope.scheme=@"https";
     NSURLSessionConfiguration *config=NSURLSessionConfiguration.ephemeralSessionConfiguration;
@@ -441,32 +441,32 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
     LACookieHeader(request,config,scope.URL);
     self.session=[NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:NSOperationQueue.mainQueue];
     self.socket=[self.session webSocketTaskWithRequest:request]; self.socket.maximumMessageSize=4*1024*1024;
-    if (!self.snapshot.updated) self.status=self.audienceMode ? @"正在连接观众贡献推送…" : @"正在连接本场 PK 推送…";
+    if (!self.snapshot.updated) self.status=self.audienceMode ? @"正在連線觀眾貢獻推送…" : @"正在連線本場 PK 推送…";
     [self emit]; [self.socket resume]; [self receive:self.generation socket:self.socket];
     __weak typeof(self) weak=self; NSUInteger generation=self.generation, attempt=self.socketAttempt;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,9*NSEC_PER_SEC),dispatch_get_main_queue(),^{
         if (weak.generation==generation && weak.socketAttempt==attempt && !weak.socketOpen && weak.socket)
-            [weak socketFailed:@"推送连接超时，点击重新连接" retry:YES];
+            [weak socketFailed:@"推送連線超時，點擊重新連線" retry:YES];
     });
 }
 - (void)socketFailed:(NSString *)status retry:(BOOL)retry {
     [self.giftLedger markGap];
     NSURL *previous=self.socketEndpoint;
     [self endFetch]; [self endSocket]; self.warming=NO; self.preparing=NO;
-    if (![self current]) { [self stop:@"会话已暂停，请重新打开详情"]; return; }
+    if (![self current]) { [self stop:@"會話已暫停，請重新開啟詳情"]; return; }
     if (retry && !self.fallbackUsed) {
         self.fallbackUsed=YES;
         NSString *host=[previous.host isEqual:@"webcast100-ws-web-hl.douyin.com"] ? @"webcast100-ws-web-lf.douyin.com" : @"webcast100-ws-web-hl.douyin.com";
         [self startSocket:[NSURL URLWithString:[NSString stringWithFormat:@"wss://%@/webcast/im/push/v2/",host]]]; return;
     }
     if (!self.visitorID.length) { self.status=status; [self emit]; return; }
-    self.polling=YES; self.status=@"正在切换直播消息通道…"; [self startFetch];
+    self.polling=YES; self.status=@"正在切換直播訊息通道…"; [self startFetch];
     [self emit];
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request completionHandler:(void(^)(NSURLRequest *))done {
     done(nil);
     if (session==self.fetchSession) [self fetchFinished:nil];
-    else if (session==self.session) [self socketFailed:@"推送会话未通过校验，点击重新连接" retry:YES];
+    else if (session==self.session) [self socketFailed:@"推送會話未通過校驗，點擊重新連線" retry:YES];
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveResponse:(NSURLResponse *)response completionHandler:(void(^)(NSURLSessionResponseDisposition))done {
     NSInteger code=[response isKindOfClass:NSHTTPURLResponse.class] ? [(NSHTTPURLResponse *)response statusCode] : 0;
@@ -484,36 +484,36 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
         NSDictionary *envelope=!error ? DY778LADecodeIMResponse(self.fetchData,NO) : nil;
         if (envelope && [self current] && [task.response isKindOfClass:NSHTTPURLResponse.class]) DY778LAAcceptSiteCookies((id)task.response,self.owner);
         [self fetchFinished:envelope];
-    } else if (session==self.session && error) [self socketFailed:@"推送连接未完成，点击重新连接" retry:YES];
+    } else if (session==self.session && error) [self socketFailed:@"推送連線未完成，點擊重新連線" retry:YES];
 }
 - (void)startHeartbeat {
     [self.heartbeat invalidate]; __weak typeof(self) weak=self;
     self.heartbeat=[NSTimer timerWithTimeInterval:self.heartbeatInterval repeats:YES block:^(NSTimer *timer) {
         DY778LAStream *push=weak;
         if (!push.socketOpen) { [timer invalidate]; return; }
-        if (![push current]) { [push stop:@"会话已暂停，请重新连接"]; return; }
+        if (![push current]) { [push stop:@"會話已暫停，請重新連線"]; return; }
         [push send:DY778LAFrame(@"hb",nil,nil)];
     }];
     [NSRunLoop.mainRunLoop addTimer:self.heartbeat forMode:NSRunLoopCommonModes];
 }
 - (void)URLSession:(NSURLSession *)session webSocketTask:(NSURLSessionWebSocketTask *)task didOpenWithProtocol:(NSString *)protocol {
     if (task!=self.socket || session!=self.session) return;
-    if (![self current]) { [self stop:@"会话已暂停，请重新连接"]; return; }
+    if (![self current]) { [self stop:@"會話已暫停，請重新連線"]; return; }
     self.socketOpen=YES; self.polling=NO; self.warming=NO; self.fetchFailures=0; self.fallbackUsed=NO; self.pollTicket++; [self endFetch];
-    self.status=self.snapshot.updated ? self.snapshot.status : (self.audienceMode ? @"已连接，等待贡献榜更新" : @"已连接，等待本场 PK 数据");
+    self.status=self.snapshot.updated ? self.snapshot.status : (self.audienceMode ? @"已連線，等待貢獻榜更新" : @"已連線，等待本場 PK 資料");
     [self startHeartbeat]; [self send:DY778LAFrame(@"hb",nil,nil)]; [self emit];
 
     if (!self.snapshot.updated && !self.roomScores.count) { self.warming=YES; [self startFetch]; }
 }
 - (void)URLSession:(NSURLSession *)session webSocketTask:(NSURLSessionWebSocketTask *)task didCloseWithCode:(NSURLSessionWebSocketCloseCode)code reason:(NSData *)reason {
-    if (task==self.socket && session==self.session) [self socketFailed:@"推送已断开，点击重新连接" retry:YES];
+    if (task==self.socket && session==self.session) [self socketFailed:@"推送已斷開，點擊重新連線" retry:YES];
 }
 - (void)send:(NSData *)data {
     if (!self.socket || !data.length) return;
     NSUInteger generation=self.generation; NSURLSessionWebSocketTask *socket=self.socket; __weak typeof(self) weak=self;
     [socket sendMessage:[[NSURLSessionWebSocketMessage alloc] initWithData:data] completionHandler:^(NSError *error) {
         if (error) dispatch_async(dispatch_get_main_queue(),^{
-            if (weak.generation==generation && weak.socket==socket) [weak socketFailed:@"推送连接中断，点击重新连接" retry:YES];
+            if (weak.generation==generation && weak.socket==socket) [weak socketFailed:@"推送連線中斷，點擊重新連線" retry:YES];
         });
     }];
 }
@@ -522,8 +522,8 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
     [socket receiveMessageWithCompletionHandler:^(NSURLSessionWebSocketMessage *message,NSError *error) {
         dispatch_async(dispatch_get_main_queue(),^{
             DY778LAStream *push=weak; if (!push || push.generation!=generation || push.socket!=socket) return;
-            if (![push current]) { [push stop:@"账号或会话已变化，请重新打开详情"]; return; }
-            if (error) { [push socketFailed:@"推送连接中断，点击重新连接" retry:YES]; return; }
+            if (![push current]) { [push stop:@"帳號或會話已變化，請重新開啟詳情"]; return; }
+            if (error) { [push socketFailed:@"推送連線中斷，點擊重新連線" retry:YES]; return; }
             if (message.type==NSURLSessionWebSocketMessageTypeData) [push consume:message.data];
             if (push.generation==generation && push.socket==socket) [push receive:generation socket:socket];
         });
@@ -620,13 +620,13 @@ static NSString *LASignSocket(NSString *room,NSString *webID){
         self.status=self.snapshot.status; changed=YES;
     }
     if (changed) [self mergeAudienceScores];
-    if (native && !hadNative && !changed && !self.socketOpen) self.status=@"已接入当前房间消息，等待本场榜单";
+    if (native && !hadNative && !changed && !self.socketOpen) self.status=@"已接入目前房間訊息，等待本場榜單";
     if (changed || (native && !hadNative)) [self emit];
 }
 - (NSString *)roomRankStatus {
     for (NSDictionary *row in self.roomScores.allValues)
-        if (![row[@"hidden"] boolValue] && [row[@"score"] length]) return @"正在接收本场精确贡献值";
-    return @"已收到本场名次，贡献值未公开";
+        if (![row[@"hidden"] boolValue] && [row[@"score"] length]) return @"正在接收本場精確貢獻值";
+    return @"已收到本場名次，貢獻值未公開";
 }
 - (NSDictionary *)scoresForAudienceAnchor:(NSString *)anchor {
     NSDictionary *contributions=anchor.length ? [self.snapshot contributionIndexForAnchor:anchor] : nil;
@@ -658,7 +658,7 @@ static NSMapTable<NSString *,DY778LAStream *> *LAStreams;
 @implementation DY778LAPush
 - (NSString *)status {
     if (self.audienceMode && self.stream.roomScores.count && self.stream.receiving) return [self.stream roomRankStatus];
-    return self.stream.status ?: @"连接已暂停，点击重新连接";
+    return self.stream.status ?: @"連線已暫停，點擊重新連線";
 }
 - (NSString *)battle { return self.stream.battle; }
 - (NSArray *)teams { return self.stream.teams; }

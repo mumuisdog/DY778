@@ -30,7 +30,7 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
     self.backgroundColor = DY778ColorFromHex(style[@"fill"], DY778Accent());
     self.clipsToBounds = YES;
     self.userInteractionEnabled = NO;
-    self.accessibilityLabel = level ? [NSString stringWithFormat:@"消费等级 %@ 级", level] : @"消费等级暂未取得";
+    self.accessibilityLabel = level ? [NSString stringWithFormat:@"消費等級 %@ 級", level] : @"消費等級暫未取得";
     [self invalidateIntrinsicContentSize];
 }
 - (void)configureLoadingWithStyle:(NSDictionary *)style {
@@ -42,7 +42,7 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
     self.textAlignment = NSTextAlignmentCenter;
     self.clipsToBounds = YES;
     self.userInteractionEnabled = NO;
-    self.accessibilityLabel = @"正在读取消费等级";
+    self.accessibilityLabel = @"正在讀取消費等級";
     if (!self.loadingIndicator) {
         self.loadingIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
         self.loadingIndicator.userInteractionEnabled = NO;
@@ -75,7 +75,7 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"等级胶囊样式";
+    self.title = @"等級膠囊樣式";
     self.draft = [DY778FansLevelStyle() mutableCopy];
     self.badge = [DY778FansLevelLabel new];
     [self.badge configureLevel:@32 style:self.draft];
@@ -83,12 +83,12 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
     self.tableView.backgroundColor = DY778Background();
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = 86;
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"保存" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"儲存" style:UIBarButtonItemStyleDone target:self action:@selector(save)];
 }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 3; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return section == 1 ? 4 : 1; }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"主页预览", @"胶囊外观", @""][section];
+    return @[@"主頁預覽", @"膠囊外觀", @""][section];
 }
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)path {
     return path.section == 0 ? 150 : path.section == 1 && path.row < 2 ? UITableViewAutomaticDimension : 54;
@@ -99,9 +99,9 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
     cell.textLabel.textColor = UIColor.labelColor;
     if (path.section == 0) {
         cell.backgroundColor = [UIColor colorWithRed:.17 green:.16 blue:.22 alpha:1];
-        UILabel *count = [UILabel new]; count.text = @"3.7万"; count.textColor = UIColor.whiteColor;
+        UILabel *count = [UILabel new]; count.text = @"3.7萬"; count.textColor = UIColor.whiteColor;
         count.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
-        UILabel *title = [UILabel new]; title.text = @"粉丝"; title.textColor = [UIColor.whiteColor colorWithAlphaComponent:.72];
+        UILabel *title = [UILabel new]; title.text = @"粉絲"; title.textColor = [UIColor.whiteColor colorWithAlphaComponent:.72];
         title.font = [UIFont systemFontOfSize:12];
         UIStackView *line = [[UIStackView alloc] initWithArrangedSubviews:@[count, title, self.badge]];
         line.alignment = UIStackViewAlignmentCenter; line.spacing = 6;
@@ -112,10 +112,10 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
             [line.trailingAnchor constraintLessThanOrEqualToAnchor:cell.contentView.trailingAnchor constant:-16]]];
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
     } else if (path.section == 2) {
-        cell.textLabel.text = @"恢复默认样式"; cell.textLabel.textColor = DY778Accent();
+        cell.textLabel.text = @"恢復預設樣式"; cell.textLabel.textColor = DY778Accent();
     } else if (path.row < 2) {
         NSString *key = path.row == 0 ? @"capsuleScale" : @"fontScale";
-        NSString *title = path.row == 0 ? @"胶囊大小" : @"文字大小";
+        NSString *title = path.row == 0 ? @"膠囊大小" : @"文字大小";
         UILabel *label = [UILabel new]; label.tag = 701;
         label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
         label.adjustsFontForContentSizeCategory = YES; label.numberOfLines = 0;
@@ -137,7 +137,7 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
     } else {
         NSString *key = path.row == 2 ? @"text" : @"fill";
-        cell.textLabel.text = path.row == 2 ? @"文字颜色" : @"背景颜色";
+        cell.textLabel.text = path.row == 2 ? @"文字顏色" : @"背景顏色";
         UIView *swatch = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 30, 22)]; swatch.layer.cornerRadius = 11;
         swatch.layer.borderWidth = 1; swatch.layer.borderColor = UIColor.separatorColor.CGColor;
         swatch.backgroundColor = DY778ColorFromHex(self.draft[key], UIColor.whiteColor);
@@ -152,7 +152,7 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
     NSIndexPath *path = [NSIndexPath indexPathForRow:slider.tag inSection:1];
     UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:path];
     UILabel *label = (UILabel *)[cell.contentView viewWithTag:701];
-    label.text = [NSString stringWithFormat:@"%@ %.0f%%", slider.tag == 0 ? @"胶囊大小" : @"文字大小", slider.value * 100];
+    label.text = [NSString stringWithFormat:@"%@ %.0f%%", slider.tag == 0 ? @"膠囊大小" : @"文字大小", slider.value * 100];
     slider.accessibilityValue = [NSString stringWithFormat:@"%.0f%%", slider.value * 100];
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
@@ -179,7 +179,7 @@ NSDictionary *DY778FansLevelStyle(void) { return DY778LevelNormalize([DY778Prefe
 }
 - (void)save {
     DY778Set(@"fans.levelAppearance", DY778LevelNormalize(self.draft));
-    DY778SuccessToast(@"等级胶囊样式已保存");
+    DY778SuccessToast(@"等級膠囊樣式已儲存");
     if (self.navigationController.viewControllers.count > 1) [self.navigationController popViewControllerAnimated:YES];
     else [self dismissViewControllerAnimated:YES completion:nil];
 }

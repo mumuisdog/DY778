@@ -16,14 +16,14 @@ NSArray<NSDictionary *> *DY778LiveEntryAppearanceItems(void) {
     dispatch_once(&once, ^{
         items=@[
             @{@"key":@"liveTools.identityPosition",@"name":@"直播身份",@"icon":@"eye.slash"},
-            @{@"key":@"liveAnalysis.entryPosition",@"name":@"直播数据",@"icon":@"chart.bar"},
-            @{@"key":@"redEnvelope.entryPosition",@"name":@"红包助手",@"icon":@"envelope"},
+            @{@"key":@"liveAnalysis.entryPosition",@"name":@"直播資料",@"icon":@"chart.bar"},
+            @{@"key":@"redEnvelope.entryPosition",@"name":@"紅包助手",@"icon":@"envelope"},
             @{@"key":@"lucky.entry",@"name":@"福袋助手",@"icon":@"bag"},
-            @{@"key":@"superLucky.entryPosition",@"name":@"超级福袋",@"icon":@"gift.fill"},
-            @{@"key":@"liveTools.schedulerPosition",@"name":@"定时弹幕",@"icon":@"text.bubble"},
-            @{@"key":@"liveEntries.collectionPosition",@"name":@"合并入口",@"icon":@"square.grid.2x2.fill"},
-            @{@"key":@"liveInfo.duration",@"name":@"收纳菜单 · 开播时长",@"icon":@"clock.fill"},
-            @{@"key":@"liveTools.cardIdentity",@"name":@"收纳菜单 · 卡片身份",@"icon":@"person.crop.circle.badge.checkmark"}
+            @{@"key":@"superLucky.entryPosition",@"name":@"超級福袋",@"icon":@"gift.fill"},
+            @{@"key":@"liveTools.schedulerPosition",@"name":@"定時彈幕",@"icon":@"text.bubble"},
+            @{@"key":@"liveEntries.collectionPosition",@"name":@"合併入口",@"icon":@"square.grid.2x2.fill"},
+            @{@"key":@"liveInfo.duration",@"name":@"收納選單 · 開播時長",@"icon":@"clock.fill"},
+            @{@"key":@"liveTools.cardIdentity",@"name":@"收納選單 · 卡片身份",@"icon":@"person.crop.circle.badge.checkmark"}
         ];
     });
     return items;
@@ -50,7 +50,7 @@ typedef void (^DY778EntryIconReply)(NSString *, NSString *);
             if ([type isEqual:@"public.image"] && [format conformsToType:UTTypeImage]) type=candidate;
         }
         if (![provider hasItemConformingToTypeIdentifier:type]) {
-            completion(nil,@"请选择可读取的图片");
+            completion(nil,@"請選擇可讀取的圖片");
             return;
         }
         [provider loadFileRepresentationForTypeIdentifier:type completionHandler:^(NSURL *url,NSError *error) {
@@ -92,7 +92,7 @@ BOOL DY778PickLiveEntryIcon(UIViewController *source, BOOL fromFiles, DY778Entry
     Class filterClass=NSClassFromString(@"PHPickerFilter");
     Class pickerClass=NSClassFromString(@"PHPickerViewController");
     if (!photosUI || !configurationClass || !filterClass || !pickerClass) {
-        DY778Toast(@"系统照片选择器暂不可用");
+        DY778Toast(@"系統照片選擇器暫不可用");
         return NO;
     }
     PHPickerConfiguration *configuration=[[configurationClass alloc] init];

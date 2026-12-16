@@ -41,13 +41,13 @@ static UIView *SLUIBlock(UILabel *label,NSString *symbol,UIColor *color) {
     _clockLabel=SLUILabel(UIFontTextStyleTitle3,DY778Accent()); _clockLabel.textAlignment=NSTextAlignmentCenter;
     _clockLabel.font=[[UIFontMetrics metricsForTextStyle:UIFontTextStyleTitle3] scaledFontForFont:[UIFont monospacedDigitSystemFontOfSize:21 weight:UIFontWeightSemibold] maximumPointSize:28];
     for (UIView *label in @[_roomLabel,_prizeLabel,_infoLabel,_clockLabel]) [body addArrangedSubview:label];
-    UILabel *heading=SLUILabel(UIFontTextStyleCaption1,UIColor.secondaryLabelColor); heading.text=@"参与条件"; heading.accessibilityTraits|=UIAccessibilityTraitHeader; [body addArrangedSubview:heading];
+    UILabel *heading=SLUILabel(UIFontTextStyleCaption1,UIColor.secondaryLabelColor); heading.text=@"參與條件"; heading.accessibilityTraits|=UIAccessibilityTraitHeader; [body addArrangedSubview:heading];
     _conditionsLabel=SLUILabel(UIFontTextStyleSubheadline,UIColor.labelColor); [body addArrangedSubview:SLUIBlock(_conditionsLabel,@"text.bubble",UIColor.systemBlueColor)];
     _stateLabel=SLUILabel(UIFontTextStyleSubheadline,UIColor.labelColor);
     UIView *stateBox=SLUIBlock(_stateLabel,@"clock",DY778Accent()); _stateIcon=(UIImageView *)stateBox.subviews.firstObject; [body addArrangedSubview:stateBox];
-    UILabel *footnote=SLUILabel(UIFontTextStyleFootnote,UIColor.secondaryLabelColor); footnote.text=@"关闭弹窗不影响自动参与。报名确认不代表中奖，开奖与领取请点按直播间原有福袋入口查看。"; [body addArrangedSubview:footnote];
+    UILabel *footnote=SLUILabel(UIFontTextStyleFootnote,UIColor.secondaryLabelColor); footnote.text=@"關閉彈窗不影響自動參與。報名確認不代表中獎，開獎與領取請點按直播間原有福袋入口查看。"; [body addArrangedSubview:footnote];
     UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem]; close.translatesAutoresizingMaskIntoConstraints=NO;
-    [close setImage:[UIImage systemImageNamed:@"xmark.circle.fill"] forState:UIControlStateNormal]; close.tintColor=UIColor.secondaryLabelColor; close.accessibilityLabel=@"关闭超级福袋助手";
+    [close setImage:[UIImage systemImageNamed:@"xmark.circle.fill"] forState:UIControlStateNormal]; close.tintColor=UIColor.secondaryLabelColor; close.accessibilityLabel=@"關閉超級福袋助手";
     [close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside]; [card addSubview:close];
     NSLayoutConstraint *width=[card.widthAnchor constraintEqualToConstant:360]; width.priority=999;
     NSLayoutConstraint *height=[scroll.heightAnchor constraintEqualToAnchor:body.heightAnchor]; height.priority=749;
@@ -68,12 +68,12 @@ static UIView *SLUIBlock(UILabel *label,NSString *symbol,UIColor *color) {
 - (void)refresh {
     if (!self.isViewLoaded) return;
     NSDictionary *display=self.snapshotProvider ? self.snapshotProvider() : @{}, *summary=DY778SLSummary(display[@"snapshot"] ?: @{});
-    _roomLabel.text=display[@"roomTitle"] ?: @"当前直播间"; _prizeLabel.text=summary[@"title"];
+    _roomLabel.text=display[@"roomTitle"] ?: @"目前直播間"; _prizeLabel.text=summary[@"title"];
     _infoLabel.text=[summary[@"information"] componentsJoinedByString:@" · "]; _infoLabel.hidden=!_infoLabel.text.length;
     _clockLabel.text=summary[@"countdown"];
-    _conditionsLabel.text=[summary[@"conditions"] count] ? [summary[@"conditions"] componentsJoinedByString:@"\n\n"] : @"等待本轮详情；未确认的条件不会自动处理。";
+    _conditionsLabel.text=[summary[@"conditions"] count] ? [summary[@"conditions"] componentsJoinedByString:@"\n\n"] : @"等待本輪詳情；未確認的條件不會自動處理。";
     BOOL confirmed=[summary[@"confirmed"] boolValue];
-    _stateLabel.text=confirmed ? @"已确认参与 · 请留在直播间等待开奖" : [summary[@"message"] length] ? summary[@"message"] : @"开启助手后，将自动读取当前直播间活动。";
+    _stateLabel.text=confirmed ? @"已確認參與 · 請留在直播間等待開獎" : [summary[@"message"] length] ? summary[@"message"] : @"開啟助手後，將自動讀取目前直播間活動。";
     _stateLabel.textColor=confirmed ? UIColor.systemGreenColor : UIColor.labelColor;
     _stateIcon.image=[UIImage systemImageNamed:confirmed ? @"checkmark.circle.fill" : @"clock"]; _stateIcon.tintColor=confirmed ? UIColor.systemGreenColor : DY778Accent();
 }
@@ -86,7 +86,7 @@ static UIView *SLUIBlock(UILabel *label,NSString *symbol,UIColor *color) {
 @implementation DY778SLHistoryController
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"超级福袋记录"; DY778StyleController(self); self.tableView.rowHeight=UITableViewAutomaticDimension; self.tableView.estimatedRowHeight=88;
+    [super viewDidLoad]; self.title=@"超級福袋記錄"; DY778StyleController(self); self.tableView.rowHeight=UITableViewAutomaticDimension; self.tableView.estimatedRowHeight=88;
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"清空" style:UIBarButtonItemStylePlain target:self action:@selector(clear)]; [self reload];
 }
 - (void)viewWillAppear:(BOOL)animated {
@@ -103,7 +103,7 @@ static UIView *SLUIBlock(UILabel *label,NSString *symbol,UIColor *color) {
 - (void)reload {
     _account=DY778CurrentAccountID() ?: @""; _items=[DY778SLRecordStore() recordsForAccount:_account]; [self.tableView reloadData];
     self.navigationItem.rightBarButtonItem.enabled=_items.count>0;
-    UILabel *empty=SLUILabel(UIFontTextStyleBody,UIColor.secondaryLabelColor); empty.textAlignment=NSTextAlignmentCenter; empty.text=@"暂无超级福袋记录\n参与或跳过活动后会显示在这里";
+    UILabel *empty=SLUILabel(UIFontTextStyleBody,UIColor.secondaryLabelColor); empty.textAlignment=NSTextAlignmentCenter; empty.text=@"暫無超級福袋記錄\n參與或跳過活動後會顯示在這裡";
     self.tableView.backgroundView=_items.count ? nil : empty;
 }
 - (NSString *)dateText:(id)value {
@@ -114,20 +114,20 @@ static UIView *SLUIBlock(UILabel *label,NSString *symbol,UIColor *color) {
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)index {
     NSDictionary *row=_items[index.row]; UITableViewCell *cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
     cell.textLabel.text=row[@"title"]; cell.textLabel.numberOfLines=0; cell.detailTextLabel.numberOfLines=0;
-    cell.detailTextLabel.text=[NSString stringWithFormat:@"%@ · %@\n%@",[self dateText:row[@"updated"]],row[@"roomTitle"] ?: @"直播间",row[@"message"] ?: @""];
+    cell.detailTextLabel.text=[NSString stringWithFormat:@"%@ · %@\n%@",[self dateText:row[@"updated"]],row[@"roomTitle"] ?: @"直播間",row[@"message"] ?: @""];
     cell.imageView.image=[UIImage systemImageNamed:[row[@"confirmed"] boolValue] ? @"checkmark.seal.fill" : @"gift.circle"];
     cell.imageView.tintColor=[row[@"confirmed"] boolValue] ? UIColor.systemGreenColor : DY778Accent(); cell.accessoryType=UITableViewCellAccessoryDisclosureIndicator; return cell;
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)index {
     [tableView deselectRowAtIndexPath:index animated:YES]; if (![_account isEqual:DY778CurrentAccountID() ?: @""]) { [self reload]; return; }
-    NSDictionary *row=_items[index.row]; NSMutableString *body=[NSMutableString stringWithFormat:@"%@\n\n参与条件\n%@\n\n处理记录\n",row[@"roomTitle"] ?: @"直播间",[row[@"conditions"] componentsJoinedByString:@"\n"] ?: @"未记录"];
+    NSDictionary *row=_items[index.row]; NSMutableString *body=[NSMutableString stringWithFormat:@"%@\n\n參與條件\n%@\n\n處理記錄\n",row[@"roomTitle"] ?: @"直播間",[row[@"conditions"] componentsJoinedByString:@"\n"] ?: @"未記錄"];
     for (NSDictionary *event in row[@"events"]) [body appendFormat:@"%@  %@\n",[self dateText:event[@"time"]],event[@"message"] ?: @""];
-    [body appendString:@"\n这是历史记录，不会再次发送评论或报名。报名确认不代表中奖，开奖与领取请查看官方界面。"];
-    UIAlertController *alert=[UIAlertController alertControllerWithTitle:row[@"title"] message:body preferredStyle:UIAlertControllerStyleAlert]; [alert addAction:[UIAlertAction actionWithTitle:@"关闭" style:UIAlertActionStyleCancel handler:nil]]; [self presentViewController:alert animated:YES completion:nil];
+    [body appendString:@"\n這是歷史記錄，不會再次傳送評論或報名。報名確認不代表中獎，開獎與領取請查看官方介面。"];
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:row[@"title"] message:body preferredStyle:UIAlertControllerStyleAlert]; [alert addAction:[UIAlertAction actionWithTitle:@"關閉" style:UIAlertActionStyleCancel handler:nil]]; [self presentViewController:alert animated:YES completion:nil];
 }
 - (void)clear {
     NSString *account=[_account copy]; __weak typeof(self) weakSelf=self;
-    DY778Confirm(self,@"清空超级福袋记录",@"仅清空当前账号的历史记录，不影响本轮参与和操作去重。",@"清空",YES,^{
+    DY778Confirm(self,@"清空超級福袋記錄",@"僅清空目前帳號的歷史記錄，不影響本輪參與和操作去重。",@"清空",YES,^{
         if (![account isEqual:DY778CurrentAccountID() ?: @""]) { [weakSelf reload]; return; }
         [DY778SLRecordStore() clearAccount:account]; [weakSelf reload];
     });

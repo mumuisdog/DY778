@@ -49,7 +49,7 @@ static id DY778ClockRoom(id owner, NSUInteger depth) {
     BOOL pinned=self.pinned;
     if (pinned) self.dragging=NO;
     self.pan.enabled=!pinned; self.capsule.userInteractionEnabled=!pinned;
-    self.capsule.accessibilityHint=pinned ? @"位置已固定，长按取消固定" : @"拖动调整位置，长按固定";
+    self.capsule.accessibilityHint=pinned ? @"位置已固定，長按取消固定" : @"拖動調整位置，長按固定";
 }
 - (void)savePosition {
     CGRect available=self.available; CGSize size=self.capsule.bounds.size; NSString *prefix=self.positionPrefix;
@@ -82,7 +82,7 @@ static id DY778ClockRoom(id owner, NSUInteger depth) {
     [DY778Preferences() setBool:pinned forKey:[self.positionPrefix stringByAppendingString:@".pinned"]];
     [self updateInteraction];
     [NSNotificationCenter.defaultCenter postNotificationName:DY778PreferencesChangedNotification object:nil userInfo:@{@"key":@"liveInfo.position"}];
-    DY778ShowToast(@"liveClockPosition",pinned ? @"位置已固定，再次长按可取消" : @"已取消固定，可拖动调整位置",NO,YES);
+    DY778ShowToast(@"liveClockPosition",pinned ? @"位置已固定，再次長按可取消" : @"已取消固定，可拖動調整位置",NO,YES);
 }
 - (CGRect)available {
     UIView *root=self.owner.viewIfLoaded;

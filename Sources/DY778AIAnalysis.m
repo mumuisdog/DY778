@@ -164,7 +164,7 @@ static void AIAddVisual(NSMutableArray *parts,NSString *label,NSData *data,BOOL 
             NSArray *frame=frames[requested];
             double timestamp=[frame.firstObject doubleValue];
             if (!frame || timestamp<=last) continue;
-            AIAddVisual(parts,[NSString stringWithFormat:@"视频 %.2f 秒 / 共 %.2f 秒",timestamp,length],frame.lastObject,NO);
+            AIAddVisual(parts,[NSString stringWithFormat:@"影片 %.2f 秒 / 共 %.2f 秒",timestamp,length],frame.lastObject,NO);
             last=timestamp;
         }
     }
@@ -178,13 +178,13 @@ static void AIAddVisual(NSMutableArray *parts,NSString *label,NSData *data,BOOL 
                 NSUInteger count=MIN(photos.count,5);
                 for (NSUInteger n=0;n<count && !self.cancelled;n++) @autoreleasepool {
                     NSUInteger index=count==1 ? 0 : n*(photos.count-1)/(count-1);
-                    AIAddVisual(parts,[NSString stringWithFormat:@"图集第 %lu 张，共 %lu 张",(unsigned long)index+1,(unsigned long)photos.count],AIPhoto([self media:photos[index] limit:6*1024*1024]),NO);
+                    AIAddVisual(parts,[NSString stringWithFormat:@"圖集第 %lu 張，共 %lu 張",(unsigned long)index+1,(unsigned long)photos.count],AIPhoto([self media:photos[index] limit:6*1024*1024]),NO);
                 }
             } else {
                 if ([mode isEqual:@"video"]) {
                     NSData *data=[self media:video ?: remote limit:8*1024*1024];
                     if (data.length>=12 && !memcmp((const uint8_t *)data.bytes+4,"ftyp",4))
-                        AIAddVisual(parts,@"当前作品完整视频",data,YES);
+                        AIAddVisual(parts,@"目前作品完整影片",data,YES);
                 }
                 if (!parts.count) [self frames:video ?: remote into:parts];
                 if (!parts.count && video && remote && ![remote isEqual:video]) [self frames:remote into:parts];
@@ -205,13 +205,13 @@ static void AIAddVisual(NSMutableArray *parts,NSString *label,NSData *data,BOOL 
         DY778AITransfer *x=[DY778AITransfer new]; self.transfer=x;
         [x start:request limit:512*1024 media:NO completion:^(NSData *data,NSInteger status,NSError *err){
             NSString *message=nil,*reply=nil;
-            if (err) message=@"模型连接失败或超时，请检查地址和网络";
+            if (err) message=@"模型連線失敗或超時，請檢查地址和網路";
             else if ((status==400 || status==422) && body[@"reasoning_effort"])
-                message=[NSString stringWithFormat:@"模型服务返回 HTTP %ld，请检查模型名、输入类型，或将思考等级恢复为默认后重试",(long)status];
-            else if (status<200 || status>=300) message=[NSString stringWithFormat:@"模型服务返回 HTTP %ld，请检查密钥、模型名和输入类型",(long)status];
+                message=[NSString stringWithFormat:@"模型服務返回 HTTP %ld，請檢查模型名、輸入類型，或將思考等級恢復為預設後重試",(long)status];
+            else if (status<200 || status>=300) message=[NSString stringWithFormat:@"模型服務返回 HTTP %ld，請檢查金鑰、模型名和輸入類型",(long)status];
             else {
                 reply=DY778AIReply(data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil);
-                if (!reply) message=@"模型没有返回完整评论，可重新生成";
+                if (!reply) message=@"模型沒有返回完整評論，可重新生成";
             }
             dispatch_async(dispatch_get_main_queue(),^{if (!self.cancelled) completion(reply,message);});
         }];

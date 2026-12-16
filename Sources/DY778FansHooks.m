@@ -46,7 +46,7 @@ static BOOL DY778FansMatch(Method method, const char *returns, const char *argum
         [self setTitle:@" 星牌" forState:UIControlStateNormal]; self.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
         [self setTitleColor:UIColor.whiteColor forState:UIControlStateNormal]; self.tintColor = UIColor.whiteColor;
         self.backgroundColor = [UIColor.blackColor colorWithAlphaComponent:0.28]; self.layer.cornerRadius = 18;
-        self.accessibilityLabel = @"查询此用户的消费等级与粉丝灯牌";
+        self.accessibilityLabel = @"查詢此使用者的消費等級與粉絲燈牌";
         [self addTarget:self action:@selector(open) forControlEvents:UIControlEventTouchUpInside];
     } return self;
 }

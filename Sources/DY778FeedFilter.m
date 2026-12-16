@@ -172,7 +172,7 @@ static BOOL DY778FeedInstallSeenHistoryHook(NSString *selectorName, BOOL refresh
     });
     BOOL installed=DY778Hook(cls,selector,replacement,&original);
     if (installed) [DY778FeedHooks addObject:key]; else imp_removeBlock(replacement);
-    DY778RecordHook([@"DY778 看过作品记录 / " stringByAppendingString:key],installed);
+    DY778RecordHook([@"DY778 看過作品記錄 / " stringByAppendingString:key],installed);
     return installed;
 }
 static BOOL DY778FeedSameModel(id left, id right) {
@@ -315,7 +315,7 @@ static void DY778FeedCheckLater(UIViewController *owner, DY778FeedFilterState *s
             UIViewController *current = weakOwner;
             if (!DY778FeedEnabled || !current || !DY778AccountScopeMatches(account,accountGeneration) || !DY778FeedContext(current)) return;
             NSString *currentID = DY778FeedText(DY778Read(DY778Read(current,@"currentAweme"),@"itemID"));
-            if (currentID.length && ![currentID isEqual:identifier]) DY778ShowToast(@"feed-filter",reason == DY778FeedOfficialAd ? @"已跳过广告 · 下滑可返回" : @"已跳过疑似推广 · 下滑可返回",NO,YES);
+            if (currentID.length && ![currentID isEqual:identifier]) DY778ShowToast(@"feed-filter",reason == DY778FeedOfficialAd ? @"已跳過廣告 · 下滑可返回" : @"已跳過疑似推廣 · 下滑可返回",NO,YES);
         });
     });
 }
@@ -367,7 +367,7 @@ static void DY778FeedInstall(NSString *className, NSString *name, NSString *argu
     else replacement=imp_implementationWithBlock(^(id owner,id a){ perform(owner,a,nil,nil,NO); });
     BOOL installed=DY778Hook(cls,selector,replacement,&original);
     if (installed) [DY778FeedHooks addObject:hookName]; else imp_removeBlock(replacement);
-    DY778RecordHook([@"DY778 测试过滤 / " stringByAppendingString:hookName],installed);
+    DY778RecordHook([@"DY778 測試過濾 / " stringByAppendingString:hookName],installed);
 }
 void DY778InstallFeedFilterHooks(void) {
     if (DY778Bool(@"feed.seen.enabled")) (void)DY778SeenRecordForAccount(DY778FeedAccountScope());

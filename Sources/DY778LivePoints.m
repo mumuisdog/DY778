@@ -90,7 +90,7 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
 - (void)notify { [NSNotificationCenter.defaultCenter postNotificationName:@"DY778LivePointsChanged" object:nil]; }
 - (void)finishBatch {
     if (self.gained > 0) {
-        DY778ShowToast(@"livePoints",[NSString stringWithFormat:@"本次自动领取 %lld 积分",self.gained],NO,YES);
+        DY778ShowToast(@"livePoints",[NSString stringWithFormat:@"本次自動領取 %lld 積分",self.gained],NO,YES);
         self.gained = 0;
     }
 }
@@ -117,7 +117,7 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
 - (BOOL)waitingForStart {
     double wait=[self startWait];
     if (wait<=0) return NO;
-    self.status=self.timing.mode==DY778TaskRemaining ? @"等待当日结束前的领取时段（北京时间）" : @"等待入场延时结束";
+    self.status=self.timing.mode==DY778TaskRemaining ? @"等待當日結束前的領取時段（北京時間）" : @"等待入場延時結束";
     [self schedule:wait];
 
     self.timer.fireDate=[NSDate.date dateByAddingTimeInterval:MAX(0.05,wait)];
@@ -127,8 +127,8 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
 - (void)waitAfterRound {
     NSTimeInterval delay=[self.roundEndedAt timeIntervalSinceDate:NSDate.date]+self.intervalMinutes*60;
     if (delay<=0) { self.roundEndedAt=nil; [self tick]; return; }
-    NSString *reason = self.waitingConfirmation ? @"该档已提交，等候任务回读" : @"等待下一轮检查";
-    self.status=[NSString stringWithFormat:@"%@（间隔 %lu 分钟）",reason,(unsigned long)self.intervalMinutes];
+    NSString *reason = self.waitingConfirmation ? @"該檔已提交，等候任務回讀" : @"等待下一輪檢查";
+    self.status=[NSString stringWithFormat:@"%@（間隔 %lu 分鐘）",reason,(unsigned long)self.intervalMinutes];
 
     [self schedule:delay]; [self notify];
 }
@@ -153,7 +153,7 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
     self.intervalMinutes = DY778LivePointsMinutes(DY778Number(@"livePoints.checkMinutes"));
     [self stop];
     self.account = DY778AccountScopeCurrentID(); self.accountGeneration = DY778AccountScopeGeneration();
-    self.status = !self.enabledSnapshot ? @"自动领取已关闭" : @"等待可见直播间；在前台自动检查";
+    self.status = !self.enabledSnapshot ? @"自動領取已關閉" : @"等待可見直播間；在前景自動檢查";
 
     if ([self canWaitForVisibility]) {
         [self tick];
@@ -248,7 +248,7 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
         if (unverified && !wasPending) ledger[@"unverifiedCredit"]=[pending arrayByAddingObject:self.account];
         [DY778Preferences() setObject:ledger forKey:LPCompletedKey];
     }
-    NSString *status=(unverified || wasPending) ? @"今日任务已全部领取，最后一档到账金额待核实" : @"今日积分已全部领取，不再检查";
+    NSString *status=(unverified || wasPending) ? @"今日任務已全部領取，最後一檔到帳金額待核實" : @"今日積分已全部領取，不再檢查";
 
     if (!self.timer && [self.status isEqual:status]) return;
     self.roundEndedAt=nil; self.waitingVisibility=NO; self.status=status;
@@ -342,15 +342,15 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
                 [self reconcileSubmitted:state allowRetry:NO];
             }
 
-            self.status=@"正在核对领取结果"; [self notify];
+            self.status=@"正在核對領取結果"; [self notify];
             // 官方 status 读取带固定 box_id，refresh 只需 room_id 且返回完整档位，用它核对领取结果。
             [self request:@"refresh" box:nil];
             return;
         }
         if (!state) {
 
-            NSString *reason=error ? [NSString stringWithFormat:@"积分任务请求失败（%ld）",(long)error.code] : @"积分任务列表无法识别";
-            [self failed:[reason stringByAppendingString:@"，稍后重试"]];
+            NSString *reason=error ? [NSString stringWithFormat:@"積分任務請求失敗（%ld）",(long)error.code] : @"積分任務列表無法識別";
+            [self failed:[reason stringByAppendingString:@"，稍後重試"]];
             return;
         }
         [self reconcileSubmitted:state allowRetry:YES];
@@ -383,14 +383,14 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
             [self.deferredBoxes addObjectsFromArray:[self submittedBoxes]];
 
             [self request:@"refresh" box:nil];
-        } else {  [self failed:@"积分任务列表请求超时，稍后重试"]; }
+        } else {  [self failed:@"積分任務列表請求超時，稍後重試"]; }
         return;
     }
 
     id savedDay=[self completionLedger][@"day"];
     if ((self.ledgerDay && [day compare:self.ledgerDay] == NSOrderedAscending) ||
         ([savedDay isKindOfClass:NSString.class] && [day compare:savedDay]==NSOrderedAscending)) {
-        self.status = @"系统日期已回退，等待日期恢复后检查"; [self notify]; [self schedule:60]; return;
+        self.status = @"系統日期已回退，等待日期恢復後檢查"; [self notify]; [self schedule:60]; return;
     }
     if (![day isEqual:self.ledgerDay]) { [self.records removeAllObjects]; self.ledgerDay = day; }
     self.day = day;
@@ -419,12 +419,12 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
     }
     if (!self.record) {
 
-        self.status = @"其他直播间正在等待重试，稍后检查"; [self notify]; [self schedule:60]; return;
+        self.status = @"其他直播間正在等待重試，稍後檢查"; [self notify]; [self schedule:60]; return;
     }
     NSTimeInterval wait = [self remainingRetryForRecord:self.record];
     if (wait > 0) {
 
-        self.status = @"积分检查暂缓，稍后自动重试"; [self notify]; [self schedule:wait]; return;
+        self.status = @"積分檢查暫緩，稍後自動重試"; [self notify]; [self schedule:wait]; return;
     }
     if (self.roundEndedAt && [self.roundEndedAt timeIntervalSinceDate:NSDate.date]+self.intervalMinutes*60>0) {
         [self waitAfterRound]; return;
@@ -436,7 +436,7 @@ void DY778LivePointsRegisterPanel(UIViewController *source, UIViewController *pa
         [self.deferredBoxes removeAllObjects];
     }
     self.roundEndedAt=nil;
-    self.status = @"正在静默检查可领取积分"; [self notify];
+    self.status = @"正在靜默檢查可領取積分"; [self notify];
     NSString *operation=![self.initializedScope isEqual:self.scope] ? @"enter" : @"refresh";
 
     [self request:operation box:nil];
@@ -472,7 +472,7 @@ void DY778LivePointsBind(UIViewController *host,NSString *room) {
 void DY778LivePointsUnbind(UIViewController *host) {
     if (!NSThread.isMainThread || LP.host != host) return;
 
-    [LP stop]; [LP.panels removeAllObjects]; LP.roundEndedAt=nil; LP.enteredAt=0; LP.host = nil; LP.status = @"等待进入直播间"; [LP notify];
+    [LP stop]; [LP.panels removeAllObjects]; LP.roundEndedAt=nil; LP.enteredAt=0; LP.host = nil; LP.status = @"等待進入直播間"; [LP notify];
 }
 void DY778LivePointsPauseOrUnbind(UIViewController *host) {
     if (!NSThread.isMainThread || !host || LP.host != host) return;
@@ -488,8 +488,8 @@ static NSString *LPClock(NSDate *date) {
 }
 NSString *DY778LivePointsStatus(void) {
     if (LP.pausedForPanel && DY778Bool(@"livePoints.enabled"))
-        return [NSString stringWithFormat:@"插件面板已打开，检查已暂停 · %@",LP.lastResult ?: @"返回直播间后继续"];
+        return [NSString stringWithFormat:@"插件面板已開啟，檢查已暫停 · %@",LP.lastResult ?: @"返回直播間後繼續"];
     if (LP && !LP.host && LP.lastResult.length && LP.lastResultAt && DY778Bool(@"livePoints.enabled"))
-        return [NSString stringWithFormat:@"直播间不在前台，已暂停 · %@ 上次：%@",LPClock(LP.lastResultAt),LP.lastResult];
-    return LP.status ?: @"开启后，进入直播间自动检查；后台暂停";
+        return [NSString stringWithFormat:@"直播間不在前景，已暫停 · %@ 上次：%@",LPClock(LP.lastResultAt),LP.lastResult];
+    return LP.status ?: @"開啟後，進入直播間自動檢查；背景暫停";
 }

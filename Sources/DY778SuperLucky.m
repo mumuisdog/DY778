@@ -251,7 +251,7 @@ static BOOL DY778SLPageMatchesHost(UIView *page,UIViewController *host,NSString 
             BOOL expected=[label isKindOfClass:NSString.class] && label.length<=128 && [label containsString:@"加入购物粉丝团"];
             if (!expected) {
                 received(nil,[NSError errorWithDomain:@"DY778.SuperLucky.Native" code:202
-                    userInfo:@{NSLocalizedDescriptionKey:@"本轮购物粉丝团任务尚未确认",@"DY778SLNativeRequestStarted":@NO}]);
+                    userInfo:@{NSLocalizedDescriptionKey:@"本輪購物粉絲團任務尚未確認",@"DY778SLNativeRequestStarted":@NO}]);
                 return;
             }
 
@@ -264,7 +264,7 @@ static BOOL DY778SLPageMatchesHost(UIView *page,UIViewController *host,NSString 
                 BOOL current=[account isEqual:DY778CurrentAccountID()] && [room isEqual:DY778LiveContextRoomID(host)];
                 if (!current) {
                     received(nil,[NSError errorWithDomain:@"DY778.SuperLucky.Native" code:2
-                        userInfo:@{NSLocalizedDescriptionKey:@"直播间或账号已切换",@"DY778SLNativeRequestStarted":@YES}]);
+                        userInfo:@{NSLocalizedDescriptionKey:@"直播間或帳號已切換",@"DY778SLNativeRequestStarted":@YES}]);
                     return;
                 }
                 id code=response[@"status_code"];
@@ -288,7 +288,7 @@ static BOOL DY778SLPageMatchesHost(UIView *page,UIViewController *host,NSString 
 }
 - (void)publishStatus {
     if (![self canRun]) return;
-    if (!_roomTitle.length) _roomTitle=DY778SLNativeRoomTitle(_host) ?: @"当前直播间";
+    if (!_roomTitle.length) _roomTitle=DY778SLNativeRoomTitle(_host) ?: @"目前直播間";
     NSDictionary *state=[self displayState]; [DY778SLRecordStore() observe:state roomTitle:_roomTitle time:NSDate.date.timeIntervalSince1970];
 
     NSString *activity=state[@"activityID"], *stage=state[@"status"];
@@ -305,9 +305,9 @@ static BOOL DY778SLPageMatchesHost(UIView *page,UIViewController *host,NSString 
     [_notices addObject:key];
     while (_notices.count>512) [_notices removeObjectAtIndex:0];
     if ((joined || watching) && DY778Bool(@"superLucky.haptics")) [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight] impactOccurred];
-    NSString *kind=[state[@"kind"] isEqual:@"group"] ? @"团购福袋" : @"超级福袋";
-    NSString *message=joined ? [kind stringByAppendingString:@"已参与\n报名已确认，请留在直播间等待开奖"] : watching ?
-        [NSString stringWithFormat:@"当前超级福袋需观看直播%ld分钟",(long)([state[@"watchRequiredSeconds"] integerValue]/60)] : [NSString stringWithFormat:@"%@已跳过\n%@",kind,state[@"reasonText"] ?: @"参与条件暂未满足"];
+    NSString *kind=[state[@"kind"] isEqual:@"group"] ? @"團購福袋" : @"超級福袋";
+    NSString *message=joined ? [kind stringByAppendingString:@"已參與\n報名已確認，請留在直播間等待開獎"] : watching ?
+        [NSString stringWithFormat:@"目前超級福袋需觀看直播%ld分鐘",(long)([state[@"watchRequiredSeconds"] integerValue]/60)] : [NSString stringWithFormat:@"%@已跳過\n%@",kind,state[@"reasonText"] ?: @"參與條件暫未滿足"];
     NSString *room=[_room copy], *account=[_account copy]; __weak typeof(self) weakSelf=self;
     NSUInteger visit=_visit;
     if (DY778Bool(@"superLucky.notifyResult")) DY778EnqueueLiveToast([NSString stringWithFormat:@"%lu/%@",(unsigned long)visit,key],@"superLucky",message,joined,_host.viewIfLoaded.window,^BOOL{
@@ -349,16 +349,16 @@ static BOOL DY778SLPageMatchesHost(UIView *page,UIViewController *host,NSString 
         _button=[[DY778LiveFloatingButton alloc] initWithFrame:CGRectMake(0,0,44,44)];
         _button.positionKey=@"superLucky.entryPosition"; _button.overlayRole=DY778LiveOverlayRoleSuperLucky;
         [_button addTarget:self action:@selector(open) forControlEvents:UIControlEventTouchUpInside];
-        _button.accessibilityHint=@"点按查看活动与参与条件；可拖动，直播空白处双指双击隐藏或显示";
+        _button.accessibilityHint=@"點按查看活動與參與條件；可拖動，直播空白處雙指雙擊隱藏或顯示";
     }
     if (_button.superview!=parent) [parent addSubview:_button];
     NSDictionary *state=[self displayState]; BOOL watching=[state[@"watchAdmitted"] boolValue];
     _button.hidden=NO; _button.symbol.image=[UIImage systemImageNamed:watching ? @"hourglass" : @"gift.fill"]; _button.symbol.tintColor=DY778Accent();
     id remaining=state[watching ? @"watchRemainingSeconds" : @"remainingSeconds"];
     NSInteger seconds=[remaining isKindOfClass:NSNumber.class] ? (NSInteger)ceil(MAX(0,MIN(604800,[remaining doubleValue]))) : -1;
-    _button.detail.text=watching ? (seconds>0 ? [NSString stringWithFormat:@"待%02ld:%02ld",(long)(seconds/60),(long)(seconds%60)] : @"核对中") :
-        DY778Bool(@"superLucky.compact") ? @"" : seconds>=0 ? [NSString stringWithFormat:@"%02ld:%02ld",(long)(seconds/60),(long)(seconds%60)] : @"超级福袋";
-    _button.accessibilityLabel=[NSString stringWithFormat:@"超级福袋，%@，%@",state[@"statusText"] ?: @"等待活动",DY778SLSummary(state)[@"countdown"]];
+    _button.detail.text=watching ? (seconds>0 ? [NSString stringWithFormat:@"待%02ld:%02ld",(long)(seconds/60),(long)(seconds%60)] : @"核對中") :
+        DY778Bool(@"superLucky.compact") ? @"" : seconds>=0 ? [NSString stringWithFormat:@"%02ld:%02ld",(long)(seconds/60),(long)(seconds%60)] : @"超級福袋";
+    _button.accessibilityLabel=[NSString stringWithFormat:@"超級福袋，%@，%@",state[@"statusText"] ?: @"等待活動",DY778SLSummary(state)[@"countdown"]];
     [_button setNeedsLayout]; [_button fitInParent]; [parent bringSubviewToFront:_button]; [_panel refresh];
 
 }
@@ -406,12 +406,12 @@ void DY778PresentSuperLucky(UIViewController *source) {
             [account isEqual:DY778CurrentAccountID() ?: @""] && [room isEqual:DY778LiveContextRoomID(current.host)];
         NSDictionary *state=bound ? [current displayState] : @{};
         if (bound && !state[@"detail"] && DY778SLHas(current.lastTexts,@"团购福袋")) {
-            NSMutableDictionary *display=[state mutableCopy]; display[@"title"]=@"团购福袋";
-            display[@"statusText"]=@"已发现团购福袋，尚未取得可自动参与的活动数据；可从直播间原有福袋入口查看。";
+            NSMutableDictionary *display=[state mutableCopy]; display[@"title"]=@"團購福袋";
+            display[@"statusText"]=@"已發現團購福袋，尚未取得可自動參與的活動資料；可從直播間原有福袋入口查看。";
             state=display;
         }
 
-        return @{@"snapshot":state,@"roomTitle":bound ? current.roomTitle ?: @"当前直播间" : @"直播间已切换"};
+        return @{@"snapshot":state,@"roomTitle":bound ? current.roomTitle ?: @"目前直播間" : @"直播間已切換"};
     };
     panel.dismissed=^{ if (weakCoordinator.panel==weakPanel) weakCoordinator.panel=nil; [weakCoordinator tick]; };
     panel.modalPresentationStyle=UIModalPresentationOverFullScreen; panel.modalTransitionStyle=UIModalTransitionStyleCrossDissolve;
@@ -451,7 +451,7 @@ static void DY778SLHook(NSString *clsName,NSString *method,NSString *result,NSAr
     if (*original) return;
     Class cls=NSClassFromString(clsName); SEL sel=NSSelectorFromString(method);
     BOOL ok=DY778SLSignature(cls,sel,result,args) && DY778Hook(cls,sel,hook,original);
-    DY778RecordHook([NSString stringWithFormat:@"超级福袋 / %@.%@",clsName,method],ok);
+    DY778RecordHook([NSString stringWithFormat:@"超級福袋 / %@.%@",clsName,method],ok);
 }
 void DY778InstallSuperLuckyHooks(void) {
     if (!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(),^{ DY778InstallSuperLuckyHooks(); }); return; }

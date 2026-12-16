@@ -93,15 +93,15 @@ static void DY778EditNotify(void) {
 - (instancetype)init {
     if ((self = [super init])) {
         _queue = dispatch_queue_create("com.dy778.edit-history", DISPATCH_QUEUE_SERIAL); _bindings = [NSHashTable weakObjectsHashTable];
-        _status = @"正在准备编辑历史"; dispatch_async(_queue, ^{ [self open]; });
+        _status = @"正在準備編輯歷史"; dispatch_async(_queue, ^{ [self open]; });
     } return self;
 }
 - (void)open {
     NSURL *root = DY778ArchiveDirectory(@"EditHistory");
-    if (!root) { self.status = @"编辑历史目录不可写"; return; }
+    if (!root) { self.status = @"編輯歷史目錄不可寫"; return; }
     NSString *path = [root URLByAppendingPathComponent:@"history.sqlite"].path;
     sqlite3 *db = NULL;
-    if (sqlite3_open_v2(path.UTF8String, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOMUTEX, NULL) != SQLITE_OK) { if (db) sqlite3_close(db); self.status = @"编辑历史数据库暂不可用"; return; }
+    if (sqlite3_open_v2(path.UTF8String, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOMUTEX, NULL) != SQLITE_OK) { if (db) sqlite3_close(db); self.status = @"編輯歷史資料庫暫不可用"; return; }
     sqlite3_busy_timeout(db, 1500);
     const char *schema = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA secure_delete=ON;"
         "CREATE TABLE IF NOT EXISTS edits(key TEXT PRIMARY KEY,account TEXT NOT NULL,conversation TEXT NOT NULL,server_id TEXT NOT NULL,created REAL NOT NULL,seen REAL NOT NULL,edited_at REAL NOT NULL,changes INTEGER NOT NULL,payload BLOB NOT NULL);"
@@ -109,10 +109,10 @@ static void DY778EditNotify(void) {
         "CREATE INDEX IF NOT EXISTS edit_server ON edits(account,conversation,server_id);"
         "CREATE TABLE IF NOT EXISTS forgotten(key TEXT PRIMARY KEY,account TEXT NOT NULL);"
         "CREATE TRIGGER IF NOT EXISTS reject_deleted_edit BEFORE INSERT ON edits WHEN EXISTS(SELECT 1 FROM forgotten WHERE key=NEW.key) BEGIN SELECT RAISE(IGNORE); END;";
-    if (sqlite3_exec(db, schema, NULL, NULL, NULL) != SQLITE_OK) { sqlite3_close(db); self.status = @"编辑历史初始化失败"; return; }
+    if (sqlite3_exec(db, schema, NULL, NULL, NULL) != SQLITE_OK) { sqlite3_close(db); self.status = @"編輯歷史初始化失敗"; return; }
     self.database = db;
     [NSFileManager.defaultManager setAttributes:@{NSFileProtectionKey: NSFileProtectionCompleteUntilFirstUserAuthentication} ofItemAtPath:path error:nil];
-    self.status = @"本机保存 · 按账号与会话隔离"; [self maintenance];
+    self.status = @"本機儲存 · 按帳號與會話隔離"; [self maintenance];
 }
 - (NSDictionary *)recordForKey:(NSString *)key account:(NSString *)account {
     sqlite3_stmt *statement = NULL; NSDictionary *record = nil;
@@ -187,7 +187,7 @@ static void DY778EditNotify(void) {
         sqlite3_bind_blob(statement, 9, data.bytes, (int)data.length, SQLITE_TRANSIENT); saved = sqlite3_step(statement) == SQLITE_DONE && sqlite3_changes(self.database) > 0;
     }
     sqlite3_finalize(statement);
-    if (!saved) { self.status = @"编辑历史保存失败，请检查剩余空间"; return; }
+    if (!saved) { self.status = @"編輯歷史儲存失敗，請檢查剩餘空間"; return; }
     [self publish:merged identity:identity]; binding.record = merged;
     if ([merged[@"changes"] unsignedIntegerValue]) DY778EditNotify();
     if (DY778EditShouldNotify(prior != nil, capturedEvent, [prior[@"changes"] longLongValue], [merged[@"changes"] longLongValue])) {
@@ -227,7 +227,7 @@ static void DY778EditNotify(void) {
         if (ok) ok = sqlite3_exec(self.database, "COMMIT", NULL, NULL, NULL) == SQLITE_OK;
         if (!ok) sqlite3_exec(self.database, "ROLLBACK", NULL, NULL, NULL);
         if (ok) for (DY778EditBinding *binding in self.bindings.allObjects) if ([keys containsObject:binding.record[@"key"]]) binding.record = nil;
-        DY778EditNotify(); dispatch_async(dispatch_get_main_queue(), ^{ if (ok) DY778SuccessToast(@"编辑历史已删除"); else DY778Toast(@"删除失败，请重试"); });
+        DY778EditNotify(); dispatch_async(dispatch_get_main_queue(), ^{ if (ok) DY778SuccessToast(@"編輯歷史已刪除"); else DY778Toast(@"刪除失敗，請重試"); });
     });
 }
 - (void)maintenance {
@@ -310,7 +310,7 @@ static NSString *DY778EditDate(double time) {
     format.dateFormat = @"yyyy-MM-dd HH:mm:ss"; format.timeZone = NSTimeZone.localTimeZone;
     return [format stringFromDate:[NSDate dateWithTimeIntervalSince1970:time]];
 }
-static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@"text"] length] ? version[@"text"] : (version[@"summary"] ?: @"未取得可显示的内容"); }
+static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@"text"] length] ? version[@"text"] : (version[@"summary"] ?: @"未取得可顯示的內容"); }
 @interface DY778EditHistoryController : UITableViewController <UISearchResultsUpdating>
 @property(nonatomic, copy) NSString *account;
 @property(nonatomic, copy) NSString *conversation;
@@ -328,12 +328,12 @@ static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
     [super viewDidLoad]; DY778StyleController(self);
-    self.title = self.messageKey.length ? @"消息编辑历史" : (self.conversation.length ? @"此会话的编辑历史" : @"编辑历史 · 会话");
+    self.title = self.messageKey.length ? @"訊息編輯歷史" : (self.conversation.length ? @"此會話的編輯歷史" : @"編輯歷史 · 會話");
     self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 120; self.tableView.backgroundColor = DY778Background();
     self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
     if (!self.messageKey.length) {
         self.search = [[UISearchController alloc] initWithSearchResultsController:nil]; self.search.obscuresBackgroundDuringPresentation = NO;
-        self.search.searchResultsUpdater = self; self.search.searchBar.placeholder = self.conversation.length ? @"搜索已加载的原文与编辑版本" : @"搜索会话";
+        self.search.searchResultsUpdater = self; self.search.searchBar.placeholder = self.conversation.length ? @"搜尋已載入的原文與編輯版本" : @"搜尋會話";
         self.navigationItem.searchController = self.search; self.definesPresentationContext = YES;
     }
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"trash"] style:UIBarButtonItemStylePlain target:self action:@selector(deleteCurrent)];
@@ -369,7 +369,7 @@ static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@
                 DY778EditBind(statement, 1, account);
                 while (sqlite3_step(statement) == SQLITE_ROW) {
                     NSDictionary *record = DY778EditDecode(statement, 4); if (!record) continue;
-                    NSString *name = [record[@"conversationName"] length] ? record[@"conversationName"] : ([record[@"senderName"] length] ? record[@"senderName"] : @"未命名会话");
+                    NSString *name = [record[@"conversationName"] length] ? record[@"conversationName"] : ([record[@"senderName"] length] ? record[@"senderName"] : @"未命名會話");
                     [rows addObject:@{@"conversation": [NSString stringWithUTF8String:(const char *)sqlite3_column_text(statement, 0)], @"name": name,
                         @"sender": record[@"sender"] ?: @"", @"group": record[@"group"] ?: @NO, @"messages": @(sqlite3_column_int64(statement, 1)), @"changes": @(sqlite3_column_int64(statement, 2)),
                         @"time": @(sqlite3_column_double(statement, 3)), @"summary": record[@"summary"] ?: @""}];
@@ -397,7 +397,7 @@ static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@
     self.filtered = filtered;
     if (!filtered.count) {
         UILabel *empty = [UILabel new]; empty.numberOfLines = 0; empty.textAlignment = NSTextAlignmentCenter; empty.textColor = UIColor.secondaryLabelColor;
-        empty.text = ![self.account isEqual:DY778CurrentAccountID()] ? @"账号已切换，请返回后重新打开。" : (query.length ? @"没有匹配的记录" : (self.messageKey.length ? @"这条消息的编辑历史已删除" : @"暂无编辑历史\n开启后收到的编辑版本会显示在这里"));
+        empty.text = ![self.account isEqual:DY778CurrentAccountID()] ? @"帳號已切換，請返回後重新開啟。" : (query.length ? @"沒有匹配的記錄" : (self.messageKey.length ? @"這條訊息的編輯歷史已刪除" : @"暫無編輯歷史\n開啟後收到的編輯版本會顯示在這裡"));
         self.tableView.backgroundView = empty;
     } else self.tableView.backgroundView = nil;
     [self.tableView reloadData];
@@ -408,12 +408,12 @@ static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@
     return self.filtered.count + (self.more ? 1 : 0);
 }
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    if (self.messageKey.length) return section == 0 ? @"消息与时间" : @"按收到的版本顺序";
-    return [NSString stringWithFormat:self.conversation.length ? @"已加载 %lu 条编辑过的消息" : @"%lu 个会话", (unsigned long)self.filtered.count];
+    if (self.messageKey.length) return section == 0 ? @"訊息與時間" : @"按收到的版本順序";
+    return [NSString stringWithFormat:self.conversation.length ? @"已載入 %lu 條編輯過的訊息" : @"%lu 個會話", (unsigned long)self.filtered.count];
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (self.messageKey.length && section == 0) return [self.detail[@"originalMissing"] boolValue] ? @"首次接收时消息已经编辑，未取得编辑前原文。" : @"发送时间是原消息时间；首次留存时间是本机开始记录的时间。";
-    return @"仅记录启用后本机实际收到的版本。离线或应用被挂起期间的中间版本可能缺失；没有服务端编辑时间时显示本机发现时间。";
+    if (self.messageKey.length && section == 0) return [self.detail[@"originalMissing"] boolValue] ? @"首次接收時訊息已經編輯，未取得編輯前原文。" : @"傳送時間是原訊息時間；首次留存時間是本機開始記錄的時間。";
+    return @"僅記錄啟用後本機實際收到的版本。離線或應用被掛起期間的中間版本可能缺失；沒有服務端編輯時間時顯示本機發現時間。";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
@@ -421,29 +421,29 @@ static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@
     cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody]; cell.detailTextLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
     cell.textLabel.numberOfLines = 0; cell.detailTextLabel.numberOfLines = 0; cell.textLabel.adjustsFontForContentSizeCategory = YES; cell.detailTextLabel.adjustsFontForContentSizeCategory = YES;
     if (self.messageKey.length && self.detail && path.section == 0) {
-        cell.textLabel.text = [NSString stringWithFormat:@"%@ · 已留存 %@ 次编辑", [self.detail[@"senderName"] length] ? self.detail[@"senderName"] : @"对方", self.detail[@"changes"]];
-        cell.detailTextLabel.text = [NSString stringWithFormat:@"原消息发送：%@\n首次留存：%@\n最近编辑 / 发现：%@", DY778EditDate([self.detail[@"createdAt"] doubleValue]), DY778EditDate([self.detail[@"firstObservedAt"] doubleValue]), DY778EditDate([self.detail[@"lastEditAt"] doubleValue])];
+        cell.textLabel.text = [NSString stringWithFormat:@"%@ · 已留存 %@ 次編輯", [self.detail[@"senderName"] length] ? self.detail[@"senderName"] : @"對方", self.detail[@"changes"]];
+        cell.detailTextLabel.text = [NSString stringWithFormat:@"原訊息傳送：%@\n首次留存：%@\n最近編輯 / 發現：%@", DY778EditDate([self.detail[@"createdAt"] doubleValue]), DY778EditDate([self.detail[@"firstObservedAt"] doubleValue]), DY778EditDate([self.detail[@"lastEditAt"] doubleValue])];
         cell.selectionStyle = UITableViewCellSelectionStyleNone; return cell;
     }
-    if ((NSUInteger)path.row >= self.filtered.count) { cell.textLabel.text = self.loading ? @"正在加载…" : @"加载更早的记录"; return cell; }
+    if ((NSUInteger)path.row >= self.filtered.count) { cell.textLabel.text = self.loading ? @"正在載入…" : @"載入更早的記錄"; return cell; }
     NSDictionary *row = self.filtered[path.row];
     if (self.messageKey.length) {
         cell.textLabel.text = DY778EditVersionText(row);
-        BOOL edited = [row[@"edited"] boolValue]; NSString *label = edited ? [NSString stringWithFormat:@"编辑版本 %lu", (unsigned long)path.row + ([self.detail[@"originalMissing"] boolValue] ? 1 : 0)] : @"原始消息";
+        BOOL edited = [row[@"edited"] boolValue]; NSString *label = edited ? [NSString stringWithFormat:@"編輯版本 %lu", (unsigned long)path.row + ([self.detail[@"originalMissing"] boolValue] ? 1 : 0)] : @"原始訊息";
         if ((NSUInteger)path.row == self.filtered.count - 1) label = [label stringByAppendingString:@" · 最新已留存版本"];
-        NSString *time = edited ? ([row[@"editTime"] doubleValue] > 0 ? [@"编辑时间：" stringByAppendingString:DY778EditDate([row[@"editTime"] doubleValue])] : [@"发现时间：" stringByAppendingString:DY778EditDate([row[@"observedAt"] doubleValue])]) : [@"发送时间：" stringByAppendingString:DY778EditDate([self.detail[@"createdAt"] doubleValue])];
-        cell.detailTextLabel.text = [NSString stringWithFormat:@"%@\n%@\n本机接收：%@", label, time, DY778EditDate([row[@"observedAt"] doubleValue])];
+        NSString *time = edited ? ([row[@"editTime"] doubleValue] > 0 ? [@"編輯時間：" stringByAppendingString:DY778EditDate([row[@"editTime"] doubleValue])] : [@"發現時間：" stringByAppendingString:DY778EditDate([row[@"observedAt"] doubleValue])]) : [@"傳送時間：" stringByAppendingString:DY778EditDate([self.detail[@"createdAt"] doubleValue])];
+        cell.detailTextLabel.text = [NSString stringWithFormat:@"%@\n%@\n本機接收：%@", label, time, DY778EditDate([row[@"observedAt"] doubleValue])];
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
     } else if (self.conversation.length) {
-        cell.textLabel.text = [NSString stringWithFormat:@"%@ · 留存 %@ 次编辑", [row[@"senderName"] length] ? row[@"senderName"] : @"对方", row[@"changes"]];
+        cell.textLabel.text = [NSString stringWithFormat:@"%@ · 留存 %@ 次編輯", [row[@"senderName"] length] ? row[@"senderName"] : @"對方", row[@"changes"]];
         NSString *original = [row[@"originalMissing"] boolValue] ? @"原文未取得" : DY778EditVersionText([row[@"versions"] firstObject]);
-        cell.detailTextLabel.text = [NSString stringWithFormat:@"发送：%@\n最近编辑 / 发现：%@\n原文：%@\n最新：%@", DY778EditDate([row[@"createdAt"] doubleValue]), DY778EditDate([row[@"lastEditAt"] doubleValue]), original, DY778EditVersionText([row[@"versions"] lastObject])];
+        cell.detailTextLabel.text = [NSString stringWithFormat:@"傳送：%@\n最近編輯 / 發現：%@\n原文：%@\n最新：%@", DY778EditDate([row[@"createdAt"] doubleValue]), DY778EditDate([row[@"lastEditAt"] doubleValue]), original, DY778EditVersionText([row[@"versions"] lastObject])];
         cell.detailTextLabel.numberOfLines = 6; cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     } else {
         cell.textLabel.text = row[@"name"];
-        cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ 条消息 · 留存 %@ 次编辑\n最近：%@\n%@", row[@"messages"], row[@"changes"], DY778EditDate([row[@"time"] doubleValue]), row[@"summary"]];
+        cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ 條訊息 · 留存 %@ 次編輯\n最近：%@\n%@", row[@"messages"], row[@"changes"], DY778EditDate([row[@"time"] doubleValue]), row[@"summary"]];
         cell.detailTextLabel.numberOfLines = 4; cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        if (![row[@"group"] boolValue] && [row[@"name"] isEqual:@"未命名会话"]) {
+        if (![row[@"group"] boolValue] && [row[@"name"] isEqual:@"未命名會話"]) {
             __weak UITableViewCell *weakCell = cell; NSString *account = self.account;
             DY778GetLocalUserProfile(account, row[@"sender"], ^(NSDictionary *profile) { if ([account isEqual:DY778CurrentAccountID()] && [profile[@"name"] length]) weakCell.textLabel.text = profile[@"name"]; });
         }
@@ -461,21 +461,21 @@ static NSString *DY778EditVersionText(NSDictionary *version) { return [version[@
     if (!self.messageKey.length || path.section != 1 || (NSUInteger)path.row >= self.filtered.count) return nil;
     NSDictionary *version = self.filtered[path.row];
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *suggested) {
-        return [UIMenu menuWithTitle:@"" children:@[[UIAction actionWithTitle:@"复制这个版本" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
-            if (![self.account isEqual:DY778CurrentAccountID()]) return; UIPasteboard.generalPasteboard.string = DY778EditVersionText(version); DY778SuccessToast(@"已复制");
+        return [UIMenu menuWithTitle:@"" children:@[[UIAction actionWithTitle:@"複製這個版本" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
+            if (![self.account isEqual:DY778CurrentAccountID()]) return; UIPasteboard.generalPasteboard.string = DY778EditVersionText(version); DY778SuccessToast(@"已複製");
         }]]];
     }];
 }
 - (void)deleteConversation:(NSString *)conversation key:(NSString *)key {
     NSString *account = self.account; if (![account isEqual:DY778CurrentAccountID()]) return;
-    NSString *title = key.length ? @"删除这条消息的编辑历史？" : (conversation.length ? @"删除此会话的编辑历史？" : @"清空当前账号的编辑历史？");
-    DY778Confirm(self, title, @"仅删除所选范围的本地编辑版本，无法恢复。", @"删除", YES, ^{ if ([account isEqual:DY778CurrentAccountID()]) [[DY778EditStore shared] remove:account conversation:conversation key:key]; });
+    NSString *title = key.length ? @"刪除這條訊息的編輯歷史？" : (conversation.length ? @"刪除此會話的編輯歷史？" : @"清空目前帳號的編輯歷史？");
+    DY778Confirm(self, title, @"僅刪除所選範圍的本地編輯版本，無法恢復。", @"刪除", YES, ^{ if ([account isEqual:DY778CurrentAccountID()]) [[DY778EditStore shared] remove:account conversation:conversation key:key]; });
 }
 - (void)deleteCurrent { [self deleteConversation:self.conversation key:self.messageKey]; }
 - (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)path {
     if (self.messageKey.length || (NSUInteger)path.row >= self.filtered.count) return nil;
     NSDictionary *row = self.filtered[path.row]; __weak typeof(self) weakSelf = self;
-    UIContextualAction *action = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"删除" handler:^(UIContextualAction *a, UIView *v, void (^done)(BOOL)) {
+    UIContextualAction *action = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"刪除" handler:^(UIContextualAction *a, UIView *v, void (^done)(BOOL)) {
         done(NO); [weakSelf deleteConversation:weakSelf.conversation.length ? weakSelf.conversation : row[@"conversation"] key:weakSelf.conversation.length ? row[@"key"] : nil];
     }];
     UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:@[action]]; config.performsFirstActionWithFullSwipe = NO; return config;

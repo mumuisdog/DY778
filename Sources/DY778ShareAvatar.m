@@ -95,14 +95,14 @@ static NSMutableDictionary *SASaves;
 }
 - (void)cancel {
     if (self.finished || self.committing) return;
-    [self finish:self.saving ? @"头像保存已停止" : nil success:NO];
+    [self finish:self.saving ? @"頭像儲存已停止" : nil success:NO];
 }
 - (void)finish:(NSString *)message success:(BOOL)success {
     if (self.finished) return;
     self.finished=YES; self.serial++; [self closeSession];
     if(self.sourceCancel)self.sourceCancel();self.sourceCancel=nil;self.best=nil;
     if (self.saving) {
-        DY778FinishProgressToast(@"share.avatar",self.token,message ?: @"头像保存失败",success);
+        DY778FinishProgressToast(@"share.avatar",self.token,message ?: @"頭像儲存失敗",success);
         if (SASaves[self.key]==self) [SASaves removeObjectForKey:self.key];
     }
 }
@@ -168,18 +168,18 @@ static NSMutableDictionary *SASaves;
     if (!self.saving) { [self finish:nil success:entry!=nil];return; }
 
     if (!entry || MIN([entry[@"width"] doubleValue],[entry[@"height"] doubleValue])<512) {
-        [self finish:@"暂未取得清晰头像，请稍后重新解析再保存" success:NO];return;
+        [self finish:@"暫未取得清晰頭像，請稍後重新解析再儲存" success:NO];return;
     }
     self.committing=YES; [self closeSession];
-    DY778ShowProgressToast(@"share.avatar",self.token,@"正在保存头像到相册…",nil);
+    DY778ShowProgressToast(@"share.avatar",self.token,@"正在儲存頭像到相簿…",nil);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
         NSData *bytes=SAAlbumBytes(entry);
-        if (!bytes) { dispatch_async(dispatch_get_main_queue(),^{ [self finish:@"头像格式无法保存，请重新解析后重试" success:NO]; }); return; }
+        if (!bytes) { dispatch_async(dispatch_get_main_queue(),^{ [self finish:@"頭像格式無法儲存，請重新解析後重試" success:NO]; }); return; }
         [PHPhotoLibrary.sharedPhotoLibrary performChanges:^{
             PHAssetCreationRequest *request=[PHAssetCreationRequest creationRequestForAsset];
             [request addResourceWithType:PHAssetResourceTypePhoto data:bytes options:nil];
         } completionHandler:^(BOOL success,NSError *error) {
-            dispatch_async(dispatch_get_main_queue(),^{ [self finish:success ? [NSString stringWithFormat:@"头像已保存 · %@×%@",entry[@"width"],entry[@"height"]] : (error.localizedDescription ?: @"头像保存失败，请检查相册权限") success:success]; });
+            dispatch_async(dispatch_get_main_queue(),^{ [self finish:success ? [NSString stringWithFormat:@"頭像已儲存 · %@×%@",entry[@"width"],entry[@"height"]] : (error.localizedDescription ?: @"頭像儲存失敗，請檢查相簿權限") success:success]; });
         }];
     });
 }
@@ -187,18 +187,18 @@ static NSMutableDictionary *SASaves;
 void DY778ShareAvatarSave(NSDictionary *result) {
     NSCAssert(NSThread.isMainThread,@"Avatar save starts on main queue");
     NSArray *urls=DY778ShareParserAvatarURLs(result,YES);
-    if (!urls.count) { DY778ShowToast(@"share.avatar",@"未取得有效的作者头像",NO,NO); return; }
-    if (SASaves.count) { DY778ShowToast(@"share.avatar.busy",@"头像正在保存，请稍候",NO,NO); return; }
+    if (!urls.count) { DY778ShowToast(@"share.avatar",@"未取得有效的作者頭像",NO,NO); return; }
+    if (SASaves.count) { DY778ShowToast(@"share.avatar.busy",@"頭像正在儲存，請稍候",NO,NO); return; }
     if (!SASaves) SASaves=[NSMutableDictionary new];
     DY778ShareAvatarLoad *load=[DY778ShareAvatarLoad new]; load.saving=YES; load.urls=urls;
     load.key=urls.firstObject; load.token=NSUUID.UUID.UUIDString; SASaves[load.key]=load;
     __weak DY778ShareAvatarLoad *weak=load;
-    DY778BeginProgressToast(@"share.avatar",load.token,@"正在准备保存作者头像…",^{ [weak cancel]; });
+    DY778BeginProgressToast(@"share.avatar",load.token,@"正在準備儲存作者頭像…",^{ [weak cancel]; });
     [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelAddOnly handler:^(PHAuthorizationStatus status) {
         dispatch_async(dispatch_get_main_queue(),^{
             DY778ShareAvatarLoad *current=weak; if (!current || current.finished) return;
             if (status==PHAuthorizationStatusAuthorized || status==PHAuthorizationStatusLimited) [current startResult:result];
-            else [current finish:@"请允许添加照片后，再点按头像保存" success:NO];
+            else [current finish:@"請允許新增照片後，再點按頭像儲存" success:NO];
         });
     }];
 }

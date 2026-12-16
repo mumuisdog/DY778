@@ -150,11 +150,11 @@ static BOOL DY778LikeIdentityBlockedForObject(id object) {
         if (!DY778LiveIdentityHasRoom(room)) return NO;
         BOOL blocked = DY778LiveIdentityGuestForRoom(room) ||
             DY778LiveIdentityBlocksAutomationForRoom(room);
-        if (blocked) DY778LiveToolsGuardAuthenticatedAction(@"点赞");
+        if (blocked) DY778LiveToolsGuardAuthenticatedAction(@"點讚");
         return blocked;
     }
 
-    return DY778LiveToolsGuardAuthenticatedAction(@"点赞");
+    return DY778LiveToolsGuardAuthenticatedAction(@"點讚");
 }
 static NSString *DY778LikeContextRoom(id fragment, id store, UIViewController *host) {
     NSArray<NSString *> * __attribute__((objc_precise_lifetime)) rooms = @[
@@ -279,23 +279,23 @@ static BOOL DY778LikeHelperPreference(id preferences, SEL cmd, NSString *key) {
     if (hadRun && message.length) DY778ShowToast(DY778LikeChannel, message, NO, NO);
 }
 - (void)start:(DY778LikeCapture *)capture gesture:(UITapGestureRecognizer *)gesture {
-    if (DY778LiveToolsGuardAuthenticatedAction(@"点赞")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"點讚")) return;
     if (self.run) return;
     if (!capture.accepted || !capture.store) {
-        DY778ShowToast(DY778LikeChannel, @"本次未能开始自动点赞，请稍后重试", NO, NO); return;
+        DY778ShowToast(DY778LikeChannel, @"本次未能開始自動點讚，請稍後重試", NO, NO); return;
     }
     UIViewController *host = DY778LikeHost(gesture.view);
     NSString *room = DY778LikeContextRoom(capture.fragment, capture.store, host);
     NSString *account = DY778CurrentAccountID() ?: @"";
     if (!host || !room.length) {
-        DY778ShowToast(DY778LikeChannel, @"尚未取得当前直播间信息\n请重新进入直播后重试", NO, NO); return;
+        DY778ShowToast(DY778LikeChannel, @"尚未取得目前直播間資訊\n請重新進入直播後重試", NO, NO); return;
     }
     if (!capture.nativeReplay && !DY778LikeReceiptReady) {
-        DY778ShowToast(DY778LikeChannel, @"当前版本的点赞回执接口暂不可用", NO, NO); return;
+        DY778ShowToast(DY778LikeChannel, @"目前版本的點讚回執介面暫不可用", NO, NO); return;
     }
     DY778LikeCallForm form;
     if (!DY778LikeResolveCall(capture.store, capture.form, &form)) {
-        DY778ShowToast(DY778LikeChannel, @"当前版本的点赞接口暂不可用", NO, NO); return;
+        DY778ShowToast(DY778LikeChannel, @"目前版本的點讚介面暫不可用", NO, NO); return;
     }
     DY778LikeRun *run = [DY778LikeRun new];
     run.store = capture.store; run.fragment = capture.fragment; run.host = host;
@@ -309,7 +309,7 @@ static BOOL DY778LikeHelperPreference(id preferences, SEL cmd, NSString *key) {
     run->progress.nextAction = CACurrentMediaTime() + (run.nativeReplay ? run->progress.interval :
         DY778LiveLikeInitialDelay(run->progress.interval, capture.nativeGap));
     if (![self valid:run]) {
-        DY778ShowToast(DY778LikeChannel, @"请在直播画面双击开始\n如有弹出面板，请先收起", NO, NO); return;
+        DY778ShowToast(DY778LikeChannel, @"請在直播畫面雙擊開始\n如有彈出面板，請先收起", NO, NO); return;
     }
     self.run = run;
     DY778LikeRefreshEffects();
@@ -320,7 +320,7 @@ static BOOL DY778LikeHelperPreference(id preferences, SEL cmd, NSString *key) {
 }
 - (void)showProgress {
     DY778LikeRun *run = self.run; if (!run) return;
-    NSString *format = @"自动点赞中 %u/%u";
+    NSString *format = @"自動點讚中 %u/%u";
     DY778ShowToast(DY778LikeChannel, [NSString stringWithFormat:format, run->progress.emitted, run->progress.target], YES, NO);
 }
 - (void)tick {
@@ -328,7 +328,7 @@ static BOOL DY778LikeHelperPreference(id preferences, SEL cmd, NSString *key) {
     DY778LikeRun *run = self.run; if (!run) return;
     if (![self valid:run]) { [self stop:nil]; return; }
     double now = CACurrentMediaTime();
-    if (DY778LikeTimedOut(&run->progress, run.nativeReplay, now)) { [self stop:@"点赞提交暂未完成，已停止本轮"]; return; }
+    if (DY778LikeTimedOut(&run->progress, run.nativeReplay, now)) { [self stop:@"點讚提交暫未完成，已停止本輪"]; return; }
     if (!DY778LikeCanEmit(&run->progress, run.nativeReplay, now)) return;
     DY778LikeCapture *capture = [DY778LikeCapture new]; capture.generated = YES;
     DY778LikeCapture *previous = DY778LikeCurrentCapture; DY778LikeCurrentCapture = capture;
@@ -336,19 +336,19 @@ static BOOL DY778LikeHelperPreference(id preferences, SEL cmd, NSString *key) {
     @try {
         if (!DY778LikeSend(run.store, run.form, run.start, run.point,
             run.nativeReplay ? run.nativeGap : DY778LiveLikeNativeGap(run->progress.interval), run.normalizedPosition))
-            [self stop:@"当前直播点赞接口已变化，已停止本轮"];
+            [self stop:@"目前直播點讚介面已變化，已停止本輪"];
     } @catch (__unused NSException *exception) {
-        [self stop:@"当前直播点赞暂不可用，已停止本轮"];
+        [self stop:@"目前直播點讚暫不可用，已停止本輪"];
     } @finally { DY778LikeOwnedCallDepth--; DY778LikeCurrentCapture = previous; }
     if (self.run != run) return;
     if (!capture.accepted) {
         run->progress.nextAction = now + run->progress.interval;
-        if (++run.misses >= 3) [self stop:@"当前直播未响应点赞，已停止本轮"];
+        if (++run.misses >= 3) [self stop:@"目前直播未回應點讚，已停止本輪"];
         return;
     }
     run.misses = 0;
     if (run.nativeReplay && DY778LikeFinished(&run->progress, YES)) {
-        [self stop:[NSString stringWithFormat:@"本轮已完成 %u 次点赞操作\n实际计数以直播间显示为准", run->progress.emitted]];
+        [self stop:[NSString stringWithFormat:@"本輪已完成 %u 次點讚操作\n實際計數以直播間顯示為準", run->progress.emitted]];
         return;
     }
     [self showProgress];
@@ -358,7 +358,7 @@ static BOOL DY778LikeHelperPreference(id preferences, SEL cmd, NSString *key) {
     receipt.handled = YES;
     if (![self valid:run]) { [self stop:nil]; return; }
     if (!DY778LiveLikeConfirm(&run->progress, receipt.credit, success, CACurrentMediaTime())) {
-        if (!success) [self stop:@"点赞提交未成功，已停止本轮"];
+        if (!success) [self stop:@"點讚提交未成功，已停止本輪"];
         return;
     }
     if (DY778LiveLikeComplete(&run->progress)) {
@@ -458,14 +458,14 @@ static void DY778LikeGesture(id service, SEL cmd, id argument) {
     if (gesture.numberOfTapsRequired != 2 || gesture.state != UIGestureRecognizerStateRecognized || !DY778LikeHost(gesture.view)) {
         ((void (*)(id, SEL, id))DY778LikeOriginalGesture)(service, cmd, argument); return;
     }
-    if (DY778LiveToolsGuardAuthenticatedAction(@"点赞")) return;
+    if (DY778LiveToolsGuardAuthenticatedAction(@"點讚")) return;
     if (!DY778LikeReady) {
         ((void (*)(id, SEL, id))DY778LikeOriginalGesture)(service, cmd, argument);
-        DY778ShowToast(DY778LikeChannel, @"当前版本暂不支持直播自动点赞", NO, NO); return;
+        DY778ShowToast(DY778LikeChannel, @"目前版本暫不支援直播自動點讚", NO, NO); return;
     }
     DY778LikeCoordinator *coordinator = DY778LikeCoordinator.shared;
     BOOL stopping = coordinator.run != nil;
-    if (stopping) [coordinator stop:@"已停止自动点赞"];
+    if (stopping) [coordinator stop:@"已停止自動點讚"];
     DY778LikeCapture *capture = [DY778LikeCapture new], *previous = DY778LikeCurrentCapture;
     DY778LikeCurrentCapture = capture;
     DY778LikeOwnedCallDepth++;
@@ -628,7 +628,7 @@ static void DY778LikeRejectGuestRequest(__unused id api, id request) {
         objc_setAssociatedObject(request, &DY778LikeRejectedRequestKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     NSError *error = [NSError errorWithDomain:@"DY778.LiveIdentity" code:1
-                                    userInfo:@{NSLocalizedDescriptionKey:@"游客身份不可点赞"}];
+                                    userInfo:@{NSLocalizedDescriptionKey:@"遊客身份不可點讚"}];
 
     id callback = DY778Read(request, @"responseCallback") ?: DY778Read(request, @"callback");
     if (!DY778LikeCallbackCompatible(callback)) return;
@@ -703,7 +703,7 @@ static void DY778LikeInstall(NSString *name, NSString *selector, const char *res
     if (*original) return;
     Class cls = NSClassFromString(name); SEL sel = NSSelectorFromString(selector);
     BOOL installed = DY778LikeSignature(cls, sel, result, arguments) && DY778Hook(cls, sel, replacement, original);
-    DY778RecordHook([NSString stringWithFormat:@"直播点赞 / %@.%@", name, selector], installed);
+    DY778RecordHook([NSString stringWithFormat:@"直播點讚 / %@.%@", name, selector], installed);
 }
 static BOOL DY778LikeIdentityHooksMissing(void) {
     Class api = NSClassFromString(@"HTSLiveApi");
@@ -764,7 +764,7 @@ void DY778InstallLiveLikeHooks(void) {
             DY778LikeSignature(defaultsClass, selector, "c", @[@"@"]);
         BOOL installed = compatible && DY778Hook(defaultsClass, selector,
             (IMP)DY778LikeHelperPreference, &DY778LikeOriginalPreference);
-        DY778RecordHook(@"直播点赞 / 自动任务调用隔离", installed);
+        DY778RecordHook(@"直播點讚 / 自動任務呼叫隔離", installed);
     }
     DY778LikeInstall(@"IESLiveRoomAllGestureService", @"respondAction:", "v", @[@"@"], (IMP)DY778LikeGesture, &DY778LikeOriginalGesture);
     DY778LikeInstall(@"HTSLiveDiggView", @"setIconImageView:", "v", @[@"@"], (IMP)DY778LikeIconImage, &DY778LikeOriginalIconImage);

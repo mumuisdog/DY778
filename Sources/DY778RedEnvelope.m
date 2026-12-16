@@ -111,28 +111,28 @@ static double DY778RESeconds(id model) {
 }
 static NSString *DY778REReasonText(DY778REReason reason) {
     switch (reason) {
-        case DY778REReasonNone: return @"免费且无需条件";
-        case DY778REReasonProof: return @"等待确认红包领取条件";
-        case DY778REReasonFans: return @"粉丝团红包，已跳过";
-        case DY778REReasonFollow: return @"需要关注，已跳过";
-        case DY778REReasonPaid: return DY778Bool(@"redEnvelope.allowOneDiamond") ? @"未核实单次 1 钻或另有条件，已跳过" : @"未开启 1 钻参与，已跳过";
-        case DY778REReasonTask: return @"需要完成任务，已跳过";
-        case DY778REReasonUnknown: return @"条件无法确认，已跳过";
-        case DY778REReasonNonOrdinary: return @"非普通红包，已跳过";
-        case DY778REReasonExpired: return @"红包已结束";
-        case DY778REReasonAnonymous: return @"游客身份，自动参与已暂停";
-        case DY778REReasonIdentity: return @"身份切换或验证未完成，已暂停";
-        case DY778REReasonDisabled: return @"自动参与已关闭";
-        case DY778REReasonBackground: return @"进入后台，已取消";
-        case DY778REReasonContext: return @"正在连接当前房间的红包信息";
-        case DY778REReasonLimit: return @"记录容量已满，停止新尝试";
-        case DY778REReasonPanel: return @"红包页面暂未就绪，本次未能自动参与";
-        case DY778REReasonButton: return @"未能确认当前红包的领取按钮，已跳过";
-        case DY778REReasonPageError: return @"官方红包暂时加载失败，本次已停止";
-        case DY778REReasonStopped: return @"本房自动抢已暂停，可在助手内恢复";
-        case DY778REReasonManual: return @"正在查看官方红包，当前页面继续自动处理";
+        case DY778REReasonNone: return @"免費且無需條件";
+        case DY778REReasonProof: return @"等待確認紅包領取條件";
+        case DY778REReasonFans: return @"粉絲團紅包，已跳過";
+        case DY778REReasonFollow: return @"需要關注，已跳過";
+        case DY778REReasonPaid: return DY778Bool(@"redEnvelope.allowOneDiamond") ? @"未核實單次 1 鑽或另有條件，已跳過" : @"未開啟 1 鑽參與，已跳過";
+        case DY778REReasonTask: return @"需要完成任務，已跳過";
+        case DY778REReasonUnknown: return @"條件無法確認，已跳過";
+        case DY778REReasonNonOrdinary: return @"非普通紅包，已跳過";
+        case DY778REReasonExpired: return @"紅包已結束";
+        case DY778REReasonAnonymous: return @"遊客身份，自動參與已暫停";
+        case DY778REReasonIdentity: return @"身份切換或驗證未完成，已暫停";
+        case DY778REReasonDisabled: return @"自動參與已關閉";
+        case DY778REReasonBackground: return @"進入背景，已取消";
+        case DY778REReasonContext: return @"正在連線目前房間的紅包資訊";
+        case DY778REReasonLimit: return @"記錄容量已滿，停止新嘗試";
+        case DY778REReasonPanel: return @"紅包頁面暫未就緒，本次未能自動參與";
+        case DY778REReasonButton: return @"未能確認目前紅包的領取按鈕，已跳過";
+        case DY778REReasonPageError: return @"官方紅包暫時載入失敗，本次已停止";
+        case DY778REReasonStopped: return @"本房自動搶已暫停，可在助手內恢復";
+        case DY778REReasonManual: return @"正在查看官方紅包，目前頁面繼續自動處理";
     }
-    return @"已暂停";
+    return @"已暫停";
 }
 static BOOL DY778REVisible(UIView *view, UIView *root) {
     if (![view isKindOfClass:UIView.class] || !view.window || ![view isDescendantOfView:root] || CGRectIsEmpty(view.bounds)) return NO;
@@ -637,11 +637,11 @@ static BOOL DY778REPagerBusy(DY778REModernPage *page) {
 }
 static DY778REModernPage *DY778REReadModernPage(UIView *panel, NSString *box, NSString *room, NSSet *knownIDs, BOOL resolveHits) {
     DY778REModernPage *result=[DY778REModernPage new]; result.countdown=NAN;
-    result.issue=@"红包内容尚未加载，本次未自动参与";
+    result.issue=@"紅包內容尚未載入，本次未自動參與";
     NSArray *lynxes=DY778RELynxViews(panel); if (!lynxes.count) return result;
     for (UIView *lynx in lynxes) {
         id root=DY778RELynxRoot(lynx); NSArray *nodes=DY778RELynxNodes(root);
-        if (!nodes) { result.issue=@"红包页面结构未就绪，本次未自动参与"; return result; }
+        if (!nodes) { result.issue=@"紅包頁面結構未就緒，本次未自動參與"; return result; }
         result.nodeCount+=nodes.count;
         NSMutableArray *cards=[NSMutableArray new];
         Class itemClass=NSClassFromString(@"BDXLynxSwiperItem");
@@ -675,7 +675,7 @@ static DY778REModernPage *DY778REReadModernPage(UIView *panel, NSString *box, NS
                 NSMutableSet *combined=[ids mutableCopy]; [combined unionSet:dataIDs]; ids=combined;
             }
             if (ids.count!=1 || ![ids containsObject:box]) { result.unmatchedCards++; continue; }
-            if (result.identified) { result.identified=NO; result.scan=nil; result.issue=@"红包卡片标识重复，本次未自动参与"; return result; }
+            if (result.identified) { result.identified=NO; result.scan=nil; result.issue=@"紅包卡片標識重複，本次未自動參與"; return result; }
             result.identified=YES; result.card=card;
             UIView *cardView=DY778REModelValue(card,@"view"); result.visible=DY778REVisible(cardView,panel);
             if (hasSwiper) {
@@ -696,15 +696,15 @@ static DY778REModernPage *DY778REReadModernPage(UIView *panel, NSString *box, NS
                 result.scan=DY778REScanCard(children,panel,result,resolveHits);
 
                 DY778REScanText(result.scan,DY778REPageConditionText(DY778RELynxPageData(lynx),box,room));
-                result.issue=!result.scan.complete ? @"红包条件未完整加载，本次未自动参与" :
-                    result.scan.targets.count>1 ? @"当前红包的操作按钮不唯一，本次未自动参与" :
-                    result.scan.labelCount && !result.scan.targets.count ? @"已找到抢字样，但未匹配到可用点击事件" :
-                    !result.scan.targets.count ? @"未读取到可用的抢按钮，本次未自动参与" : nil;
-            } else result.issue=@"未能切换到对应红包卡片，本次未自动参与";
+                result.issue=!result.scan.complete ? @"紅包條件未完整載入，本次未自動參與" :
+                    result.scan.targets.count>1 ? @"目前紅包的操作按鈕不唯一，本次未自動參與" :
+                    result.scan.labelCount && !result.scan.targets.count ? @"已找到搶字樣，但未匹配到可用點擊事件" :
+                    !result.scan.targets.count ? @"未讀取到可用的搶按鈕，本次未自動參與" : nil;
+            } else result.issue=@"未能切換到對應紅包卡片，本次未自動參與";
         }
     }
-    if (!result.identified) result.issue=result.invalidCards ? @"红包卡片标识不完整或冲突，本次未自动参与" :
-        @"未能将页面卡片与当前红包关联，本次未自动参与";
+    if (!result.identified) result.issue=result.invalidCards ? @"紅包卡片標識不完整或衝突，本次未自動參與" :
+        @"未能將頁面卡片與目前紅包關聯，本次未自動參與";
     return result;
 }
 
@@ -749,7 +749,7 @@ static DY778REModernPage *DY778REReadModernPage(UIView *panel, NSString *box, NS
     _previous=[UIButton buttonWithType:UIButtonTypeSystem]; _next=[UIButton buttonWithType:UIButtonTypeSystem];
     [_previous setImage:[UIImage systemImageNamed:@"chevron.left"] forState:UIControlStateNormal];
     [_next setImage:[UIImage systemImageNamed:@"chevron.right"] forState:UIControlStateNormal];
-    _previous.accessibilityLabel=@"上一个红包"; _next.accessibilityLabel=@"下一个红包";
+    _previous.accessibilityLabel=@"上一個紅包"; _next.accessibilityLabel=@"下一個紅包";
     [_previous addTarget:self action:@selector(previousPage) forControlEvents:UIControlEventTouchUpInside];
     [_next addTarget:self action:@selector(nextPage) forControlEvents:UIControlEventTouchUpInside];
     _pageLabel=[self label:UIFontTextStyleFootnote color:UIColor.secondaryLabelColor];
@@ -761,16 +761,16 @@ static DY778REModernPage *DY778REReadModernPage(UIView *panel, NSString *box, NS
         UISwipeGestureRecognizer *g=[[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(swipe:)];
         g.direction=d.unsignedIntegerValue; [pages addGestureRecognizer:g];
     }
-    UILabel *autoLabel=[self label:UIFontTextStyleSubheadline color:UIColor.labelColor]; autoLabel.text=@"本房自动抢红包";
+    UILabel *autoLabel=[self label:UIFontTextStyleSubheadline color:UIColor.labelColor]; autoLabel.text=@"本房自動搶紅包";
     autoLabel.textAlignment=NSTextAlignmentLeft; _automatic=[UISwitch new]; _automatic.onTintColor=DY778Accent();
     [_automatic addTarget:self action:@selector(autoChanged) forControlEvents:UIControlEventValueChanged];
     UIStackView *toggle=[[UIStackView alloc] initWithArrangedSubviews:@[autoLabel,_automatic]];
     toggle.axis=UILayoutConstraintAxisHorizontal; toggle.alignment=UIStackViewAlignmentCenter; toggle.spacing=12; [body addArrangedSubview:toggle];
     UILabel *hint=[self label:UIFontTextStyleCaption1 color:UIColor.secondaryLabelColor];
-    hint.text=DY778Bool(@"redEnvelope.allowOneDiamond") ? @"已允许需 1 钻的红包，每次参与扣 1 钻，中奖以开奖结果为准。" : @"仅自动抢免费且无额外条件的红包，中奖以开奖结果为准。"; [body addArrangedSubview:hint];
+    hint.text=DY778Bool(@"redEnvelope.allowOneDiamond") ? @"已允許需 1 鑽的紅包，每次參與扣 1 鑽，中獎以開獎結果為準。" : @"僅自動搶免費且無額外條件的紅包，中獎以開獎結果為準。"; [body addArrangedSubview:hint];
     UIButton *close=[UIButton buttonWithType:UIButtonTypeSystem]; close.translatesAutoresizingMaskIntoConstraints=NO;
     [close setImage:[UIImage systemImageNamed:@"xmark"] forState:UIControlStateNormal]; close.tintColor=UIColor.secondaryLabelColor;
-    close.accessibilityLabel=@"关闭红包助手"; [close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside]; [card addSubview:close];
+    close.accessibilityLabel=@"關閉紅包助手"; [close addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside]; [card addSubview:close];
     NSLayoutConstraint *width=[card.widthAnchor constraintEqualToConstant:304]; width.priority=999;
     NSLayoutConstraint *height=[scroll.heightAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.heightAnchor]; height.priority=749;
     [NSLayoutConstraint activateConstraints:@[width,height,
@@ -1005,7 +1005,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     NSString *key=@"redEnvelope.oneDiamondReservations.v1";
     NSDictionary *stored=[prefs dictionaryForKey:key];
     if (stored[scope]) {
-        _lease.failureDetail=@"本场已尝试 1 钻参与，不重复送票";
+        _lease.failureDetail=@"本場已嘗試 1 鑽參與，不重複送票";
         return NO;
     }
     if (!DY778RECommitClaim(&_ledger,token,proof,YES,1,CACurrentMediaTime())) return NO;
@@ -1026,7 +1026,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     _clockSamples=[NSMutableDictionary new]; _history=[NSMutableDictionary new]; _results=[NSMutableDictionary new]; _pageStates=[NSMutableDictionary new]; _conditionTexts=[NSMutableDictionary new]; _records=[NSMutableArray new];
     _recordObservations=[NSMutableDictionary new];
     _records=[DY778RERecentRecords([DY778Preferences() objectForKey:@"redEnvelope.records"],NSDate.date.timeIntervalSince1970) mutableCopy];
-    _appActive=UIApplication.sharedApplication.applicationState==UIApplicationStateActive; _status=@"等待进入直播间";
+    _appActive=UIApplication.sharedApplication.applicationState==UIApplicationStateActive; _status=@"等待進入直播間";
     NSNotificationCenter *nc=NSNotificationCenter.defaultCenter;
     [nc addObserver:self selector:@selector(overlaysChanged:) name:DY778LiveOverlaysVisibilityDidChangeNotification object:nil];
     [nc addObserver:self selector:@selector(preferences:) name:DY778PreferencesChangedNotification object:nil];
@@ -1112,7 +1112,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         objc_setAssociatedObject(manager,&DY778REManagerListKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         objc_setAssociatedObject(manager,&DY778REMountKey,@(CACurrentMediaTime()),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    DY778RecordHook(@"红包运行 / 新版房间服务",YES);
+    DY778RecordHook(@"紅包執行 / 新版房間服務",YES);
     [self queueRefresh];
 }
 - (void)receiveBackend:(id)response manager:(id)manager room:(NSString *)room account:(NSString *)account session:(id)session now:(long long)now {
@@ -1125,7 +1125,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
             ![account isEqual:DY778CurrentAccountID()] || ![account isEqual:objc_getAssociatedObject(current,&DY778REAccountKey)]) return;
         objc_setAssociatedObject(current,&DY778REManagerListKey,@{@"models":models,@"room":room,@"account":account,
             @"now":@(now),@"at":@(CACurrentMediaTime())},OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        DY778RecordHook(@"红包运行 / 新版预加载列表",YES);
+        DY778RecordHook(@"紅包執行 / 新版預載入列表",YES);
         [self queueRefresh];
     });
 }
@@ -1149,7 +1149,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
 
         }
     }
-    DY778RecordHook(@"红包运行 / 本房列表已接收",YES);
+    DY778RecordHook(@"紅包執行 / 本房列表已接收",YES);
 }
 - (BOOL)canDiscover {
     return _hostActive && _appActive && DY778REHostVisible(_host) && [_room isEqual:DY778REHostRoom(_host)] &&
@@ -1163,7 +1163,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
 - (void)finishList:(id)token failed:(BOOL)failed {
     if (_listToken!=token) return;
     _listToken=nil; DY778REDispose(_listDisposable); _listDisposable=nil; _listAPI=nil;
-    if (failed) { _listFailures=MIN(_listFailures+1,12u); _listIssue=@"红包列表暂未更新，正在等待重试"; }
+    if (failed) { _listFailures=MIN(_listFailures+1,12u); _listIssue=@"紅包列表暫未更新，正在等待重試"; }
     _nextListFetch=DY778REDiscoveryNextFetch(CACurrentMediaTime(),_listRequestedAt,(unsigned)_listFailures,_discoveryDirty);
     [self queueRefresh];
 }
@@ -1205,7 +1205,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     }
 
     if (!api) api=[NSClassFromString(@"IESLiveRevenuePlayRedEnvelopeAPIImpl") new];
-    if (!DY778RECan(api,@"fetchAllRedEnvelopesWithRoomId:","@","@")) { _listIssue=@"当前版本暂时无法读取红包列表"; _listFailures=MIN(_listFailures+1,12u); _nextListFetch=at+60; return; }
+    if (!DY778RECan(api,@"fetchAllRedEnvelopesWithRoomId:","@","@")) { _listIssue=@"目前版本暫時無法讀取紅包列表"; _listFailures=MIN(_listFailures+1,12u); _nextListFetch=at+60; return; }
     id token=[NSObject new], session=_discoverySession;
     NSString *room=[_room copy], *account=[_account copy];
     _listToken=token; _listRequestedAt=at; _listAPI=api; _nextListFetch=at+15; _discoveryDirty=NO;
@@ -1531,8 +1531,8 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
 }
 
 - (void)notifyResultForBox:(NSString *)box status:(NSString *)status {
-    NSString *message=[status isEqual:@"won"] ? @"本次红包已中奖，可在参与记录中查看" :
-        [status isEqual:@"missed"] ? @"本次红包未中奖" : [status isEqual:@"ended"] ? @"红包已抢光或已结束" : nil;
+    NSString *message=[status isEqual:@"won"] ? @"本次紅包已中獎，可在參與記錄中查看" :
+        [status isEqual:@"missed"] ? @"本次紅包未中獎" : [status isEqual:@"ended"] ? @"紅包已搶光或已結束" : nil;
     if (!message || ![self canDiscover] || !DY778Bool(@"redEnvelope.notifyResult")) return;
     NSString *key=[NSString stringWithFormat:@"result/%@/%@/%@",_account,_room,box];
     if ([_notifiedSkips containsObject:key] || _notifiedSkips.count>=DY778RE_CAPACITY*4) return;
@@ -1583,8 +1583,8 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     NSString *roomTitle=DY778REString(DY778REModelValue(roomModel,@"title"));
     NSMutableDictionary *candidate=[NSMutableDictionary dictionaryWithDictionary:result ?: @{}];
     candidate[@"account"]=_account; candidate[@"room"]=_room; candidate[@"box"]=box; candidate[@"status"]=status;
-    candidate[@"title"]=title.length ? title : previous[@"title"] ?: @"红包";
-    candidate[@"roomTitle"]=roomTitle.length ? roomTitle : previous[@"roomTitle"] ?: @"直播间";
+    candidate[@"title"]=title.length ? title : previous[@"title"] ?: @"紅包";
+    candidate[@"roomTitle"]=roomTitle.length ? roomTitle : previous[@"roomTitle"] ?: @"直播間";
     if (_conditionTexts[box]) candidate[@"condition"]=_conditionTexts[box];
     NSDictionary *updated=DY778REMergeRecord(previous,candidate,now);
     if (!updated || [updated isEqualToDictionary:previous]) return;
@@ -1685,7 +1685,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
 - (void)notifySubmitted:(DY778RELease *)lease {
     if (![self matches:lease] || ![self canDiscover]) return;
     if (_visitIDs.count<DY778RE_CAPACITY) [_visitIDs addObject:lease.box];
-    [self rememberRecord:lease.box status:@"submitted" result:@{@"statusText":@"正在确认红包参与状态"}];
+    [self rememberRecord:lease.box status:@"submitted" result:@{@"statusText":@"正在確認紅包參與狀態"}];
 }
 - (void)claimWebPage:(DY778REModernPage *)page lease:(DY778RELease *)lease {
     if ([self actionGate] || ![self matches:lease] || ![self leaseBoxAvailable:lease] || ![self authorizedBox:lease.box] ||
@@ -1704,9 +1704,9 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     DY778REClaimWebPage(page.webPage,^(BOOL delivered) {
         DY778RECoordinator *c=weakSelf; DY778RELease *current=weakLease;
         if (!c || !current || c.lease!=current || ![c matches:current]) return;
-        if (delivered) { c->_ledger.entries[current.token.index].eventSent=true; DY778RecordHook(@"红包运行 / 网页参与事件已投递",YES); [c notifySubmitted:current]; }
+        if (delivered) { c->_ledger.entries[current.token.index].eventSent=true; DY778RecordHook(@"紅包執行 / 網頁參與事件已投遞",YES); [c notifySubmitted:current]; }
         else {
-            [c rememberRecord:current.box status:@"submitted" result:@{@"statusText":@"本次抢红包未确认，可查看官方红包"}];
+            [c rememberRecord:current.box status:@"submitted" result:@{@"statusText":@"本次搶紅包未確認，可查看官方紅包"}];
             [c finish:DY778REReasonButton retry:NO];
         }
     });
@@ -1761,7 +1761,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
 
     if (!DY778REObserveUserClaim(&_ledger,(int)(entry-_ledger.entries),CACurrentMediaTime())) return;
     [_visitIDs addObject:box]; entry->waitingEvidenceSet=false;
-    [self rememberRecord:box status:@"submitted" result:@{@"statusText":@"正在确认红包参与状态"}];
+    [self rememberRecord:box status:@"submitted" result:@{@"statusText":@"正在確認紅包參與狀態"}];
 }
 - (BOOL)driveOfficial {
     if (![self officialVisible]) { _officialController=nil; _officialCandidate=nil; return NO; }
@@ -1806,7 +1806,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     } @finally { _dispatchingClaim=NO; }
     if (delivered) {
         entry->eventSent=true; [_visitIDs addObject:box]; entry->waitingEvidenceSet=false;
-        [self rememberRecord:box status:@"submitted" result:@{@"statusText":@"正在确认红包参与状态"}];
+        [self rememberRecord:box status:@"submitted" result:@{@"statusText":@"正在確認紅包參與狀態"}];
     }
     DY778REFinish(&_ledger,token,delivered ? DY778REReasonNone : DY778REReasonButton,CACurrentMediaTime(),NO);
     _officialCandidate=nil; return YES;
@@ -1873,7 +1873,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     if (_ledger.active>=0 && [self matches:_lease]) {
         DY778RELease *lease=_lease; DY778REEntry *entry=&_ledger.entries[lease.token.index];
         if (lease.quiet.stopped) {
-            if (!lease.submittedAt) lease.failureDetail=@"静默容器已停止，未投递参与事件";
+            if (!lease.submittedAt) lease.failureDetail=@"靜默容器已停止，未投遞參與事件";
             [self finish:lease.submittedAt>0 ? DY778REReasonNone : DY778REReasonPanel retry:NO]; return;
         }
         id panel=[self panelFor:lease]; UIView *view=DY778REContainerView(panel);
@@ -1901,7 +1901,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         if (DY778RETerminal(entry->state)) { [self finish:entry->reason retry:NO]; return; }
         if (now<_ledger.openedAt || now-_ledger.openedAt>DY778RE_OPEN_TIMEOUT) {
 
-            DY778RecordHook(panel ? @"红包运行 / 页面或按钮未能匹配" : @"红包运行 / 静默页面未就绪",NO);
+            DY778RecordHook(panel ? @"紅包執行 / 頁面或按鈕未能匹配" : @"紅包執行 / 靜默頁面未就緒",NO);
             [self finish:panel ? DY778REReasonButton : DY778REReasonPanel retry:(panel && !lease.submittedAt && [self currentBox:lease.box] && entry->opens<DY778RE_MAX_OPENS)]; return;
         }
         if (!panel) {  return; }
@@ -1936,12 +1936,12 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         }
         NSNumber *requirement=DY778REModelFlag(_models[lease.box],@"rushCondition");
         if (requirement && requirement.doubleValue!=0 && !DY778RETicketFree(page.scan) && !page.scan.conditionText.length) {
-            lease.failureDetail=@"红包参与条件尚未完整显示"; return;
+            lease.failureDetail=@"紅包參與條件尚未完整顯示"; return;
         }
         if (denied && !lease.failureDetail.length) lease.failureDetail=DY778REReasonText(denied);
         if (DY778Bool(@"redEnvelope.allowOneDiamond") &&
             (entry->proof.oneDiamond || page.scan.proof.oneDiamond || page.scan.proof.requiresPrice) && !DY778RETicketFree(page.scan) && !DY778RELiveProof(page.scan).priceConfirmed) {
-            lease.failureDetail=page.scan.visiblePrice ? @"已识别 1 钻，未匹配唯一可用的抢按钮" : @"当前红包尚未显示可核实的 1 钻标价";
+            lease.failureDetail=page.scan.visiblePrice ? @"已識別 1 鑽，未匹配唯一可用的搶按鈕" : @"目前紅包尚未顯示可核實的 1 鑽標價";
             return;
         }
         if (denied || page.scan.targets.count!=1) return;
@@ -1968,11 +1968,11 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
             if (proof.priceConfirmed) lease.paidCard=latest.card;
             lease.submittedAt=CACurrentMediaTime(); return YES;
         }); } @finally { _dispatchingClaim=NO; }
-        if (!activated && !lease.submittedAt) lease.failureDetail=@"抢按钮的点击事件未通过校验，本次未自动参与";
+        if (!activated && !lease.submittedAt) lease.failureDetail=@"搶按鈕的點擊事件未通過校驗，本次未自動參與";
         if (activated) {
 
             entry->eventSent=true;
-            DY778RecordHook(@"红包运行 / 官方参与事件已投递",YES);
+            DY778RecordHook(@"紅包執行 / 官方參與事件已投遞",YES);
             [self notifySubmitted:lease];
         }
         return;
@@ -2030,7 +2030,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         lease.quiet=_roomQuiet;
     }
     if (!lease.quiet || !DY778REQuietModernRouteReady()) {
-        lease.failureDetail=@"当前版本静默路由未就绪";
+        lease.failureDetail=@"目前版本靜默路由未就緒";
         [self finish:DY778REReasonPanel retry:NO]; return;
     }
     if (lease.quiet.controller) return;
@@ -2038,7 +2038,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     @try {
         if (![self actionGate] && [self matches:lease]) {
             if (!models.count || ![lease.quiet openModernWithManager:lease.manager models:models remaining:remaining]) {
-                lease.failureDetail=models.count ? @"当前红包静默页面暂不可用，可手动查看官方红包" : @"当前红包不在本房新鲜列表中";
+                lease.failureDetail=models.count ? @"目前紅包靜默頁面暫不可用，可手動查看官方紅包" : @"目前紅包不在本房新鮮列表中";
                 [self finish:DY778REReasonPanel retry:NO];
             }
         }
@@ -2191,7 +2191,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         NSString *box=DY778REBoxID(model); if (box) [nativeIDs addObject:box];
     }
     if ([values isKindOfClass:NSArray.class] && [values count]<=DY778RE_CAPACITY) [list addObjectsFromArray:values];
-    else if (!useModern) _snapshotIssue=@"正在读取红包列表";
+    else if (!useModern) _snapshotIssue=@"正在讀取紅包列表";
     for (NSString *key in @[@"currentShowingSmallRedEnvelope",@"currentShowingRedEnvelope"]) {
         id model=DY778REModelValue(store,key); if (model) { [list addObject:model]; NSString *box=DY778REBoxID(model); if (box) [nativeIDs addObject:box]; }
     }
@@ -2218,7 +2218,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     models=[_history copy];
 
     if (models.count) _snapshotIssue=nil;
-    if (useModern && ![self freshDiscovery]) _snapshotIssue=_listIssue ?: @"正在更新当前直播间的红包列表";
+    if (useModern && ![self freshDiscovery]) _snapshotIssue=_listIssue ?: @"正在更新目前直播間的紅包列表";
     NSMutableArray *order=[NSMutableArray new]; for (NSString *box in _order) if (models[box]) [order addObject:box];
     for (NSString *box in [[models allKeys] sortedArrayUsingSelector:@selector(compare:)]) if (![order containsObject:box]) [order addObject:box];
     _models=models; _order=order; if (!_selectedID || !models[_selectedID]) _selectedID=order.firstObject;
@@ -2263,8 +2263,8 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
                 NSString *status=[receipt[@"succeed"] boolValue] ? @"won" : @"result";
                 NSString *text=receipt[@"text"];
                 NSMutableDictionary *result=[receipt mutableCopy];
-                result[@"statusText"]=[receipt[@"succeed"] boolValue] ? @"官方结果显示已中奖" :
-                    (text.length ? text : @"官方结果显示本次未领取到");
+                result[@"statusText"]=[receipt[@"succeed"] boolValue] ? @"官方結果顯示已中獎" :
+                    (text.length ? text : @"官方結果顯示本次未領取到");
                 [self rememberRecord:box status:status result:result];
                 continue;
             }
@@ -2282,11 +2282,11 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
                 [self rememberRecord:box status:@"condition" result:@{@"statusText":DY778REReasonText(proof.veto),@"reason":@(proof.veto)}]; continue;
             }
             if (entry && (entry->claims || entry->state==DY778RESubmitted || entry->state==DY778REReceived)) {
-                [self rememberRecord:box status:@"submitted" result:@{@"statusText":entry->participationConfirmed ? @"已抢 · 等待开奖" : @"参与状态未确认，可查看官方红包"}];
+                [self rememberRecord:box status:@"submitted" result:@{@"statusText":entry->participationConfirmed ? @"已搶 · 等待開獎" : @"參與狀態未確認，可查看官方紅包"}];
             } else if (entry && DY778RETerminal(entry->state) && entry->reason!=DY778REReasonNone) {
                 [self rememberRecord:box status:@"skipped" result:@{@"statusText":_failureDetails[box] ?: DY778REReasonText(entry->reason),@"reason":@(entry->reason)}];
             } else if (entry) {
-                [self rememberRecord:box status:@"waiting" result:@{@"statusText":entry->joinBeforeDraw ? @"等待参与开奖" : @"等待官方领取时间"}];
+                [self rememberRecord:box status:@"waiting" result:@{@"statusText":entry->joinBeforeDraw ? @"等待參與開獎" : @"等待官方領取時間"}];
             }
         }
     }
@@ -2331,12 +2331,12 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         if (_lease.failureDetail.length) _failureDetails[box]=_lease.failureDetail;
     }
     if (reason==DY778REReasonPageError || reason==DY778REReasonPanel) {
-        if (claimed) [self rememberRecord:box status:@"submitted" result:@{@"statusText":sent ? @"开奖状态暂未更新，可查看官方红包" : @"参与状态未确认，可查看官方红包"}];
+        if (claimed) [self rememberRecord:box status:@"submitted" result:@{@"statusText":sent ? @"開獎狀態暫未更新，可查看官方紅包" : @"參與狀態未確認，可查看官方紅包"}];
         NSString *key=[NSString stringWithFormat:@"pageError/%@/%@",_account,_room];
         if (DY778Bool(@"redEnvelope.notifyResult") && ![_notifiedSkips containsObject:key] && _notifiedSkips.count<DY778RE_CAPACITY*4) {
             [_notifiedSkips addObject:key];
             NSUInteger visit=_visitGeneration; NSString *room=[_room copy], *account=[_account copy]; __weak typeof(self) weakSelf=self;
-            NSString *notice=reason==DY778REReasonPanel ? (retry ? @"红包暂未就绪，稍后自动重试" : @"当前红包未能自动参与，后续红包仍会继续检查") : @"红包页面暂时不可用，本次处理已停止";
+            NSString *notice=reason==DY778REReasonPanel ? (retry ? @"紅包暫未就緒，稍後自動重試" : @"目前紅包未能自動參與，後續紅包仍會繼續檢查") : @"紅包頁面暫時不可用，本次處理已停止";
             DY778EnqueueLiveToast([NSString stringWithFormat:@"%lu/%@",(unsigned long)visit,key],@"redEnvelope",notice,NO,_host.viewIfLoaded.window,^BOOL {
                 return weakSelf.visitGeneration==visit && DY778Bool(@"redEnvelope.notifyResult") && [weakSelf canDiscover] && [weakSelf.room isEqual:room] && [weakSelf.account isEqual:account];
             },nil);
@@ -2414,15 +2414,15 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         }); } @finally { _dispatchingClaim=NO; }
         if (activated) {
             entry->eventSent=true;
-            _status=@"已抢 · 等待开奖";
+            _status=@"已搶 · 等待開獎";
             [self notifySubmitted:lease];
         }
         return;
     }
-    if (![self noOtherPanel]) { _status=@"请先关闭当前弹窗"; return; }
+    if (![self noOtherPanel]) { _status=@"請先關閉目前彈窗"; return; }
     int index=[self nextActionIndex:CACurrentMediaTime()]; if (index<0) return;
     if (!DY778REOrigShow || !DY778REOrigLynx || !DY778RECan(_fragment,@"showRedEnvelopeViewWith:","v","@")) {
-        _status=@"当前红包暂不支持自动参与"; return;
+        _status=@"目前紅包暫不支援自動參與"; return;
     }
     DY778REEntry *entry=&_ledger.entries[index]; NSString *box=[NSString stringWithUTF8String:entry->box];
     DY778RELease *lease=[DY778RELease new]; lease.account=_account; lease.room=_room; lease.box=box; lease.fragment=_fragment;
@@ -2430,7 +2430,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     if (![self nativeReady:_models[box]]) {
 
         entry->nextOpenAt=MAX(entry->nextOpenAt,CACurrentMediaTime()+1.0);
-        _status=@"等待领取时间和状态更新"; return;
+        _status=@"等待領取時間和狀態更新"; return;
     }
     DY778REToken token;
     if ([self actionGate] || ![self noOtherPanel] || !DY778REAcquire(&_ledger,index,CACurrentMediaTime(),&token)) return;
@@ -2499,8 +2499,8 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
             if (bound) {
                 [self readSnapshot:YES];
                 for (NSString *box in _order) [self notifyPaidParticipationForBox:box];
-                _status=_order.count ? @"仅展示；自动参与已关闭" : @"当前暂无红包";
-                if (DY778REAutomatic()) { _status=DY778Bool(@"redEnvelope.allowOneDiamond") ? @"参与免费和明确需 1 钻的红包" : @"仅自动参与明确免费且无条件的红包"; [self drive]; }
+                _status=_order.count ? @"僅展示；自動參與已關閉" : @"目前暫無紅包";
+                if (DY778REAutomatic()) { _status=DY778Bool(@"redEnvelope.allowOneDiamond") ? @"參與免費和明確需 1 鑽的紅包" : @"僅自動參與明確免費且無條件的紅包"; [self drive]; }
                 else if (_ledger.active>=0 || _roomQuiet) [self cancel:DY778REReasonDisabled];
             } else _status=DY778REReasonText(_ledger.visitPause ?: _ledger.stopReason);
         }
@@ -2522,53 +2522,53 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     if (receipt) {
         BOOL paid=NO;
         DY778RECostNotice(entry,receipt,&paid);
-        NSString *fee=paid ? @" · 已花费 1 钻石" : @"";
-        if ([receipt[@"succeed"] boolValue]) return [@"已中奖，请在官方页面查看所得" stringByAppendingString:fee];
+        NSString *fee=paid ? @" · 已花費 1 鑽石" : @"";
+        if ([receipt[@"succeed"] boolValue]) return [@"已中獎，請在官方頁面查看所得" stringByAppendingString:fee];
         NSString *text=receipt[@"text"];
-        if ([text containsString:@"已抢光"]) return [@"红包已抢光" stringByAppendingString:fee];
-        if ([text containsString:@"擦肩而过"] || [text containsString:@"未中奖"]) return [@"本次未中奖" stringByAppendingString:fee];
-        return [@"未领取到红包，请查看官方结果" stringByAppendingString:fee];
+        if ([text containsString:@"已抢光"]) return [@"紅包已搶光" stringByAppendingString:fee];
+        if ([text containsString:@"擦肩而过"] || [text containsString:@"未中奖"]) return [@"本次未中獎" stringByAppendingString:fee];
+        return [@"未領取到紅包，請查看官方結果" stringByAppendingString:fee];
     }
     DY778REPageState page=[_pageStates[_selectedID ?: @""] integerValue];
-    if (page==DY778REPageWon) return @"官方页面显示已中奖，请查看所得奖励";
-    if (page==DY778REPageMissed) return @"页面显示本次未中奖";
-    if (page==DY778REPageEmpty) return @"页面显示红包已抢光";
-    if (page==DY778REPageWaiting || (entry && entry->pageWaiting)) return entry && entry->participationConfirmed ? @"已抢 · 等待开奖" : @"等待开奖 · 可查看官方红包确认参与状态";
+    if (page==DY778REPageWon) return @"官方頁面顯示已中獎，請查看所得獎勵";
+    if (page==DY778REPageMissed) return @"頁面顯示本次未中獎";
+    if (page==DY778REPageEmpty) return @"頁面顯示紅包已搶光";
+    if (page==DY778REPageWaiting || (entry && entry->pageWaiting)) return entry && entry->participationConfirmed ? @"已搶 · 等待開獎" : @"等待開獎 · 可查看官方紅包確認參與狀態";
     if (_ledger.visitPause && (!entry || !entry->claims)) return DY778REReasonText(_ledger.visitPause);
-    if (entry && entry->claims) return entry->participationConfirmed ? @"已抢 · 等待开奖" : @"本次抢红包未确认，可查看官方红包";
+    if (entry && entry->claims) return entry->participationConfirmed ? @"已搶 · 等待開獎" : @"本次搶紅包未確認，可查看官方紅包";
     if (entry && DY778RETerminal(entry->state) && !entry->claims)
         return _failureDetails[_selectedID ?: @""] ?: DY778REReasonText(entry->reason);
     NSString *conditionText=_conditionTexts[_selectedID ?: @""];
     if (conditionText.length) {
         DY778REProof conditionProof=([self modernSource] ? DY778REModernModelProof(_models[_selectedID ?: @""]) : DY778REModelProof(_models[_selectedID ?: @""]));
         DY778REProof selected=DY778REMergeProof(conditionProof,DY778REReadText(conditionText.UTF8String,true));
-        if (selected.oneDiamond && DY778Bool(@"redEnvelope.allowOneDiamond") && (!entry || !entry->claims)) return @"需 1 钻 · 等待核对抢按钮";
+        if (selected.oneDiamond && DY778Bool(@"redEnvelope.allowOneDiamond") && (!entry || !entry->claims)) return @"需 1 鑽 · 等待核對搶按鈕";
         DY778REReason condition=selected.veto;
         NSString *reason=(condition==DY778REReasonFans || condition==DY778REReasonPaid ||
-                           condition==DY778REReasonFollow || condition==DY778REReasonTask) ? DY778REReasonText(condition) : @"不会自动参与";
-        return [NSString stringWithFormat:@"参与条件：%@ · %@", conditionText, reason];
+                           condition==DY778REReasonFollow || condition==DY778REReasonTask) ? DY778REReasonText(condition) : @"不會自動參與";
+        return [NSString stringWithFormat:@"參與條件：%@ · %@", conditionText, reason];
     }
     id info=DY778REModelValue(_models[_selectedID ?: @""],@"info");
-    if ([DY778REModelFlag(info,@"isTimeOut") boolValue]) return @"红包已结束";
+    if ([DY778REModelFlag(info,@"isTimeOut") boolValue]) return @"紅包已結束";
     DY778REProof modelProof=[self modernSource] ? DY778REModernModelProof(_models[_selectedID ?: @""]) : DY778REModelProof(_models[_selectedID ?: @""]);
-    if (modelProof.oneDiamond && DY778Bool(@"redEnvelope.allowOneDiamond")) return @"需 1 钻 · 等待核对抢按钮";
+    if (modelProof.oneDiamond && DY778Bool(@"redEnvelope.allowOneDiamond")) return @"需 1 鑽 · 等待核對搶按鈕";
     DY778REReason knownCondition=modelProof.veto;
     if (knownCondition==DY778REReasonPaid || knownCondition==DY778REReasonFans || knownCondition==DY778REReasonFollow || knownCondition==DY778REReasonTask)
         return DY778REReasonText(knownCondition);
     if ((!entry || (!entry->present && !entry->claims)) && ![_liveIDs containsObject:_selectedID ?: @""]) return [_discoveredIDs containsObject:_selectedID ?: @""] ?
-        @"等待确认红包条件，可点按直播间原有红包入口查看" : @"红包已结束，可在最近参与记录中查看";
+        @"等待確認紅包條件，可點按直播間原有紅包入口查看" : @"紅包已結束，可在最近參與記錄中查看";
     if (!entry) return DY778REReasonText(DY778REEligibility(DY778REModelProof(_models[_selectedID ?: @""])));
     if (DY778RETerminal(entry->state) && _failureDetails[_selectedID ?: @""]) return _failureDetails[_selectedID ?: @""];
     switch (entry->state) {
-        case DY778REWaiting: return entry->joinBeforeDraw ? @"等待参与开奖" : entry->clockKnown ? @"等待领取时间" : @"倒计时待更新";
-        case DY778REOpening: return @"正在检查红包";
-        case DY778REInspecting: return @"正在确认领取条件";
-        case DY778RESubmitted: return entry->participationConfirmed ? @"已抢 · 等待开奖" : @"本次抢红包未确认，可查看官方红包";
-        case DY778REReceived: return @"原生状态已更新，请查看官方开奖结果";
-        case DY778REExhausted: return @"本次未能完成参与，已停止自动尝试";
+        case DY778REWaiting: return entry->joinBeforeDraw ? @"等待參與開獎" : entry->clockKnown ? @"等待領取時間" : @"倒數計時待更新";
+        case DY778REOpening: return @"正在檢查紅包";
+        case DY778REInspecting: return @"正在確認領取條件";
+        case DY778RESubmitted: return entry->participationConfirmed ? @"已搶 · 等待開獎" : @"本次搶紅包未確認，可查看官方紅包";
+        case DY778REReceived: return @"原生狀態已更新，請查看官方開獎結果";
+        case DY778REExhausted: return @"本次未能完成參與，已停止自動嘗試";
         case DY778RESkipped: case DY778RECancelled: return DY778REReasonText(entry->reason);
     }
-    return @"状态无法确认";
+    return @"狀態無法確認";
 }
 - (void)step:(int)direction {
     NSArray *ids=[self visibleEnvelopeIDs];
@@ -2577,9 +2577,9 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
 }
 - (void)presentDetails {
     if (!_hostActive || !_host.viewIfLoaded.window || DY778REAnonymous() || !DY778Bool(@"redEnvelope.enabled") || self.panel.presentingViewController) return;
-    if (DY778REHostHasPanel(_host)) { DY778Toast(@"请先关闭当前弹窗"); return; }
+    if (DY778REHostHasPanel(_host)) { DY778Toast(@"請先關閉目前彈窗"); return; }
     NSArray *available=[self visibleEnvelopeIDs];
-    if (!available.count) { DY778Toast(@"当前暂无有效红包，等待新的红包发放"); return; }
+    if (!available.count) { DY778Toast(@"目前暫無有效紅包，等待新的紅包發放"); return; }
     if (![available containsObject:_selectedID ?: @""]) _selectedID=available.firstObject;
     DY778REPanel *panel=[DY778REPanel new]; self.panel=panel;
     __weak typeof(self) weakSelf=self; __weak DY778REPanel *weakPanel=panel;
@@ -2588,7 +2588,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         DY778RECoordinator *c=weakSelf; DY778REPanel *p=weakPanel;
         if (!c || !p) return;
         if (p.automatic.on && (DY778REAnonymous() || DY778LiveIdentityAutomaticActionsPaused())) {
-            DY778Toast(@"当前隐身或游客身份下自动参与暂时暂停，原设置会在恢复账号身份后继续");
+            DY778Toast(@"目前隱身或遊客身份下自動參與暫時暫停，原設定會在恢復帳號身份後繼續");
             [c render]; return;
         }
         if (p.automatic.on) DY778REResumeVisit(&c->_ledger);
@@ -2621,7 +2621,7 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         _card=[[DY778RECard alloc] initWithFrame:CGRectZero]; _card.positionKey=@"redEnvelope.entryPosition";
         _card.overlayRole=DY778LiveOverlayRoleRedEnvelope; _card.symbol.image=DY778MenuIcon(@"dy778.redEnvelope");
         _card.symbol.tintColor=[DY778Accent() resolvedColorWithTraitCollection:[UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]];
-        _card.accessibilityHint=@"点按打开红包助手，可拖动位置";
+        _card.accessibilityHint=@"點按開啟紅包助手，可拖動位置";
         [_card addTarget:self action:@selector(presentDetails) forControlEvents:UIControlEventTouchUpInside];
     }
     _card.symbol.tintColor=[DY778Accent() resolvedColorWithTraitCollection:[UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]];
@@ -2631,31 +2631,31 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
     NSUInteger index=[visibleIDs indexOfObject:_selectedID ?: @""]; if (index==NSNotFound) index=0;
     DY778REEntry *entry=[self selectedEntry]; id model=_models[_selectedID ?: @""];
     double remaining=entry ? DY778RERemaining(entry,CACurrentMediaTime()) : [self remainingForModel:model];
-    NSString *clock=!_order.count ? @"暂无红包" : !isfinite(remaining) || remaining<0 ? @"时间待更新" : remaining>0 ?
-        [NSString stringWithFormat:@"%02ld:%02ld",(long)ceil(remaining)/60,(long)ceil(remaining)%60] : @"等待领取结果";
-    if (_results[_selectedID ?: @""]) clock=[_results[_selectedID][@"succeed"] boolValue] ? @"已中奖" : @"已结束";
-    else if (_order.count && ![_liveIDs containsObject:_selectedID ?: @""] && ![_discoveredIDs containsObject:_selectedID ?: @""]) clock=@"历史红包";
-    if (!_order.count && !_listLoaded && (!_store || [self modernSource])) clock=_listIssue.length ? @"暂未获取" : @"正在读取";
+    NSString *clock=!_order.count ? @"暫無紅包" : !isfinite(remaining) || remaining<0 ? @"時間待更新" : remaining>0 ?
+        [NSString stringWithFormat:@"%02ld:%02ld",(long)ceil(remaining)/60,(long)ceil(remaining)%60] : @"等待領取結果";
+    if (_results[_selectedID ?: @""]) clock=[_results[_selectedID][@"succeed"] boolValue] ? @"已中獎" : @"已結束";
+    else if (_order.count && ![_liveIDs containsObject:_selectedID ?: @""] && ![_discoveredIDs containsObject:_selectedID ?: @""]) clock=@"歷史紅包";
+    if (!_order.count && !_listLoaded && (!_store || [self modernSource])) clock=_listIssue.length ? @"暫未取得" : @"正在讀取";
     DY778REPageState pageState=[_pageStates[_selectedID ?: @""] integerValue];
     if (!_results[_selectedID ?: @""]) {
-        if (pageState==DY778REPageWon) clock=@"已中奖";
-        else if (pageState==DY778REPageMissed) clock=@"未中奖";
-        else if (pageState==DY778REPageEmpty) clock=@"已抢光";
-        else if (pageState==DY778REPageWaiting && (!isfinite(remaining) || remaining<=0)) clock=@"等待开奖";
+        if (pageState==DY778REPageWon) clock=@"已中獎";
+        else if (pageState==DY778REPageMissed) clock=@"未中獎";
+        else if (pageState==DY778REPageEmpty) clock=@"已搶光";
+        else if (pageState==DY778REPageWaiting && (!isfinite(remaining) || remaining<=0)) clock=@"等待開獎";
     }
-    _card.detail.text=DY778Bool(@"redEnvelope.compact") ? @"" : _order.count ? (remaining>=0 && isfinite(remaining) ? clock : [NSString stringWithFormat:@"%lu个",(unsigned long)visibleIDs.count]) : @"红包";
-    _card.accessibilityLabel=[NSString stringWithFormat:@"红包助手，共%lu个，%@",(unsigned long)visibleIDs.count,clock]; [_card setNeedsLayout];
+    _card.detail.text=DY778Bool(@"redEnvelope.compact") ? @"" : _order.count ? (remaining>=0 && isfinite(remaining) ? clock : [NSString stringWithFormat:@"%lu個",(unsigned long)visibleIDs.count]) : @"紅包";
+    _card.accessibilityLabel=[NSString stringWithFormat:@"紅包助手，共%lu個，%@",(unsigned long)visibleIDs.count,clock]; [_card setNeedsLayout];
     DY778REReason gate=[self baseGate];
-    NSString *detail=gate ? DY778REReasonText(gate) : _snapshotIssue ?: (_order.count ? [self entryStatus:entry] : @"等待当前直播间发放红包");
-    if (!_fragment) detail=_order.count ? [self entryStatus:entry] : _listIssue ?: (_listLoaded ? @"当前直播间暂无可识别的红包" : @"正在读取当前直播间的红包列表");
+    NSString *detail=gate ? DY778REReasonText(gate) : _snapshotIssue ?: (_order.count ? [self entryStatus:entry] : @"等待目前直播間發放紅包");
+    if (!_fragment) detail=_order.count ? [self entryStatus:entry] : _listIssue ?: (_listLoaded ? @"目前直播間暫無可識別的紅包" : @"正在讀取目前直播間的紅包列表");
     if (_results[_selectedID ?: @""]) detail=[self entryStatus:entry];
     _status=detail;
     if (self.panel) {
         NSString *title=DY778REString(DY778REModelValue(model,@"title"));
         if (!title.length) title=DY778REString(DY778REModelValue(DY778REModelValue(model,@"meta"),@"titleDesc"));
-        self.panel.titleLabel.text=title.length ? title : @"红包助手";
+        self.panel.titleLabel.text=title.length ? title : @"紅包助手";
         NSNumber *amount=DY778REModelFlag(model,@"diamondCount");
-        self.panel.amountLabel.text=amount.longLongValue>0 ? [NSString stringWithFormat:@"红包总价值 %@ 抖钻",amount] : @"";
+        self.panel.amountLabel.text=amount.longLongValue>0 ? [NSString stringWithFormat:@"紅包總價值 %@ 抖鑽",amount] : @"";
         DY778REProof conditionProof=[self modernSource] ? DY778REModernModelProof(model) : DY778REModelProof(model);
         DY778REReason condition=DY778REMergeProof(conditionProof,DY778REReadText([_conditionTexts[_selectedID ?: @""] UTF8String],true)).veto;
         self.panel.stateLabel.textColor=[detail containsString:@"需 1 钻"] ? UIColor.systemRedColor : DY778REHardVeto(condition) ? UIColor.systemOrangeColor :
@@ -2663,16 +2663,16 @@ static IMP DY778REOrigMount, DY778REOrigBind, DY778REOrigUnmount, DY778REOrigSet
         NSDictionary *receipt=_results[_selectedID ?: @""];
         NSString *reward=@"";
         if ([receipt[@"succeed"] boolValue]) {
-            if ([receipt[@"giftName"] length]) reward=[@"本次获得：" stringByAppendingString:receipt[@"giftName"]];
-            else if ([receipt[@"giftId"] longLongValue]>0) reward=@"已获得礼物，请查看背包";
-            else if ([receipt[@"cashCount"] longLongValue]>0) reward=@"已获得现金奖励，金额请查看官方页面";
-            else if ([receipt[@"diamondCount"] longLongValue]>0) reward=[NSString stringWithFormat:@"本次获得 %@ 抖钻",receipt[@"diamondCount"]];
+            if ([receipt[@"giftName"] length]) reward=[@"本次獲得：" stringByAppendingString:receipt[@"giftName"]];
+            else if ([receipt[@"giftId"] longLongValue]>0) reward=@"已獲得禮物，請查看背包";
+            else if ([receipt[@"cashCount"] longLongValue]>0) reward=@"已獲得現金獎勵，金額請查看官方頁面";
+            else if ([receipt[@"diamondCount"] longLongValue]>0) reward=[NSString stringWithFormat:@"本次獲得 %@ 抖鑽",receipt[@"diamondCount"]];
         }
         self.panel.rewardLabel.text=reward; self.panel.rewardLabel.hidden=!reward.length;
         self.panel.clockLabel.text=clock;
         self.panel.progressLabel.text=[self progressText];
         self.panel.stateLabel.text=detail;
-        self.panel.pageLabel.text=visibleIDs.count ? [NSString stringWithFormat:@"%lu / %lu · 左右切换",(unsigned long)index+1,(unsigned long)visibleIDs.count] : @"当前红包已结束";
+        self.panel.pageLabel.text=visibleIDs.count ? [NSString stringWithFormat:@"%lu / %lu · 左右切換",(unsigned long)index+1,(unsigned long)visibleIDs.count] : @"目前紅包已結束";
         self.panel.previous.enabled=self.panel.next.enabled=visibleIDs.count>1;
         self.panel.automatic.on=DY778REAutomatic() && !_ledger.visitPause;
         self.panel.automatic.enabled=YES;
@@ -2694,7 +2694,7 @@ void DY778REObserveOfficialContainer(id container) {
 @implementation DY778RedEnvelopeHistoryController
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"最近参与记录"; DY778StyleController(self);
+    [super viewDidLoad]; self.title=@"最近參與記錄"; DY778StyleController(self);
     self.tableView.rowHeight=UITableViewAutomaticDimension; self.tableView.estimatedRowHeight=88;
     self.tableView.backgroundColor=DY778Background(); self.tableView.showsVerticalScrollIndicator=NO;
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"清空" style:UIBarButtonItemStylePlain target:self action:@selector(clear)];
@@ -2710,7 +2710,7 @@ void DY778REObserveOfficialContainer(id container) {
     self.items=items;
     UILabel *empty=[[UILabel alloc] initWithFrame:CGRectZero]; empty.numberOfLines=0; empty.textAlignment=NSTextAlignmentCenter;
     empty.textColor=UIColor.secondaryLabelColor; empty.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; empty.adjustsFontForContentSizeCategory=YES;
-    empty.text=@"还没有红包记录\n\n开启红包助手并进入直播间后，\n自动参与和官方结果会保存在这里。";
+    empty.text=@"還沒有紅包記錄\n\n開啟紅包助手並進入直播間後，\n自動參與和官方結果會儲存在這裡。";
     self.tableView.backgroundView=self.items.count ? nil : empty; self.navigationItem.rightBarButtonItem.enabled=self.items.count>0; [self.tableView reloadData];
 }
 - (NSString *)dateText:(NSNumber *)value {
@@ -2720,25 +2720,25 @@ void DY778REObserveOfficialContainer(id container) {
 - (NSString *)statusText:(NSDictionary *)record {
     NSString *text=record[@"statusText"];
     if ([record[@"status"] isEqual:@"submitted"]) {
-        if (![text isKindOfClass:NSString.class] || !text.length || [text containsString:@"未确认"])
-            return @"本次抢红包未确认，可查看官方红包";
-        if ([text containsString:@"已发送参与"] || [text containsString:@"已触发红包"])
-            return @"已抢 · 等待开奖";
-        if ([text containsString:@"提交"]) return @"抢红包结果待确认，可查看官方红包";
+        if (![text isKindOfClass:NSString.class] || !text.length || ([text containsString:@"未确认"] || [text containsString:@"未確認"]))
+            return @"本次搶紅包未確認，可查看官方紅包";
+        if (([text containsString:@"已发送参与"] || [text containsString:@"已傳送參與"]) || ([text containsString:@"已触发红包"] || [text containsString:@"已觸發紅包"]))
+            return @"已搶 · 等待開獎";
+        if ([text containsString:@"提交"]) return @"搶紅包結果待確認，可查看官方紅包";
     }
     if ([text isKindOfClass:NSString.class] && text.length) return text;
-    NSDictionary *names=@{@"won":@"已中奖",@"result":@"已收到官方结果",@"submitted":@"已抢 · 等待开奖",@"pageWaiting":@"页面显示等待开奖",@"waiting":@"等待倒计时或官方领取时间",@"condition":@"存在参与条件，未自动操作",@"missed":@"本次未中奖",@"ended":@"红包已结束",@"skipped":@"本次未自动操作"};
-    return names[record[@"status"]] ?: @"状态待确认";
+    NSDictionary *names=@{@"won":@"已中獎",@"result":@"已收到官方結果",@"submitted":@"已搶 · 等待開獎",@"pageWaiting":@"頁面顯示等待開獎",@"waiting":@"等待倒數計時或官方領取時間",@"condition":@"存在參與條件，未自動操作",@"missed":@"本次未中獎",@"ended":@"紅包已結束",@"skipped":@"本次未自動操作"};
+    return names[record[@"status"]] ?: @"狀態待確認";
 }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return self.items.count; }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    return @"只显示当前账号最近 30 天的记录，最多 200 条。同一账号每场直播至多自动尝试一次 1 钻参与，费用与结果以官方记录为准。";
+    return @"只顯示目前帳號最近 30 天的記錄，最多 200 條。同一帳號每場直播至多自動嘗試一次 1 鑽參與，費用與結果以官方記錄為準。";
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     NSDictionary *record=self.items[indexPath.row]; UITableViewCell *cell=[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-    cell.backgroundColor=DY778CardBackground(); cell.textLabel.text=record[@"title"] ?: @"红包"; cell.textLabel.numberOfLines=0;
+    cell.backgroundColor=DY778CardBackground(); cell.textLabel.text=record[@"title"] ?: @"紅包"; cell.textLabel.numberOfLines=0;
     cell.textLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]; cell.textLabel.adjustsFontForContentSizeCategory=YES;
-    NSString *room=record[@"roomTitle"] ?: @"直播间"; cell.detailTextLabel.text=[NSString stringWithFormat:@"%@ · %@\n%@",[self dateText:record[@"updated"]],room,[self statusText:record]];
+    NSString *room=record[@"roomTitle"] ?: @"直播間"; cell.detailTextLabel.text=[NSString stringWithFormat:@"%@ · %@\n%@",[self dateText:record[@"updated"]],room,[self statusText:record]];
     cell.detailTextLabel.numberOfLines=0; cell.detailTextLabel.textColor=UIColor.secondaryLabelColor; cell.detailTextLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]; cell.detailTextLabel.adjustsFontForContentSizeCategory=YES;
     BOOL won=[record[@"succeed"] boolValue] || [record[@"status"] isEqual:@"won"];
     cell.imageView.image=DY778MenuIcon(won ? @"checkmark.seal.fill" : @"dy778.redEnvelope"); cell.imageView.tintColor=won ? UIColor.systemGreenColor : DY778Accent();
@@ -2746,23 +2746,23 @@ void DY778REObserveOfficialContainer(id container) {
 }
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES]; NSDictionary *record=self.items[indexPath.row];
-    UIViewController *detail=[UIViewController new]; detail.title=@"红包记录"; DY778StyleController(detail);
+    UIViewController *detail=[UIViewController new]; detail.title=@"紅包記錄"; DY778StyleController(detail);
     UITextView *text=[UITextView new]; text.translatesAutoresizingMaskIntoConstraints=NO; text.editable=NO; text.selectable=YES;
     text.backgroundColor=DY778Background(); text.textColor=UIColor.labelColor; text.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody]; text.adjustsFontForContentSizeCategory=YES; text.textContainerInset=UIEdgeInsetsMake(22,18,28,18); [detail.view addSubview:text];
-    NSMutableString *body=[NSMutableString stringWithFormat:@"%@\n%@\n\n状态\n%@\n\n参与条件\n%@\n\n时间\n%@\n\n房间：%@\n红包 ID：%@",record[@"title"] ?: @"红包",record[@"roomTitle"] ?: @"直播间",[self statusText:record],record[@"condition"] ?: @"未记录",[self dateText:record[@"updated"]],record[@"room"] ?: @"",record[@"box"] ?: @""];
-    if ([record[@"text"] length]) [body appendFormat:@"\n\n官方说明：%@",record[@"text"]];
+    NSMutableString *body=[NSMutableString stringWithFormat:@"%@\n%@\n\n狀態\n%@\n\n參與條件\n%@\n\n時間\n%@\n\n房間：%@\n紅包 ID：%@",record[@"title"] ?: @"紅包",record[@"roomTitle"] ?: @"直播間",[self statusText:record],record[@"condition"] ?: @"未記錄",[self dateText:record[@"updated"]],record[@"room"] ?: @"",record[@"box"] ?: @""];
+    if ([record[@"text"] length]) [body appendFormat:@"\n\n官方說明：%@",record[@"text"]];
     if ([record[@"succeed"] boolValue]) {
-        if ([record[@"giftName"] length]) [body appendFormat:@"\n本次获得：%@",record[@"giftName"]];
-        else if ([record[@"giftId"] longLongValue]>0) [body appendString:@"\n本次获得礼物，请查看背包"];
-        else if ([record[@"cashCount"] longLongValue]>0) [body appendString:@"\n本次获得现金奖励，金额请查看官方页面"];
-        else if ([record[@"diamondCount"] longLongValue]>0) [body appendFormat:@"\n本次获得：%@ 抖钻",record[@"diamondCount"]];
+        if ([record[@"giftName"] length]) [body appendFormat:@"\n本次獲得：%@",record[@"giftName"]];
+        else if ([record[@"giftId"] longLongValue]>0) [body appendString:@"\n本次獲得禮物，請查看背包"];
+        else if ([record[@"cashCount"] longLongValue]>0) [body appendString:@"\n本次獲得現金獎勵，金額請查看官方頁面"];
+        else if ([record[@"diamondCount"] longLongValue]>0) [body appendFormat:@"\n本次獲得：%@ 抖鑽",record[@"diamondCount"]];
     }
     [NSLayoutConstraint activateConstraints:@[[text.topAnchor constraintEqualToAnchor:detail.view.safeAreaLayoutGuide.topAnchor],[text.bottomAnchor constraintEqualToAnchor:detail.view.bottomAnchor],[text.leadingAnchor constraintEqualToAnchor:detail.view.leadingAnchor],[text.trailingAnchor constraintEqualToAnchor:detail.view.trailingAnchor]]];
     text.text=body; [self.navigationController pushViewController:detail animated:YES];
 }
 - (void)clear {
     NSString *account=DY778CurrentAccountID() ?: @"";
-    __weak typeof(self) weakSelf=self; DY778Confirm(self,@"清空最近参与记录",@"清空当前账号的红包记录。不会影响正在进行的直播间处理。",@"清空记录",YES,^{
+    __weak typeof(self) weakSelf=self; DY778Confirm(self,@"清空最近參與記錄",@"清空目前帳號的紅包記錄。不會影響正在進行的直播間處理。",@"清空記錄",YES,^{
         if (![account isEqual:DY778CurrentAccountID() ?: @""]) { [weakSelf reload]; return; }
         DY778RECoordinator *coordinator=[DY778RECoordinator shared];
         NSIndexSet *indexes=[coordinator.records indexesOfObjectsPassingTest:^BOOL(NSDictionary *record,NSUInteger idx,BOOL *stop){ return [record[@"account"] isEqual:account]; }];
@@ -2987,7 +2987,7 @@ static void DY778REInstall(NSString *name, NSString *method, const char *args, I
     if (*original) return;
     Class cls=NSClassFromString(name); SEL selector=NSSelectorFromString(method);
     BOOL installed=DY778RESignature(cls,selector,"v",args) && DY778Hook(cls,selector,replacement,original);
-    DY778RecordHook([NSString stringWithFormat:@"红包 / %@.%@",name,method],installed);
+    DY778RecordHook([NSString stringWithFormat:@"紅包 / %@.%@",name,method],installed);
 }
 void DY778InstallRedEnvelopeHooks(void) {
     DY778REMain(^{
@@ -2995,7 +2995,7 @@ void DY778InstallRedEnvelopeHooks(void) {
         if (!DY778REOrigTouchEvent) {
             Class emitter=NSClassFromString(@"LynxEventEmitter"); SEL event=NSSelectorFromString(@"dispatchTouchEvent:");
             BOOL ok=DY778RESignature(emitter,event,"Bc","@") && DY778Hook(emitter,event,(IMP)DY778REObserveTouchEvent,&DY778REOrigTouchEvent);
-            DY778RecordHook(@"红包 / 手动点击观察",ok);
+            DY778RecordHook(@"紅包 / 手動點擊觀察",ok);
         }
         static dispatch_once_t once; dispatch_once(&once,^{
             [DY778Preferences() registerDefaults:@{@"redEnvelope.enabled":@NO,@"redEnvelope.autoClaim":@NO,
@@ -3020,12 +3020,12 @@ void DY778InstallRedEnvelopeHooks(void) {
         if (!DY778REOrigLynxParams) {
             Class cls=NSClassFromString(@"IESLiveRedEnvelopeFragment"); SEL sel=NSSelectorFromString(@"getLynxRedenvelopViwParms:isShowResult:");
             BOOL ok=DY778RESignature(cls,sel,"@","@B") && DY778Hook(cls,sel,(IMP)DY778RELynxParams,&DY778REOrigLynxParams);
-            DY778RecordHook(@"红包 / Lynx分页列表",ok);
+            DY778RecordHook(@"紅包 / Lynx分頁列表",ok);
         }
         if (!DY778REOrigFetchAPI) {
             Class cls=NSClassFromString(@"IESLiveRevenuePlayRedEnvelopeAPIImpl"); SEL sel=NSSelectorFromString(@"fetchAllRedEnvelopesWithRoomId:");
             BOOL ok=DY778RESignature(cls,sel,"@","@") && DY778Hook(cls,sel,(IMP)DY778REFetchAPI,&DY778REOrigFetchAPI);
-            DY778RecordHook(@"红包 / 全量列表信号",ok);
+            DY778RecordHook(@"紅包 / 全量列表訊號",ok);
         }
         DY778REInstall(@"IESLiveAudienceViewController",@"viewDidAppear:","B",(IMP)DY778REAppear,&DY778REOrigAppear);
         DY778REInstall(@"IESLiveAudienceViewController",@"didEnterRoom:","@",(IMP)DY778REEnter,&DY778REOrigEnter);
@@ -3046,7 +3046,7 @@ void DY778InstallRedEnvelopeHooks(void) {
             Class router=NSClassFromString(@"IESLiveInternalRouterImpl");
             SEL selector=NSSelectorFromString(@"openHybridWithScheme:eventParams:customGlobalProps:playCompleteWithStats:");
             BOOL ok=DY778RESignature(router,selector,"@","@@@@") && DY778Hook(router,selector,(IMP)DY778REOpenHybrid,&DY778REOrigHybrid);
-            DY778RecordHook(@"红包 / 官方面板容器",ok);
+            DY778RecordHook(@"紅包 / 官方面板容器",ok);
         }
         DY778RECoordinator *c=[DY778RECoordinator shared]; if (!c.host) [c discoverHost]; [c refresh];
     });
@@ -3063,15 +3063,15 @@ void DY778StopRedEnvelopes(void) {
 NSString *DY778RedEnvelopeStatusSummary(void) {
     __block NSString *status;
     void (^read)(void)=^{
-        if (!DY778Bool(@"redEnvelope.enabled")) status=@"未开启";
+        if (!DY778Bool(@"redEnvelope.enabled")) status=@"未開啟";
         else if (DY778REAnonymous()) status=DY778REReasonText(DY778REReasonAnonymous);
         else if (DY778LiveIdentityBlocksAutomation()) status=DY778REReasonText(DY778REReasonIdentity);
         else if (atomic_load(&DY778REStopped)) status=DY778REReasonText(DY778REReasonStopped);
-        else if (!DY778Bool(@"redEnvelope.enabled")) status=@"未开启";
+        else if (!DY778Bool(@"redEnvelope.enabled")) status=@"未開啟";
         else status=[DY778RECoordinator shared].status;
     };
     if (NSThread.isMainThread) read(); else dispatch_sync(dispatch_get_main_queue(),read);
-    return status ?: @"等待进入直播间";
+    return status ?: @"等待進入直播間";
 }
 void DY778PresentRedEnvelopeHistory(UIViewController *source) {
     DY778REMain(^{ DY778PresentController(source,[DY778RedEnvelopeHistoryController new]); });

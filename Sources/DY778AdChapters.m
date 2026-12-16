@@ -154,7 +154,7 @@ static void DY778AdChapterConfirm(DY778AdChapterSession *state, NSUInteger gener
     if (!DY778AdChapterScope(state) || !state.pending || state.generation!=generation ||
         !DY778ChapterBool(player,@"isPlaying",NO)) return;
     state.pending=NO; state.completed=NO; state.pendingRange=nil;
-    NSString *message=[NSString stringWithFormat:@"已跳过 %lu 个广告章节",(unsigned long)range.chapterCount];
+    NSString *message=[NSString stringWithFormat:@"已跳過 %lu 個廣告章節",(unsigned long)range.chapterCount];
     __weak DY778AdChapterSession *weakState=state;
     UIWindow *window=((UIViewController *)state.owner).viewIfLoaded.window;
     DY778ShowSuccessToastInWindow(@"adChapter",message,window,^BOOL {

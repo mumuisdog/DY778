@@ -1275,7 +1275,7 @@ static void DY778FeedInstallMethod(Class cls, SEL selector, BOOL booleanResult, 
     if ([DY778FeedInstalledHooks containsObject:key]) return;
     Method method = DY778FeedCachedMethod(cls, selector);
     if (!DY778FeedMethodMatches(method, booleanResult)) {
-        DY778RecordHook([@"视频播放 / " stringByAppendingString:key], NO);
+        DY778RecordHook([@"影片播放 / " stringByAppendingString:key], NO);
         return;
     }
     __block IMP original = NULL;
@@ -1308,7 +1308,7 @@ static void DY778FeedInstallMethod(Class cls, SEL selector, BOOL booleanResult, 
     BOOL installed = DY778Hook(cls, selector, replacement, &original);
     if (installed) [DY778FeedInstalledHooks addObject:key];
     else imp_removeBlock(replacement);
-    DY778RecordHook([@"视频播放 / " stringByAppendingString:key], installed);
+    DY778RecordHook([@"影片播放 / " stringByAppendingString:key], installed);
 }
 
 static BOOL DY778FeedOwnMethod(Class cls, SEL selector) {
@@ -1378,7 +1378,7 @@ static void DY778FeedInstallAutoControl(NSString *className, NSString *methodNam
         compatible = booleanSetter ? (!strcmp(type, "B") || !strcmp(type, "c")) : type[0] == '@';
     }
     if (!compatible || objectArguments > 3) {
-        DY778RecordHook([@"视频播放 / " stringByAppendingString:key], NO);
+        DY778RecordHook([@"影片播放 / " stringByAppendingString:key], NO);
         return;
     }
     __block IMP original = NULL;
@@ -1420,7 +1420,7 @@ static void DY778FeedInstallAutoControl(NSString *className, NSString *methodNam
     BOOL installed = DY778Hook(target, selector, replacement, &original);
     if (installed) [DY778FeedInstalledHooks addObject:key];
     else imp_removeBlock(replacement);
-    DY778RecordHook([@"视频播放 / " stringByAppendingString:key], installed);
+    DY778RecordHook([@"影片播放 / " stringByAppendingString:key], installed);
 }
 
 static BOOL DY778FeedChromeActive(UIView *view) {
